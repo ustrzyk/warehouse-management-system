@@ -72,7 +72,14 @@ export default function GoodsReceiptDetails({
         setItems(positions)
       } catch (err) {
         if (!controller.signal.aborted) {
-          setDetailsError(err instanceof Error ? err.message : 'Nie udało się pobrać przyjęcia.')
+          setReceipt(null)
+          setItems([])
+
+          setDetailsError(
+            err instanceof Error
+              ? err.message
+              : 'Nie udało się pobrać przyjęcia.',
+          )
         }
       } finally {
         if (!controller.signal.aborted) setDetailsLoading(false)
@@ -155,6 +162,10 @@ export default function GoodsReceiptDetails({
 
   async function handleAddItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (working || detailsLoading || detailsError) {
+      return
+    }
+
     setActionError(null)
     setSuccess(null)
 
@@ -209,7 +220,17 @@ export default function GoodsReceiptDetails({
   }
 
   async function handleConfirm() {
-    if (!isDraft || !canOperateLogistics || items.length === 0) return
+    if (
+      !isDraft ||
+      !canOperateLogistics ||
+      items.length === 0 ||
+      working ||
+      detailsLoading ||
+      detailsError
+    ) {
+      return
+    }
+
     const confirmed = window.confirm(
       `Zatwierdzić przyjęcie ${receipt?.number ?? ''}?\n\nZostanie utworzona paleta LE. Po zatwierdzeniu nie można dodawać pozycji.`,
     )
@@ -257,7 +278,7 @@ export default function GoodsReceiptDetails({
       {success && <div className="receipt-success" role="status">{success}</div>}
       {detailsLoading && <p className="receipt-muted">Pobieranie szczegółów...</p>}
 
-      {receipt && (
+      {!detailsLoading && !detailsError && receipt && (
         <>
           <div className="receipt-summary-grid">
             <div className="receipt-summary-card"><span>Numer dokumentu</span><strong>{receipt.number}</strong></div>

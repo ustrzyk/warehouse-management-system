@@ -114,6 +114,7 @@ export default function OrdersPage({
     async function loadOrders() {
       setLoading(true)
       setError(null)
+      setData(null)
 
       const params = new URLSearchParams({
         Page: String(page),
@@ -160,14 +161,17 @@ export default function OrdersPage({
 
         if (controller.signal.aborted) return
 
-        setData(result)
-
         const lastPage = Math.max(
           1,
           Math.ceil(result.totalCount / PAGE_SIZE),
         )
 
-        if (page > lastPage) setPage(lastPage)
+        if (page > lastPage) {
+          setPage(lastPage)
+          return
+        }
+
+        setData(result)
       } catch (err) {
         if (controller.signal.aborted) return
 
@@ -492,7 +496,7 @@ export default function OrdersPage({
           </div>
         )}
 
-        {data && data.items.length > 0 && (
+        {!loading && !error && data && data.items.length > 0 && (
           <div className="table-scroll">
             <table className="data-table">
               <thead>
@@ -533,7 +537,7 @@ export default function OrdersPage({
           </div>
         )}
 
-        {!loading && data && totalCount > 0 && (
+        {!loading && !error && data && totalCount > 0 && (
           <div className="pagination">
             <span>Strona {page} z {totalPages}</span>
 

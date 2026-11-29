@@ -66,6 +66,7 @@ export default function ProductsPage({
     async function loadProducts() {
       setLoading(true)
       setError(null)
+      setData(null)
 
       const parameters = new URLSearchParams({
         Page: String(page),
@@ -475,7 +476,7 @@ export default function ProductsPage({
         </div>
       )}
 
-      {!error && data && data.items.length > 0 && (
+      {!loading && !error && data && data.items.length > 0 && (
         <div
           className="table-scroll"
           aria-busy={loading}

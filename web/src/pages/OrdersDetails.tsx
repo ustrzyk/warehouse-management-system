@@ -100,8 +100,15 @@ export default function OrdersDetails({
         setItems(positions)
       } catch (err) {
         if (controller.signal.aborted) return
-        setError(err instanceof Error
-          ? err.message : 'Błąd pobierania szczegółów.')
+
+        setOrder(null)
+        setItems([])
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Błąd pobierania szczegółów.',
+        )
       } finally {
         if (!controller.signal.aborted) setLoading(false)
       }
@@ -191,7 +198,15 @@ export default function OrdersDetails({
 
   async function addItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!canAdd || working || productsLoading || batchesLoading) return
+    if (
+      !canAdd ||
+      working ||
+      loading ||
+      productsLoading ||
+      batchesLoading
+    ) {
+      return
+    }
 
     const raw = quantity.trim().replace(',', '.')
     const amount = Number(raw)
@@ -261,8 +276,14 @@ export default function OrdersDetails({
   }
 
   async function releaseOrder() {
-    if (!order || order.status !== 'Draft' ||
-        !canManageOrders || items.length === 0 || working) {
+    if (
+      !order ||
+      order.status !== 'Draft' ||
+      !canManageOrders ||
+      items.length === 0 ||
+      working ||
+      loading
+    ) {
       return
     }
 
@@ -339,7 +360,7 @@ export default function OrdersDetails({
       {error && <div className="error-message" role="alert">{error}</div>}
       {success && <div className="receipt-success" role="status">{success}</div>}
 
-      {order && (
+      {!loading && order && (
         <>
           <div className="receipt-summary-grid">
             <div className="receipt-summary-card">
