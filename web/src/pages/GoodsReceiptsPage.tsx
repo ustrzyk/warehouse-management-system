@@ -74,6 +74,7 @@ export default function GoodsReceiptsPage({
     async function loadReceipts() {
       setLoading(true)
       setListError(null)
+      setData(null)
       const params = new URLSearchParams({
         Page: String(page), PageSize: String(PAGE_SIZE),
       })
@@ -96,9 +97,17 @@ export default function GoodsReceiptsPage({
         }
         const result = (await response.json()) as PagedResult<GoodsReceipt>
         if (controller.signal.aborted) return
+        const lastPage = Math.max(
+          1,
+          Math.ceil(result.totalCount / PAGE_SIZE),
+        )
+
+        if (page > lastPage) {
+          setPage(lastPage)
+          return
+        }
+
         setData(result)
-        const lastPage = Math.max(1, Math.ceil(result.totalCount / PAGE_SIZE))
-        if (page > lastPage) setPage(lastPage)
       } catch (err) {
         if (!controller.signal.aborted) {
           setListError(err instanceof Error ? err.message : 'Błąd listy przyjęć.')
@@ -279,7 +288,7 @@ export default function GoodsReceiptsPage({
           </div>
         )}
 
-        {!listError && data && data.items.length > 0 && (
+        {!loading && !listError && data && data.items.length > 0 && (
           <div className="table-scroll" style={{ opacity: loading ? 0.5 : 1 }}>
             <table className="data-table">
               <thead><tr>

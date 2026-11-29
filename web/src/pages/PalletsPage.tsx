@@ -168,6 +168,7 @@ export default function PalletsPage({
     async function load() {
       setLoading(true)
       setError(null)
+      setData(null)
       const params = new URLSearchParams({
         Page: String(page),
         PageSize: String(PAGE_SIZE),
@@ -189,9 +190,17 @@ export default function PalletsPage({
         }
         const result = (await response.json()) as PagedResult<Pallet>
         if (controller.signal.aborted) return
+        const lastPage = Math.max(
+          1,
+          Math.ceil(result.totalCount / PAGE_SIZE),
+        )
+
+        if (page > lastPage) {
+          setPage(lastPage)
+          return
+        }
+
         setData(result)
-        const lastPage = Math.max(1, Math.ceil(result.totalCount / PAGE_SIZE))
-        if (page > lastPage) setPage(lastPage)
       } catch (err) {
         if (!controller.signal.aborted) {
           setError(err instanceof Error ? err.message : 'Błąd listy palet.')
@@ -658,7 +667,7 @@ export default function PalletsPage({
           <div className="empty-state"><strong>Brak palet</strong>
             <p>Nie znaleziono palet dla podanych kryteriów.</p></div>
         )}
-        {!error && data && data.items.length > 0 && (
+        {!loading && !error && data && data.items.length > 0 && (
           <div className="table-scroll" aria-busy={loading}
             style={{ opacity: loading ? 0.5 : 1 }}>
             <table className="data-table">

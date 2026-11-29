@@ -84,6 +84,7 @@ export default function WarehousesPage({
     async function loadWarehouses() {
       setLoading(true)
       setError(null)
+      setData(null)
 
       const parameters = new URLSearchParams({
         Page: String(page),
@@ -130,16 +131,17 @@ export default function WarehousesPage({
 
         if (controller.signal.aborted) return
 
-        setData(result)
-
         const lastPage = Math.max(
           1,
-          Math.ceil(result.totalCount / PAGE_SIZE)
+          Math.ceil(result.totalCount / PAGE_SIZE),
         )
 
         if (page > lastPage) {
           setPage(lastPage)
+          return
         }
+
+        setData(result)
       } catch (err) {
         if (!controller.signal.aborted) {
           setError(
@@ -628,7 +630,7 @@ export default function WarehousesPage({
         </div>
       )}
 
-      {data && data.items.length > 0 && (
+      {!loading && !error && data && data.items.length > 0 && (
         <div
           className="table-scroll"
           aria-busy={loading}
@@ -733,7 +735,7 @@ export default function WarehousesPage({
         </div>
       )}
 
-      {!loading && data && totalCount > 0 && (
+      {!loading && !error && data && totalCount > 0 && (
         <div className="pagination">
           <span>
             Strona {page} z {totalPages}
