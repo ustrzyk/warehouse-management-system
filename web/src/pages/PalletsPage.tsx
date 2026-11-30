@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import PalletMovementsPanel from './PalletMovementsPanel.tsx'
 import './PalletsPage.css'
 import './PalletWorkflow.css'
@@ -137,7 +137,10 @@ export default function PalletsPage({
   const [storeWarning, setStoreWarning] = useState<{
     palletId: number
     message: string
+    verified: boolean
   } | null>(null)
+
+  const storeCheckPending = useRef<number | null>(null)
 
   const [productInput, setProductInput] = useState('')
   const [productSearch, setProductSearch] = useState('')
@@ -254,6 +257,28 @@ export default function PalletsPage({
         if (controller.signal.aborted) return
         setSelectedPallet(pallet)
         setItems(positions)
+
+        if (storeCheckPending.current === pallet.id) {
+          storeCheckPending.current = null
+
+          if (pallet.status === 'Stored') {
+            setStoreWarning(null)
+            setError(null)
+            setSuccess(
+              `Potwierdzono: paleta ${pallet.code} została odłożona ` +
+              `na lokalizację ${pallet.storageLocationCode ?? 'magazynową'}.`,
+            )
+          } else {
+            setStoreWarning({
+              palletId: pallet.id,
+              message:
+                `Sprawdzono: paleta ${pallet.code} ma status ${pallet.status}. ` +
+                'Przed ewentualnym ponowieniem operacji upewnij się, ' +
+                'że poprzednie żądanie nie jest nadal przetwarzane.',
+              verified: true,
+            })
+          }
+        }
       } catch (err) {
         if (!controller.signal.aborted) {
           setDetailsError(err instanceof Error ? err.message : 'Błąd szczegółów.')
@@ -437,6 +462,7 @@ export default function PalletsPage({
 
   function openDetails(id: number) {
     setSelectedId(id)
+    storeCheckPending.current = null
     setStoreWarning(null)
     setDetailsReload(value => value + 1)
     setProductInput('')
@@ -546,8 +572,22 @@ export default function PalletsPage({
 
   async function storePallet(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!selectedPallet || selectedPallet.status !== 'Created' || items.length === 0) {
-      setError('Najpierw dodaj produkt do palety.')
+    if (
+      !selectedPallet ||
+      selectedPallet.status !== 'Created' ||
+      items.length === 0 ||
+      working ||
+      detailsLoading ||
+      detailsError
+    ) {
+      return
+    }
+
+    if (
+      storeWarning?.palletId === selectedPallet.id &&
+      !storeWarning.verified
+    ) {
+      setError('Najpierw sprawdź aktualny status palety.')
       return
     }
     if (locationId <= 0) {
@@ -603,10 +643,12 @@ export default function PalletsPage({
         ? err.message
         : 'Błąd odkładania palety.'
 
+      storeCheckPending.current = selectedPallet.id
       setStoreWarning({
         palletId: selectedPallet.id,
-        message: `${message} Ponownie sprawdzamy status i lokalizację palety. ` +
-          'Nie ponawiaj operacji przed sprawdzeniem wyniku.',
+        message: `${message} Sprawdzamy aktualny stan palety. ` +
+          'Nie ponawiaj operacji przed zakończeniem weryfikacji.',
+        verified: false,
       })
 
       // Weryfikujemy, czy paleta została już odłożona.
@@ -729,6 +771,16 @@ export default function PalletsPage({
           </div>
           {detailsLoading && <p className="pallet-details-loading">Pobieranie szczegółów...</p>}
           {detailsError && <div className="error-message" role="alert">{detailsError}</div>}
+          {detailsError && selectedId !== null && (
+            <button
+              type="button"
+              className="button-secondary"
+              disabled={working}
+              onClick={() => setDetailsReload(value => value + 1)}
+            >
+              Ponów sprawdzenie palety
+            </button>
+          )}
           {storeWarning?.palletId === selectedId && (
             <div className="error-message" role="alert">{storeWarning.message}</div>
           )}

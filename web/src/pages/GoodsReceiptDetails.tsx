@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   fetchAllPages, formatDate, readApiError, receiptStatus,
   SessionExpiredError,
@@ -29,6 +29,7 @@ export default function GoodsReceiptDetails({
   const [success, setSuccess] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [working, setWorking] = useState(false)
+  const confirmationNeedsCheck = useRef(false)
 
   const [products, setProducts] = useState<Product[]>([])
   const [productsLoading, setProductsLoading] = useState(false)
@@ -70,6 +71,23 @@ export default function GoodsReceiptDetails({
         if (controller.signal.aborted) return
         setReceipt(detail)
         setItems(positions)
+
+        if (confirmationNeedsCheck.current) {
+          confirmationNeedsCheck.current = false
+
+          if (detail.status === 'Received') {
+            setActionError(null)
+            setSuccess(
+              `Potwierdzono: przyjęcie ${detail.number} zostało zatwierdzone.`,
+            )
+          } else {
+            setActionError(
+              `Po ponownym sprawdzeniu dokument ma status ${detail.status}. ` +
+              'Zatwierdzenie nie zostało potwierdzone. ' +
+              'Przed ponowieniem sprawdź przyczynę błędu.',
+            )
+          }
+        }
       } catch (err) {
         if (!controller.signal.aborted) {
           setReceipt(null)
@@ -226,7 +244,8 @@ export default function GoodsReceiptDetails({
       items.length === 0 ||
       working ||
       detailsLoading ||
-      detailsError
+      detailsError ||
+      confirmationNeedsCheck.current
     ) {
       return
     }
@@ -261,6 +280,7 @@ export default function GoodsReceiptDetails({
         ? err.message
         : 'Błąd zatwierdzania przyjęcia.'
 
+      confirmationNeedsCheck.current = true
       setActionError(
         `${message} Sprawdzamy ponownie aktualny status ` +
         'przyjęcia. Przed kolejną próbą sprawdź wynik.',
@@ -286,6 +306,16 @@ export default function GoodsReceiptDetails({
       </div>
 
       {detailsError && <div className="error-message" role="alert">{detailsError}</div>}
+      {detailsError && (
+        <button
+          type="button"
+          className="button-secondary"
+          disabled={working}
+          onClick={() => setRefresh(value => value + 1)}
+        >
+          Ponów sprawdzenie przyjęcia
+        </button>
+      )}
       {actionError && <div className="error-message" role="alert">{actionError}</div>}
       {success && <div className="receipt-success" role="status">{success}</div>}
       {detailsLoading && <p className="receipt-muted">Pobieranie szczegółów...</p>}

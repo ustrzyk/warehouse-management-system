@@ -5,6 +5,7 @@ import {
   type FormEvent,
 } from 'react'
 import ProductsPage from './pages/ProductsPage'
+import ProductCategoriesPage from './pages/ProductCategoriesPage'
 import WarehousesPage from './pages/WarehousesPage'
 import PalletsPage from './pages/PalletsPage'
 import StockPage from './pages/StockPage'
@@ -33,9 +34,17 @@ type Session = {
   user: CurrentUser
   expiresAtUtc: string
 }
-type PageId = 'dashboard' | 'products' | 'warehouses' |
-  'stock' | 'pallets' | 'receipts' | 'orders' |
-  'shipments' | 'users'
+type PageId =
+  | 'dashboard'
+  | 'products'
+  | 'categories'
+  | 'warehouses'
+  | 'stock'
+  | 'pallets'
+  | 'receipts'
+  | 'orders'
+  | 'shipments'
+  | 'users'
 type MenuItem = { id: PageId; label: string; icon: string; adminOnly?: boolean }
 type MenuGroup = { title: string; items: MenuItem[] }
 
@@ -43,6 +52,11 @@ const navigation: MenuGroup[] = [
   { title: 'GŁÓWNE', items: [{ id: 'dashboard', label: 'Pulpit', icon: '▦' }] },
   { title: 'MAGAZYN', items: [
     { id: 'products', label: 'Produkty', icon: '◈' },
+    {
+      id: 'categories',
+      label: 'Kategorie produktów',
+      icon: '▧',
+    },
     { id: 'warehouses', label: 'Magazyny i lokalizacje', icon: '⌂' },
     { id: 'stock', label: 'Stany magazynowe', icon: '▤' },
     { id: 'pallets', label: 'Palety LE', icon: '▣' },
@@ -60,6 +74,7 @@ const navigation: MenuGroup[] = [
 const pageTitles: Record<PageId, string> = {
   dashboard: 'Pulpit',
   products: 'Produkty',
+  categories: 'Kategorie produktów',
   warehouses: 'Magazyny i lokalizacje',
   stock: 'Stany magazynowe',
   pallets: 'Palety LE',
@@ -71,6 +86,11 @@ const pageTitles: Record<PageId, string> = {
 
 const quickLinks: { id: PageId; icon: string; description: string }[] = [
   { id: 'products', icon: '◈', description: 'Katalog artykułów i ich podstawowe dane.' },
+  {
+    id: 'categories',
+    icon: '▧',
+    description: 'Dodawanie i zarządzanie kategoriami produktów.',
+  },
   { id: 'warehouses', icon: '⌂', description: 'Magazyny, strefy i miejsca składowania.' },
   {
     id: 'stock',
@@ -347,8 +367,17 @@ function App() {
           {activePage === 'dashboard' ? (
             <Dashboard user={user} onNavigate={navigateTo} />
           ) : activePage === 'products' ? (
-            <ProductsPage token={session.token} canEditProducts={canEditStructure}
-              onUnauthorized={handleUnauthorized} />
+            <ProductsPage
+              token={session.token}
+              canEditProducts={canEditStructure}
+              onUnauthorized={handleUnauthorized}
+            />
+          ) : activePage === 'categories' ? (
+            <ProductCategoriesPage
+              token={session.token}
+              canEditCategories={canEditStructure}
+              onUnauthorized={handleUnauthorized}
+            />
           ) : activePage === 'warehouses' ? (
             <WarehousesPage token={session.token} canEditWarehouses={canEditStructure}
               onUnauthorized={handleUnauthorized} />
