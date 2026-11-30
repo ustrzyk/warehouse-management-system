@@ -1,7 +1,6 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
-import ProductCreateForm from './ProductCreateForm'
-import ProductEditForm from './ProductEditForm'
+import { useLocation, useNavigate } from 'react-router'
 import './ProductsPage.css'
 
 type Product = {
@@ -45,14 +44,19 @@ export default function ProductsPage({
   canEditProducts,
   onUnauthorized,
 }: Props) {
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const routeNotice = (
+    location.state as { notice?: string } | null
+  )?.notice
+
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
   const [page, setPage] = useState(1)
   const [reloadKey, setReloadKey] = useState(0)
 
-  const [showCreateForm, setShowCreateForm] = useState(false)
-  const [editingId, setEditingId] = useState<number | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
 
   const [success, setSuccess] = useState<string | null>(null)
@@ -159,30 +163,11 @@ export default function ProductsPage({
   }
 
   function startCreating() {
-    setEditingId(null)
-    setShowCreateForm(true)
-    setSuccess(null)
-    setError(null)
+    navigate('/products/new')
   }
 
   function startEditing(productId: number) {
-    setShowCreateForm(false)
-    setEditingId(productId)
-    setSuccess(null)
-    setError(null)
-  }
-
-  function handleProductCreated() {
-    setShowCreateForm(false)
-    setSuccess('Produkt został pomyślnie dodany.')
-    clearFilters()
-    refreshProducts()
-  }
-
-  function handleProductUpdated() {
-    setEditingId(null)
-    setSuccess('Zmiany produktu zostały zapisane.')
-    refreshProducts()
+    navigate(`/products/${productId}/edit`)
   }
 
   // Dezaktywacja produktu
@@ -227,8 +212,6 @@ export default function ProductsPage({
       }
 
       setSuccess(`Produkt ${product.code} został dezaktywowany.`)
-      setEditingId(null)
-      setShowCreateForm(false)
       refreshProducts()
     } catch (err) {
       setError(
@@ -348,8 +331,6 @@ export default function ProductsPage({
     Math.ceil(totalCount / PAGE_SIZE)
   )
 
-  const editorOpen = showCreateForm || editingId !== null
-
   return (
     <section className="panel">
       <div className="panel-heading">
@@ -366,7 +347,7 @@ export default function ProductsPage({
               type="button"
               className="button-primary"
               onClick={startCreating}
-              disabled={editorOpen || busyId !== null}
+              disabled={busyId !== null}
             >
               + Dodaj produkt
             </button>
@@ -383,9 +364,9 @@ export default function ProductsPage({
         </div>
       </div>
 
-      {success && (
+      {(success || routeNotice) && (
         <div className="product-success" role="status">
-          {success}
+          {success || routeNotice}
         </div>
       )}
 
@@ -393,26 +374,6 @@ export default function ProductsPage({
         <div className="error-message" role="alert">
           {error}
         </div>
-      )}
-
-      {canEditProducts && showCreateForm && (
-        <ProductCreateForm
-          token={token}
-          onSaved={handleProductCreated}
-          onCancel={() => setShowCreateForm(false)}
-          onUnauthorized={onUnauthorized}
-        />
-      )}
-
-      {canEditProducts && editingId !== null && (
-        <ProductEditForm
-          key={editingId}
-          productId={editingId}
-          token={token}
-          onSaved={handleProductUpdated}
-          onCancel={() => setEditingId(null)}
-          onUnauthorized={onUnauthorized}
-        />
       )}
 
       <form className="product-filters" onSubmit={handleSearch}>
@@ -491,7 +452,7 @@ export default function ProductsPage({
                 <th>Jednostka</th>
                 <th>EAN</th>
                 <th>Status</th>
-                {canEditProducts && <th>Akcje</th>}
+                <th>Akcje</th>
               </tr>
             </thead>
 
@@ -524,48 +485,55 @@ export default function ProductsPage({
                     </span>
                   </td>
 
-                  {canEditProducts && (
-                    <td>
-                      <div className="product-row-actions">
-                        <button
-                          type="button"
-                          className="button-secondary product-small-button"
-                          onClick={() => startEditing(product.id)}
-                          disabled={editorOpen || busyId !== null}
-                        >
-                          Edytuj
-                        </button>
+                  <td>
+                    <div className="product-row-actions">
+                      <button
+                        type="button"
+                        className="button-secondary product-small-button"
+                        onClick={() => navigate(`/products/${product.id}`)}
+                        disabled={busyId !== null}
+                      >
+                        Szczegóły
+                      </button>
 
-                        {product.isActive ? (
+                      {canEditProducts && (
+                        <>
                           <button
                             type="button"
-                            className="product-danger-button"
-                            onClick={() =>
-                              void handleDeactivate(product)
-                            }
-                            disabled={editorOpen || busyId !== null}
+                            className="button-secondary product-small-button"
+                            onClick={() => startEditing(product.id)}
+                            disabled={busyId !== null}
                           >
-                            {busyId === product.id
-                              ? 'Dezaktywowanie...'
-                              : 'Dezaktywuj'}
+                            Edytuj
                           </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className="product-activate-button"
-                            onClick={() =>
-                              void handleActivate(product)
-                            }
-                            disabled={editorOpen || busyId !== null}
-                          >
-                            {busyId === product.id
-                              ? 'Aktywowanie...'
-                              : 'Aktywuj'}
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  )}
+
+                          {product.isActive ? (
+                            <button
+                              type="button"
+                              className="product-danger-button"
+                              onClick={() => void handleDeactivate(product)}
+                              disabled={busyId !== null}
+                            >
+                              {busyId === product.id
+                                ? 'Dezaktywowanie...'
+                                : 'Dezaktywuj'}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="product-activate-button"
+                              onClick={() => void handleActivate(product)}
+                              disabled={busyId !== null}
+                            >
+                              {busyId === product.id
+                                ? 'Aktywowanie...'
+                                : 'Aktywuj'}
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>

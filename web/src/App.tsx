@@ -13,6 +13,8 @@ import {
   useNavigate,
 } from 'react-router'
 import ProductsPage from './pages/ProductsPage'
+import ProductDetailsPage from './pages/ProductDetailsPage'
+import ProductFormRoute from './pages/ProductFormRoute'
 import ProductCategoriesPage from './pages/ProductCategoriesPage'
 import WarehousesPage from './pages/WarehousesPage'
 import PalletsPage from './pages/PalletsPage'
@@ -190,9 +192,21 @@ function App() {
   const { pathname } = useLocation()
 
   const activePage =
-    (Object.keys(pagePaths) as PageId[]).find(
-      page => pagePaths[page] === pathname,
-    ) ?? 'dashboard'
+    pathname === '/products' ||
+    pathname.startsWith('/products/')
+      ? 'products'
+      : (Object.keys(pagePaths) as PageId[]).find(
+          page => pagePaths[page] === pathname,
+        ) ?? 'dashboard'
+
+  const currentTitle =
+    pathname === '/products/new'
+      ? 'Dodaj produkt'
+      : /^\/products\/\d+\/edit$/.test(pathname)
+        ? 'Edytuj produkt'
+        : /^\/products\/\d+$/.test(pathname)
+          ? 'Szczegóły produktu'
+          : pageTitles[activePage]
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -357,7 +371,7 @@ function App() {
                   <NavLink
                     key={item.id}
                     to={pagePaths[item.id]}
-                    end
+                    end={item.id !== 'products'}
                     className={({ isActive }) =>
                       isActive
                         ? 'nav-link nav-link-active'
@@ -384,7 +398,7 @@ function App() {
               onClick={() => setMobileMenuOpen(current => !current)}>☰</button>
             <div>
               <small>Warehouse Management System</small>
-              <strong>{pageTitles[activePage]}</strong>
+              <strong>{currentTitle}</strong>
             </div>
           </div>
           <div className="topbar-right">
@@ -415,6 +429,41 @@ function App() {
               path="/products"
               element={
                 <ProductsPage
+                  token={session.token}
+                  canEditProducts={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/products/new"
+              element={
+                <ProductFormRoute
+                  mode="create"
+                  token={session.token}
+                  canEditProducts={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/products/:id"
+              element={
+                <ProductDetailsPage
+                  token={session.token}
+                  canEditProducts={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/products/:id/edit"
+              element={
+                <ProductFormRoute
+                  mode="edit"
                   token={session.token}
                   canEditProducts={canEditStructure}
                   onUnauthorized={handleUnauthorized}
