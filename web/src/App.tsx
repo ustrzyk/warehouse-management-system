@@ -4,6 +4,14 @@ import {
   useState,
   type FormEvent,
 } from 'react'
+import {
+  Navigate,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router'
 import ProductsPage from './pages/ProductsPage'
 import ProductCategoriesPage from './pages/ProductCategoriesPage'
 import WarehousesPage from './pages/WarehousesPage'
@@ -47,6 +55,19 @@ type PageId =
   | 'users'
 type MenuItem = { id: PageId; label: string; icon: string; adminOnly?: boolean }
 type MenuGroup = { title: string; items: MenuItem[] }
+
+const pagePaths: Record<PageId, string> = {
+  dashboard: '/',
+  products: '/products',
+  categories: '/categories',
+  warehouses: '/warehouses',
+  stock: '/stock',
+  pallets: '/pallets',
+  receipts: '/receipts',
+  orders: '/orders',
+  shipments: '/shipments',
+  users: '/users',
+}
 
 const navigation: MenuGroup[] = [
   { title: 'GŁÓWNE', items: [{ id: 'dashboard', label: 'Pulpit', icon: '▦' }] },
@@ -165,10 +186,17 @@ function ModulePlaceholder({ title, onBack }: { title: string; onBack: () => voi
 }
 
 function App() {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+
+  const activePage =
+    (Object.keys(pagePaths) as PageId[]).find(
+      page => pagePaths[page] === pathname,
+    ) ?? 'dashboard'
+
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [session, setSession] = useState<Session | null>(null)
-  const [activePage, setActivePage] = useState<PageId>('dashboard')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -177,17 +205,17 @@ function App() {
     setSession(null)
     setPassword('')
     setError(null)
-    setActivePage('dashboard')
+    navigate('/', { replace: true })
     setMobileMenuOpen(false)
-  }, [])
+  }, [navigate])
 
   const handleUnauthorized = useCallback(() => {
     setSession(null)
     setPassword('')
-    setActivePage('dashboard')
+    navigate('/', { replace: true })
     setMobileMenuOpen(false)
     setError('Sesja wygasła. Zaloguj się ponownie.')
-  }, [])
+  }, [navigate])
 
   useEffect(() => {
     if (!session) return
@@ -233,7 +261,7 @@ function App() {
   }, [session, handleUnauthorized])
 
   function navigateTo(page: PageId) {
-    setActivePage(page)
+    navigate(pagePaths[page])
     setMobileMenuOpen(false)
   }
 
@@ -262,7 +290,6 @@ function App() {
         expiresAtUtc: login.expiresAtUtc,
       })
       setPassword('')
-      setActivePage('dashboard')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Nieznany błąd logowania.')
     } finally {
@@ -327,13 +354,22 @@ function App() {
               {group.items
                 .filter(item => !item.adminOnly || isAdministrator)
                 .map(item => (
-                  <button type="button" key={item.id}
-                    className={activePage === item.id ? 'nav-link nav-link-active' : 'nav-link'}
-                    aria-current={activePage === item.id ? 'page' : undefined}
-                    onClick={() => navigateTo(item.id)}>
-                    <span className="nav-icon" aria-hidden="true">{item.icon}</span>
+                  <NavLink
+                    key={item.id}
+                    to={pagePaths[item.id]}
+                    end
+                    className={({ isActive }) =>
+                      isActive
+                        ? 'nav-link nav-link-active'
+                        : 'nav-link'
+                    }
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <span className="nav-icon" aria-hidden="true">
+                      {item.icon}
+                    </span>
                     <span>{item.label}</span>
-                  </button>
+                  </NavLink>
                 ))}
             </div>
           ))}
@@ -364,56 +400,124 @@ function App() {
           </div>
         </header>
         <main className="page-content">
-          {activePage === 'dashboard' ? (
-            <Dashboard user={user} onNavigate={navigateTo} />
-          ) : activePage === 'products' ? (
-            <ProductsPage
-              token={session.token}
-              canEditProducts={canEditStructure}
-              onUnauthorized={handleUnauthorized}
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <Dashboard
+                  user={user}
+                  onNavigate={navigateTo}
+                />
+              }
             />
-          ) : activePage === 'categories' ? (
-            <ProductCategoriesPage
-              token={session.token}
-              canEditCategories={canEditStructure}
-              onUnauthorized={handleUnauthorized}
+
+            <Route
+              path="/products"
+              element={
+                <ProductsPage
+                  token={session.token}
+                  canEditProducts={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
             />
-          ) : activePage === 'warehouses' ? (
-            <WarehousesPage token={session.token} canEditWarehouses={canEditStructure}
-              onUnauthorized={handleUnauthorized} />
-          ) : activePage === 'stock' ? (
-            <StockPage
-              token={session.token}
-              onUnauthorized={handleUnauthorized}
+
+            <Route
+              path="/categories"
+              element={
+                <ProductCategoriesPage
+                  token={session.token}
+                  canEditCategories={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
             />
-          ) : activePage === 'pallets' ? (
-            <PalletsPage token={session.token} canCreatePallets={canOperateLogistics}
-              onUnauthorized={handleUnauthorized} />
-          ) : activePage === 'receipts' ? (
-            <GoodsReceiptsPage
-              token={session.token}
-              canOperateLogistics={canOperateLogistics}
-              onUnauthorized={handleUnauthorized}
+
+            <Route
+              path="/warehouses"
+              element={
+                <WarehousesPage
+                  token={session.token}
+                  canEditWarehouses={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
             />
-          ) : activePage === 'orders' ? (
-            <OrdersPage
-              token={session.token}
-              canManageOrders={canManageOrders}
-              canPick={canOperateLogistics}
-              onUnauthorized={handleUnauthorized}
+
+            <Route
+              path="/stock"
+              element={
+                <StockPage
+                  token={session.token}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
             />
-          ) : activePage === 'shipments' ? (
-            <ShipmentsPage
-              token={session.token}
-              canManageShipments={canManageOrders}
-              onUnauthorized={handleUnauthorized}
+
+            <Route
+              path="/pallets"
+              element={
+                <PalletsPage
+                  token={session.token}
+                  canCreatePallets={canOperateLogistics}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
             />
-          ) : (
-            <ModulePlaceholder
-              title={pageTitles[activePage]}
-              onBack={() => navigateTo('dashboard')}
+
+            <Route
+              path="/receipts"
+              element={
+                <GoodsReceiptsPage
+                  token={session.token}
+                  canOperateLogistics={canOperateLogistics}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
             />
-          )}
+
+            <Route
+              path="/orders"
+              element={
+                <OrdersPage
+                  token={session.token}
+                  canManageOrders={canManageOrders}
+                  canPick={canOperateLogistics}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/shipments"
+              element={
+                <ShipmentsPage
+                  token={session.token}
+                  canManageShipments={canManageOrders}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/users"
+              element={
+                isAdministrator ? (
+                  <ModulePlaceholder
+                    title="Użytkownicy"
+                    onBack={() => navigateTo('dashboard')}
+                  />
+                ) : (
+                  <Navigate to="/" replace />
+                )
+              }
+            />
+
+            <Route
+              path="*"
+              element={<Navigate to="/" replace />}
+            />
+          </Routes>
         </main>
       </div>
     </div>

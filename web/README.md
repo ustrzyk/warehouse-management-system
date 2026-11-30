@@ -2,6 +2,8 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+The app uses browser history for navigation. Opening a module URL such as `/products` directly keeps that URL after login. In production, configure the web server to serve `index.html` for frontend routes while leaving API requests and static assets unchanged.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

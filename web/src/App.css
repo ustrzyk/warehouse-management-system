@@ -19,6 +19,7 @@ button:disabled {
 }
 
 button:focus-visible,
+.nav-link:focus-visible,
 input:focus-visible,
 select:focus-visible {
   outline: 3px solid #93c5fd;
@@ -240,6 +241,7 @@ h1, h2, h3, p {
   border-radius: 8px;
   background: transparent;
   color: #cbd5e1;
+  text-decoration: none;
   text-align: left;
   font-size: 13px;
 }
