@@ -257,7 +257,19 @@ export default function GoodsReceiptDetails({
       setRefresh(current => current + 1)
       onChanged()
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Błąd zatwierdzenia przyjęcia.')
+      const message = err instanceof Error
+        ? err.message
+        : 'Błąd zatwierdzania przyjęcia.'
+
+      setActionError(
+        `${message} Sprawdzamy ponownie aktualny status ` +
+        'przyjęcia. Przed kolejną próbą sprawdź wynik.',
+      )
+
+      // Operacja mogła zostać zapisana, mimo że
+      // odpowiedź z serwera nie dotarła.
+      setRefresh(current => current + 1)
+      onChanged()
     } finally {
       setWorking(false)
     }

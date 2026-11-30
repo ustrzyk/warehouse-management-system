@@ -134,6 +134,10 @@ export default function PalletsPage({
   const [detailsLoading, setDetailsLoading] = useState(false)
   const [detailsError, setDetailsError] = useState<string | null>(null)
   const [detailsReload, setDetailsReload] = useState(0)
+  const [storeWarning, setStoreWarning] = useState<{
+    palletId: number
+    message: string
+  } | null>(null)
 
   const [productInput, setProductInput] = useState('')
   const [productSearch, setProductSearch] = useState('')
@@ -433,6 +437,7 @@ export default function PalletsPage({
 
   function openDetails(id: number) {
     setSelectedId(id)
+    setStoreWarning(null)
     setDetailsReload(value => value + 1)
     setProductInput('')
     setProductSearch('')
@@ -568,6 +573,7 @@ export default function PalletsPage({
     )) return
 
     setWorking(true)
+    setStoreWarning(null)
     setError(null)
     setSuccess(null)
     try {
@@ -593,7 +599,18 @@ export default function PalletsPage({
       setLocationId(0)
       refreshDetails()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Błąd odkładania palety.')
+      const message = err instanceof Error
+        ? err.message
+        : 'Błąd odkładania palety.'
+
+      setStoreWarning({
+        palletId: selectedPallet.id,
+        message: `${message} Ponownie sprawdzamy status i lokalizację palety. ` +
+          'Nie ponawiaj operacji przed sprawdzeniem wyniku.',
+      })
+
+      // Weryfikujemy, czy paleta została już odłożona.
+      refreshDetails()
     } finally {
       setWorking(false)
     }
@@ -712,6 +729,9 @@ export default function PalletsPage({
           </div>
           {detailsLoading && <p className="pallet-details-loading">Pobieranie szczegółów...</p>}
           {detailsError && <div className="error-message" role="alert">{detailsError}</div>}
+          {storeWarning?.palletId === selectedId && (
+            <div className="error-message" role="alert">{storeWarning.message}</div>
+          )}
           {!detailsLoading && selectedPallet && (
             <>
               <div className="pallet-details-grid">
