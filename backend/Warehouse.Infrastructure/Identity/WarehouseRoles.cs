@@ -4,22 +4,22 @@ namespace Warehouse.Infrastructure.Identity;
 public static class WarehouseRoles
 {
     public const string Administrator = "Administrator";
-    public const string WarehouseWorker = "WarehouseWorker";
     public const string Manager = "Manager";
+    public const string WarehouseWorker = "WarehouseWorker";
 
-    // Product catalog
+    // Products, categories and batches.
     public const string CatalogEditors =
         Administrator + "," + Manager;
 
-    // Warehouse structure
+    // Warehouses, zones and storage locations.
     public const string StructureEditors =
         Administrator + "," + Manager;
 
-    // Goods receipts, pallets and movements
+    // Goods receipts, pallets, movements and picking.
     public const string LogisticsOperators =
-        Administrator + "," + WarehouseWorker;
+        Administrator + "," + Manager + "," + WarehouseWorker;
 
-    // Warehouse order management
+    // Creating orders, editing items and releasing orders.
     public const string OrderManagers =
         Administrator + "," + Manager;
 }

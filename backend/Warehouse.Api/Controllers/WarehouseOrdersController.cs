@@ -115,7 +115,7 @@ public class WarehouseOrdersController : ControllerBase
             : Ok(order);
     }
 
-    [Authorize(Roles = WarehouseRoles.OrderManagers)]
+    [Authorize(Roles = WarehouseRoles.LogisticsOperators)]
     [HttpPost("{id:int}/complete")]
     public async Task<ActionResult<WarehouseOrderDto>> Complete(
         int id,

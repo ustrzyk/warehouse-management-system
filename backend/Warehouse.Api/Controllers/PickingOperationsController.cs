@@ -19,9 +19,7 @@ public class PickingOperationsController : ControllerBase
         _service = service;
     }
 
-    [Authorize(
-        Roles = WarehouseRoles.Administrator + "," +
-                WarehouseRoles.WarehouseWorker)]
+    [Authorize(Roles = WarehouseRoles.LogisticsOperators)]
     [HttpPost]
     public async Task<ActionResult<PickingOperationDto>> Create(
         int orderId,

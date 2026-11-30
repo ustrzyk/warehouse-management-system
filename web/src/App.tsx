@@ -346,7 +346,10 @@ function App() {
   const user = session.user
   const isAdministrator = user.roles.includes('Administrator')
   const canEditStructure = isAdministrator || user.roles.includes('Manager')
-  const canOperateLogistics = isAdministrator || user.roles.includes('WarehouseWorker')
+  const canOperateLogistics =
+    isAdministrator ||
+    user.roles.includes('Manager') ||
+    user.roles.includes('WarehouseWorker')
   const canManageOrders = isAdministrator || user.roles.includes('Manager')
 
   return (
