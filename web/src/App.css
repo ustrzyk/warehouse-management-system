@@ -796,3 +796,14 @@ h1, h2, h3, p {
     font-size: 15px;
   }
 }
+
+a.button-primary,
+a.button-secondary {
+  text-decoration: none;
+}
+
+a.button-primary:focus-visible,
+a.button-secondary:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}

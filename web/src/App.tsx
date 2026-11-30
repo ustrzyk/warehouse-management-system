@@ -16,6 +16,8 @@ import ProductsPage from './pages/ProductsPage'
 import ProductDetailsPage from './pages/ProductDetailsPage'
 import ProductFormRoute from './pages/ProductFormRoute'
 import ProductCategoriesPage from './pages/ProductCategoriesPage'
+import ProductCategoryFormPage from './pages/ProductCategoryFormPage'
+import ProductCategoryDetailsPage from './pages/ProductCategoryDetailsPage'
 import WarehousesPage from './pages/WarehousesPage'
 import PalletsPage from './pages/PalletsPage'
 import StockPage from './pages/StockPage'
@@ -194,15 +196,13 @@ function App() {
   const { pathname } = useLocation()
 
   const activePage =
-    pathname === '/products' ||
-    pathname.startsWith('/products/')
-      ? 'products'
-      : pathname === '/orders' ||
-          pathname.startsWith('/orders/')
-        ? 'orders'
-        : (Object.keys(pagePaths) as PageId[]).find(
-            page => pagePaths[page] === pathname,
-          ) ?? 'dashboard'
+    (Object.keys(pagePaths) as PageId[]).find(page => {
+      const path = pagePaths[page]
+
+      return path === '/'
+        ? pathname === '/'
+        : pathname === path || pathname.startsWith(`${path}/`)
+    }) ?? 'dashboard'
 
   const currentTitle =
     pathname === '/products/new'
@@ -211,11 +211,17 @@ function App() {
         ? 'Edytuj produkt'
         : /^\/products\/\d+$/.test(pathname)
           ? 'Szczegóły produktu'
-          : /^\/orders\/\d+\/picking$/.test(pathname)
-            ? 'Kompletacja zamówienia'
-            : /^\/orders\/\d+$/.test(pathname)
-              ? 'Szczegóły zamówienia'
-              : pageTitles[activePage]
+          : pathname === '/categories/new'
+            ? 'Dodaj kategorię'
+            : /^\/categories\/\d+\/edit$/.test(pathname)
+              ? 'Edytuj kategorię'
+              : /^\/categories\/\d+$/.test(pathname)
+                ? 'Szczegóły kategorii'
+                : /^\/orders\/\d+\/picking$/.test(pathname)
+                  ? 'Kompletacja zamówienia'
+                  : /^\/orders\/\d+$/.test(pathname)
+                    ? 'Szczegóły zamówienia'
+                    : pageTitles[activePage]
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -383,7 +389,7 @@ function App() {
                   <NavLink
                     key={item.id}
                     to={pagePaths[item.id]}
-                    end={item.id !== 'products' && item.id !== 'orders'}
+                    end={item.id === 'dashboard'}
                     className={({ isActive }) =>
                       isActive
                         ? 'nav-link nav-link-active'
@@ -487,6 +493,41 @@ function App() {
               path="/categories"
               element={
                 <ProductCategoriesPage
+                  token={session.token}
+                  canEditCategories={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/categories/new"
+              element={
+                <ProductCategoryFormPage
+                  mode="create"
+                  token={session.token}
+                  canEditCategories={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/categories/:id"
+              element={
+                <ProductCategoryDetailsPage
+                  token={session.token}
+                  canEditCategories={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/categories/:id/edit"
+              element={
+                <ProductCategoryFormPage
+                  mode="edit"
                   token={session.token}
                   canEditCategories={canEditStructure}
                   onUnauthorized={handleUnauthorized}
