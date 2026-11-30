@@ -1,6 +1,6 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
-import OrderPickingPanel from './OrderPickingPanel'
+import { Link } from 'react-router'
 import {
   fetchAllPages,
   formatDate,
@@ -29,12 +29,11 @@ type Props = {
   canPick: boolean
   onUnauthorized: () => void
   onClose: () => void
-  onChanged: () => void
 }
 
 export default function OrdersDetails({
   orderId, token, canManageOrders, canPick,
-  onUnauthorized, onClose, onChanged,
+  onUnauthorized, onClose,
 }: Props) {
   const [order, setOrder] = useState<Order | null>(null)
   const [items, setItems] = useState<OrderItem[]>([])
@@ -266,7 +265,6 @@ export default function OrdersDetails({
       setSuccess('Produkt został dodany do zamówienia.')
       setQuantity('1')
       setReload(value => value + 1)
-      onChanged()
     } catch (err) {
       setError(err instanceof Error
         ? err.message : 'Błąd dodawania produktu.')
@@ -331,7 +329,6 @@ export default function OrdersDetails({
       )
 
       setReload(value => value + 1)
-      onChanged()
     } catch (err) {
       setError(
         err instanceof Error
@@ -352,7 +349,7 @@ export default function OrdersDetails({
         </div>
         <button type="button" className="button-secondary"
           onClick={onClose}>
-          Zamknij
+          Wróć do listy
         </button>
       </div>
 
@@ -519,18 +516,24 @@ export default function OrdersDetails({
             order.status === 'Completed' ||
             order.status === 'Shipped'
           ) && (
-            <OrderPickingPanel
-              orderId={order.id}
-              status={order.status}
-              items={items}
-              token={token}
-              canPick={canPick}
-              onUnauthorized={onUnauthorized}
-              onChanged={() => {
-                setReload(value => value + 1)
-                onChanged()
-              }}
-            />
+            <div className="receipt-confirm-section">
+              <div>
+                <h3>Kompletacja zamówienia</h3>
+                <p>
+                  Otwórz osobny ekran kompletacji, aby sprawdzić
+                  postęp, historię pobrań i pozostałe ilości.
+                </p>
+              </div>
+
+              <Link
+                className="button-primary"
+                to={`/orders/${order.id}/picking`}
+              >
+                {order.status === 'Released' && canPick
+                  ? 'Przejdź do kompletacji'
+                  : 'Zobacz historię kompletacji'}
+              </Link>
+            </div>
           )}
         </>
       )}

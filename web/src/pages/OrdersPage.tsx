@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import OrdersDetails from './OrdersDetails'
+import { useNavigate } from 'react-router'
 import {
   fetchAllPages,
   formatDate,
@@ -49,9 +49,10 @@ export default function OrdersPage({
   canPick,
   onUnauthorized,
 }: Props) {
+  const navigate = useNavigate()
+
   const [warehouses, setWarehouses] = useState<Warehouse[]>([])
   const [data, setData] = useState<PagedResult<Order> | null>(null)
-  const [selectedId, setSelectedId] = useState<number | null>(null)
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -255,12 +256,18 @@ export default function OrdersPage({
         `Utworzono zamówienie ${created.number} ze statusem Szkic.`,
       )
 
-      setSelectedId(created.id)
       setShowCreate(false)
       setNumber('')
       setCustomerName('')
       resetFilters()
       refresh()
+
+      navigate(`/orders/${created.id}`, {
+        state: {
+          notice:
+            `Utworzono zamówienie ${created.number} ze statusem Szkic.`,
+        },
+      })
     } catch (err) {
       setError(err instanceof Error
         ? err.message
@@ -522,13 +529,26 @@ export default function OrdersPage({
                     </td>
                     <td>{formatDate(order.createdAtUtc)}</td>
                     <td>
-                      <button
-                        type="button"
-                        className="button-secondary receipt-small-button"
-                        onClick={() => setSelectedId(order.id)}
-                      >
-                        Szczegóły
-                      </button>
+                      <div className="receipts-heading-actions">
+                        <button
+                          type="button"
+                          className="button-secondary receipt-small-button"
+                          onClick={() => navigate(`/orders/${order.id}`)}
+                        >
+                          Szczegóły
+                        </button>
+
+                        {canPick && order.status === 'Released' && (
+                          <button
+                            type="button"
+                            className="button-primary receipt-small-button"
+                            onClick={() =>
+                              navigate(`/orders/${order.id}/picking`)}
+                          >
+                            Kompletuj
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -565,18 +585,6 @@ export default function OrdersPage({
           </div>
         )}
       </section>
-      {selectedId !== null && (
-        <OrdersDetails
-          key={selectedId}
-          orderId={selectedId}
-          token={token}
-          canManageOrders={canManageOrders}
-          canPick={canPick}
-          onUnauthorized={onUnauthorized}
-          onClose={() => setSelectedId(null)}
-          onChanged={refresh}
-        />
-      )}
     </div>
   )
 }

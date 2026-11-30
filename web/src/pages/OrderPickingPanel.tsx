@@ -56,6 +56,7 @@ type Props = {
   items: OrderLine[]
   token: string
   canPick: boolean
+  refreshKey: number
   onUnauthorized: () => void
   onChanged: () => void
 }
@@ -72,6 +73,7 @@ export default function OrderPickingPanel({
   items,
   token,
   canPick,
+  refreshKey,
   onUnauthorized,
   onChanged,
 }: Props) {
@@ -139,7 +141,7 @@ export default function OrderPickingPanel({
 
     void loadHistory()
     return () => controller.abort()
-  }, [orderId, token, reload, onUnauthorized])
+  }, [orderId, token, reload, refreshKey, onUnauthorized])
 
   function pickedQuantity(itemId: number) {
     return picks
@@ -621,8 +623,8 @@ export default function OrderPickingPanel({
 
       {status === 'Released' && !canPick && (
         <p className="receipt-hint">
-          Potwierdzanie pobrań wymaga roli Administrator
-          lub WarehouseWorker.
+          Potwierdzanie pobrań wymaga roli Administrator,
+          Manager lub WarehouseWorker.
         </p>
       )}
 

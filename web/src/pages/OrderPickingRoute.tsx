@@ -1,0 +1,315 @@
+
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import OrderPickingPanel from './OrderPickingPanel'
+import { readApiError, formatDate } from './goodsReceiptsApi'
+import type { Order } from './OrdersPage'
+import './GoodsReceiptsPage.css'
+
+type OrderLine = {
+  id: number
+  productId: number
+  productCode: string
+  productName: string
+  productBatchId: number | null
+  batchNumber: string | null
+  quantityRequested: number
+}
+
+type Props = {
+  token: string
+  canPick: boolean
+  onUnauthorized: () => void
+}
+
+function statusLabel(status: string) {
+  switch (status) {
+    case 'Draft': return 'Szkic'
+    case 'Released': return 'Do kompletacji'
+    case 'Completed': return 'Skompletowane'
+    case 'Shipped': return 'Wysłane'
+    default: return status
+  }
+}
+
+export default function OrderPickingRoute({
+  token,
+  canPick,
+  onUnauthorized,
+}: Props) {
+  const { id } = useParams()
+  const orderId = Number(id)
+
+  const validId =
+    typeof id === 'string' &&
+    /^\d+$/.test(id) &&
+    Number.isSafeInteger(orderId) &&
+    orderId > 0
+
+  const [order, setOrder] = useState<Order | null>(null)
+  const [items, setItems] = useState<OrderLine[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  function refresh() {
+    setRefreshKey(value => value + 1)
+  }
+
+  // Pobranie dokumentu oraz pozycji z aktualnego API.
+  useEffect(() => {
+    if (!validId) return
+
+    const controller = new AbortController()
+
+    async function loadOrder() {
+      setLoading(true)
+
+      try {
+        const options = {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          signal: controller.signal,
+        }
+
+        const [orderResponse, itemsResponse] =
+          await Promise.all([
+            fetch(`/api/warehouse-orders/${orderId}`, options),
+            fetch(`/api/warehouse-orders/${orderId}/items`, options),
+          ])
+
+        if (controller.signal.aborted) return
+
+        if (
+          orderResponse.status === 401 ||
+          itemsResponse.status === 401
+        ) {
+          onUnauthorized()
+          return
+        }
+
+        if (!orderResponse.ok) {
+          throw new Error(
+            await readApiError(
+              orderResponse,
+              'Nie udało się pobrać zamówienia',
+            ),
+          )
+        }
+
+        if (!itemsResponse.ok) {
+          throw new Error(
+            await readApiError(
+              itemsResponse,
+              'Nie udało się pobrać pozycji zamówienia',
+            ),
+          )
+        }
+
+        const [updatedOrder, updatedItems] =
+          await Promise.all([
+            orderResponse.json() as Promise<Order>,
+            itemsResponse.json() as Promise<OrderLine[]>,
+          ])
+
+        if (controller.signal.aborted) return
+
+        setOrder(updatedOrder)
+        setItems(updatedItems)
+        setError(null)
+      } catch (err) {
+        if (controller.signal.aborted) return
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Nie udało się odświeżyć zamówienia.',
+        )
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    void loadOrder()
+    return () => controller.abort()
+  }, [
+    validId,
+    orderId,
+    token,
+    refreshKey,
+    onUnauthorized,
+  ])
+
+  // Automatyczne odświeżanie co 30 sekund.
+  // Ukryte karty nie wykonują niepotrzebnych odczytów.
+  useEffect(() => {
+    if (!validId) return
+
+    const intervalId = window.setInterval(() => {
+      if (!document.hidden) {
+        setRefreshKey(value => value + 1)
+      }
+    }, 30_000)
+
+    function handleVisibility() {
+      if (!document.hidden) {
+        setRefreshKey(value => value + 1)
+      }
+    }
+
+    document.addEventListener(
+      'visibilitychange',
+      handleVisibility,
+    )
+
+    return () => {
+      window.clearInterval(intervalId)
+      document.removeEventListener(
+        'visibilitychange',
+        handleVisibility,
+      )
+    }
+  }, [validId, orderId])
+
+  if (!validId) {
+    return (
+      <section className="panel">
+        <h2>Nieprawidłowy numer zamówienia</h2>
+        <Link className="button-secondary" to="/orders">
+          Wróć do zamówień
+        </Link>
+      </section>
+    )
+  }
+
+  // Nie pokazujemy dokumentu z poprzedniego adresu URL.
+  const currentOrder =
+    order?.id === orderId ? order : null
+
+  return (
+    <div className="receipts-page">
+      <section className="panel">
+        <div className="panel-heading">
+          <div>
+            <h2>Kompletacja zamówienia</h2>
+            <p>
+              Pobieranie produktów z palet magazynowych.
+            </p>
+          </div>
+
+          <div className="receipts-heading-actions">
+            <Link
+              className="button-secondary"
+              to={`/orders/${orderId}`}
+            >
+              Szczegóły zamówienia
+            </Link>
+
+            <button
+              type="button"
+              className="button-secondary"
+              disabled={loading}
+              onClick={refresh}
+            >
+              Odśwież
+            </button>
+          </div>
+        </div>
+
+        {loading && (
+          <p className="receipt-muted" role="status">
+            Aktualizowanie danych...
+          </p>
+        )}
+
+        {error && (
+          <div className="error-message" role="alert">
+            {error}
+            {' '}Do czasu potwierdzenia aktualnego stanu
+            operacje zapisu są zablokowane.
+          </div>
+        )}
+
+        {currentOrder && (
+          <>
+            <div className="receipt-summary-grid">
+              <div className="receipt-summary-card">
+                <span>Numer zamówienia</span>
+                <strong>{currentOrder.number}</strong>
+              </div>
+
+              <div className="receipt-summary-card">
+                <span>Status</span>
+                <strong>
+                  {statusLabel(currentOrder.status)}
+                </strong>
+              </div>
+
+              <div className="receipt-summary-card">
+                <span>Magazyn</span>
+                <strong>{currentOrder.warehouseCode}</strong>
+              </div>
+
+              <div className="receipt-summary-card">
+                <span>Klient</span>
+                <strong>
+                  {currentOrder.customerName || '—'}
+                </strong>
+              </div>
+
+              <div className="receipt-summary-card">
+                <span>Data zwolnienia</span>
+                <strong>
+                  {formatDate(currentOrder.releasedAtUtc)}
+                </strong>
+              </div>
+
+              <div className="receipt-summary-card">
+                <span>Pozycji zamówienia</span>
+                <strong>{items.length}</strong>
+              </div>
+            </div>
+
+            {currentOrder.status === 'Draft' && (
+              <div className="receipt-empty-items">
+                To zamówienie nie zostało jeszcze
+                zwolnione do kompletacji.
+              </div>
+            )}
+
+            {(
+              currentOrder.status === 'Released' ||
+              currentOrder.status === 'Completed' ||
+              currentOrder.status === 'Shipped'
+            ) && (
+              <OrderPickingPanel
+                key={currentOrder.id}
+                orderId={currentOrder.id}
+                status={currentOrder.status}
+                items={items}
+                token={token}
+                canPick={canPick && !error && !loading}
+                refreshKey={refreshKey}
+                onUnauthorized={onUnauthorized}
+                onChanged={refresh}
+              />
+            )}
+          </>
+        )}
+
+        {!currentOrder && !loading && !error && (
+          <p>Nie znaleziono zamówienia.</p>
+        )}
+
+        <p className="receipt-hint">
+          Dane zamówienia i postęp kompletacji są
+          odświeżane automatycznie co 30 sekund.
+          Możesz również użyć przycisku Odśwież.
+        </p>
+      </section>
+    </div>
+  )
+}

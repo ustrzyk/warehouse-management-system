@@ -21,6 +21,8 @@ import PalletsPage from './pages/PalletsPage'
 import StockPage from './pages/StockPage'
 import GoodsReceiptsPage from './pages/GoodsReceiptsPage'
 import OrdersPage from './pages/OrdersPage'
+import OrderDetailsRoute from './pages/OrderDetailsRoute'
+import OrderPickingRoute from './pages/OrderPickingRoute'
 import ShipmentsPage from './pages/ShipmentsPage'
 import './App.css'
 
@@ -195,9 +197,12 @@ function App() {
     pathname === '/products' ||
     pathname.startsWith('/products/')
       ? 'products'
-      : (Object.keys(pagePaths) as PageId[]).find(
-          page => pagePaths[page] === pathname,
-        ) ?? 'dashboard'
+      : pathname === '/orders' ||
+          pathname.startsWith('/orders/')
+        ? 'orders'
+        : (Object.keys(pagePaths) as PageId[]).find(
+            page => pagePaths[page] === pathname,
+          ) ?? 'dashboard'
 
   const currentTitle =
     pathname === '/products/new'
@@ -206,7 +211,11 @@ function App() {
         ? 'Edytuj produkt'
         : /^\/products\/\d+$/.test(pathname)
           ? 'Szczegóły produktu'
-          : pageTitles[activePage]
+          : /^\/orders\/\d+\/picking$/.test(pathname)
+            ? 'Kompletacja zamówienia'
+            : /^\/orders\/\d+$/.test(pathname)
+              ? 'Szczegóły zamówienia'
+              : pageTitles[activePage]
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -374,7 +383,7 @@ function App() {
                   <NavLink
                     key={item.id}
                     to={pagePaths[item.id]}
-                    end={item.id !== 'products'}
+                    end={item.id !== 'products' && item.id !== 'orders'}
                     className={({ isActive }) =>
                       isActive
                         ? 'nav-link nav-link-active'
@@ -534,6 +543,29 @@ function App() {
                 <OrdersPage
                   token={session.token}
                   canManageOrders={canManageOrders}
+                  canPick={canOperateLogistics}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/orders/:id"
+              element={
+                <OrderDetailsRoute
+                  token={session.token}
+                  canManageOrders={canManageOrders}
+                  canPick={canOperateLogistics}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/orders/:id/picking"
+              element={
+                <OrderPickingRoute
+                  token={session.token}
                   canPick={canOperateLogistics}
                   onUnauthorized={handleUnauthorized}
                 />
