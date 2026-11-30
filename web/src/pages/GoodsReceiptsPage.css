@@ -40,3 +40,14 @@
   .receipts-heading-actions > button, .receipt-filters > button { flex: 1; }
   .receipt-confirm-section > button { width: 100%; }
 }
+
+@media (max-width: 700px) {
+  .receipts-heading-actions > a {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+
+  .receipt-actions > button {
+    flex: 1 1 100%;
+  }
+}

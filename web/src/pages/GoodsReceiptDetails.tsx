@@ -11,7 +11,6 @@ type Props = {
   canOperateLogistics: boolean
   onUnauthorized: () => void
   onClose: () => void
-  onChanged: () => void
 }
 
 function formatReceiptPalletCode(receiptId: number): string {
@@ -19,7 +18,11 @@ function formatReceiptPalletCode(receiptId: number): string {
 }
 
 export default function GoodsReceiptDetails({
-  receiptId, token, canOperateLogistics, onUnauthorized, onClose, onChanged,
+  receiptId,
+  token,
+  canOperateLogistics,
+  onUnauthorized,
+  onClose,
 }: Props) {
   const [receipt, setReceipt] = useState<GoodsReceipt | null>(null)
   const [items, setItems] = useState<GoodsReceiptItem[]>([])
@@ -229,7 +232,6 @@ export default function GoodsReceiptDetails({
       setSuccess('Pozycja została dodana do przyjęcia.')
       setQuantity('1')
       setRefresh(current => current + 1)
-      onChanged()
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Błąd dodawania pozycji.')
     } finally {
@@ -274,7 +276,6 @@ export default function GoodsReceiptDetails({
       setReceipt(confirmedReceipt)
       setSuccess(`Przyjęcie zatwierdzone. Utworzono paletę ${formatReceiptPalletCode(confirmedReceipt.id)}.`)
       setRefresh(current => current + 1)
-      onChanged()
     } catch (err) {
       const message = err instanceof Error
         ? err.message
@@ -289,7 +290,6 @@ export default function GoodsReceiptDetails({
       // Operacja mogła zostać zapisana, mimo że
       // odpowiedź z serwera nie dotarła.
       setRefresh(current => current + 1)
-      onChanged()
     } finally {
       setWorking(false)
     }
@@ -302,7 +302,13 @@ export default function GoodsReceiptDetails({
           <h2>Szczegóły przyjęcia</h2>
           <p>Pozycje dokumentu i zatwierdzanie przyjęcia.</p>
         </div>
-        <button type="button" className="button-secondary" onClick={onClose}>Zamknij</button>
+        <button
+          type="button"
+          className="button-secondary"
+          onClick={onClose}
+        >
+          Wróć do listy
+        </button>
       </div>
 
       {detailsError && <div className="error-message" role="alert">{detailsError}</div>}

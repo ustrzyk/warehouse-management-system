@@ -22,6 +22,8 @@ import WarehousesPage from './pages/WarehousesPage'
 import PalletsPage from './pages/PalletsPage'
 import StockPage from './pages/StockPage'
 import GoodsReceiptsPage from './pages/GoodsReceiptsPage'
+import GoodsReceiptCreatePage from './pages/GoodsReceiptCreatePage'
+import GoodsReceiptDetailsRoute from './pages/GoodsReceiptDetailsRoute'
 import OrdersPage from './pages/OrdersPage'
 import OrderDetailsRoute from './pages/OrderDetailsRoute'
 import OrderPickingRoute from './pages/OrderPickingRoute'
@@ -217,11 +219,15 @@ function App() {
               ? 'Edytuj kategorię'
               : /^\/categories\/\d+$/.test(pathname)
                 ? 'Szczegóły kategorii'
-                : /^\/orders\/\d+\/picking$/.test(pathname)
-                  ? 'Kompletacja zamówienia'
-                  : /^\/orders\/\d+$/.test(pathname)
-                    ? 'Szczegóły zamówienia'
-                    : pageTitles[activePage]
+                : pathname === '/receipts/new'
+                  ? 'Nowe przyjęcie towaru'
+                  : /^\/receipts\/\d+$/.test(pathname)
+                    ? 'Szczegóły przyjęcia'
+                    : /^\/orders\/\d+\/picking$/.test(pathname)
+                      ? 'Kompletacja zamówienia'
+                      : /^\/orders\/\d+$/.test(pathname)
+                        ? 'Szczegóły zamówienia'
+                        : pageTitles[activePage]
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -571,6 +577,28 @@ function App() {
               path="/receipts"
               element={
                 <GoodsReceiptsPage
+                  token={session.token}
+                  canOperateLogistics={canOperateLogistics}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/receipts/new"
+              element={
+                <GoodsReceiptCreatePage
+                  token={session.token}
+                  canOperateLogistics={canOperateLogistics}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/receipts/:id"
+              element={
+                <GoodsReceiptDetailsRoute
                   token={session.token}
                   canOperateLogistics={canOperateLogistics}
                   onUnauthorized={handleUnauthorized}

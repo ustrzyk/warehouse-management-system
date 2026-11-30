@@ -6,6 +6,8 @@ namespace Warehouse.Api.ExceptionHandling;
 
 public sealed class BusinessExceptionHandler : IExceptionHandler
 {
+    private const int ClientClosedRequestStatusCode = 499;
+
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext,
         Exception exception,
@@ -14,6 +16,9 @@ public sealed class BusinessExceptionHandler : IExceptionHandler
         // Mapuję wyjątki biznesowe na odpowiednie kody HTTP.
         var statusCode = exception switch
         {
+            OperationCanceledException or TaskCanceledException =>
+                ClientClosedRequestStatusCode,
+
             DuplicateProductCategoryCodeException =>
                 StatusCodes.Status409Conflict,
 
@@ -124,14 +129,21 @@ public sealed class BusinessExceptionHandler : IExceptionHandler
         }
 
         // Ustawiam tytuł problem details zależnie od typu błędu.
-        var title = statusCode == StatusCodes.Status409Conflict
-            ? "Conflict"
-            : "Invalid request";
+        var title = statusCode switch
+        {
+            StatusCodes.Status409Conflict => "Conflict",
+            ClientClosedRequestStatusCode => "Request canceled",
+            _ => "Invalid request"
+        };
+
+        var detail = statusCode == ClientClosedRequestStatusCode
+            ? "Żądanie zostało anulowane."
+            : exception.Message;
 
         await Results.Problem(
             statusCode: statusCode,
             title: title,
-            detail: exception.Message,
+            detail: detail,
             instance: httpContext.Request.Path.Value
         ).ExecuteAsync(httpContext);
 
