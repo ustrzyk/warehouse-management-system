@@ -1,8 +1,8 @@
 
-import { useState } from 'react'
+import { NavLink, useLocation } from 'react-router'
 import WarehousesListPage from './WarehousesListPage'
-import WarehouseZonesPage from './WarehouseZonesPage.tsx'
-import StorageLocationsPage from './StorageLocationsPage.tsx'
+import WarehouseZonesPage from './WarehouseZonesPage'
+import StorageLocationsPage from './StorageLocationsPage'
 import './WarehouseZonesPage.css'
 
 type Props = {
@@ -11,61 +11,57 @@ type Props = {
   onUnauthorized: () => void
 }
 
-type ActiveTab = 'warehouses' | 'zones' | 'locations'
-
 export default function WarehousesPage({
   token,
   canEditWarehouses,
   onUnauthorized,
 }: Props) {
-  const [activeTab, setActiveTab] =
-    useState<ActiveTab>('warehouses')
+  const { pathname } = useLocation()
+
+  const activeTab =
+    pathname === '/warehouses/zones'
+      ? 'zones'
+      : pathname === '/warehouses/locations'
+        ? 'locations'
+        : 'warehouses'
 
   return (
     <div className="structure-page">
-      <div
-        className="structure-tabs"
-        aria-label="Struktura magazynowa"
-      >
-        <button
-          type="button"
-          className={
-            activeTab === 'warehouses'
+      <nav className="structure-tabs" aria-label="Struktura magazynowa">
+        <NavLink
+          to="/warehouses"
+          end
+          className={({ isActive }) =>
+            isActive
               ? 'structure-tab structure-tab-active'
               : 'structure-tab'
           }
-          aria-pressed={activeTab === 'warehouses'}
-          onClick={() => setActiveTab('warehouses')}
         >
           Magazyny
-        </button>
+        </NavLink>
 
-        <button
-          type="button"
-          className={
-            activeTab === 'zones'
+        <NavLink
+          to="/warehouses/zones"
+          className={({ isActive }) =>
+            isActive
               ? 'structure-tab structure-tab-active'
               : 'structure-tab'
           }
-          aria-pressed={activeTab === 'zones'}
-          onClick={() => setActiveTab('zones')}
         >
           Strefy magazynowe
-        </button>
+        </NavLink>
 
-        <button
-          type="button"
-          className={
-            activeTab === 'locations'
+        <NavLink
+          to="/warehouses/locations"
+          className={({ isActive }) =>
+            isActive
               ? 'structure-tab structure-tab-active'
               : 'structure-tab'
           }
-          aria-pressed={activeTab === 'locations'}
-          onClick={() => setActiveTab('locations')}
         >
           Lokalizacje składowania
-        </button>
-      </div>
+        </NavLink>
+      </nav>
 
       {activeTab === 'warehouses' ? (
         <WarehousesListPage

@@ -293,3 +293,35 @@
     white-space: normal;
   }
 }
+
+.structure-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.structure-tab:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.zones-heading-actions > a {
+  text-decoration: none;
+}
+
+.zones-row-actions {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
+@media (max-width: 700px) {
+  .zones-heading-actions > a,
+  .zones-heading-actions > button {
+    flex: 1 1 100%;
+  }
+
+  .zones-form-actions > button {
+    flex: 1 1 100%;
+  }
+}

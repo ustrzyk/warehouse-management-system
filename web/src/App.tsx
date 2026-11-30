@@ -19,6 +19,10 @@ import ProductCategoriesPage from './pages/ProductCategoriesPage'
 import ProductCategoryFormPage from './pages/ProductCategoryFormPage'
 import ProductCategoryDetailsPage from './pages/ProductCategoryDetailsPage'
 import WarehousesPage from './pages/WarehousesPage'
+import WarehouseFormPage from './pages/WarehouseFormPage'
+import WarehouseDetailsPage from './pages/WarehouseDetailsPage'
+import WarehouseZoneFormPage from './pages/WarehouseZoneFormPage'
+import WarehouseZoneDetailsPage from './pages/WarehouseZoneDetailsPage'
 import PalletsPage from './pages/PalletsPage'
 import StockPage from './pages/StockPage'
 import GoodsReceiptsPage from './pages/GoodsReceiptsPage'
@@ -229,6 +233,28 @@ function App() {
                         ? 'Szczegóły zamówienia'
                         : pageTitles[activePage]
 
+  const warehouseTitle =
+    pathname === '/warehouses/new'
+      ? 'Dodaj magazyn'
+      : /^\/warehouses\/\d+\/edit$/.test(pathname)
+        ? 'Edytuj magazyn'
+        : /^\/warehouses\/\d+$/.test(pathname)
+          ? 'Szczegóły magazynu'
+          : null
+
+  const zoneTitle =
+    pathname === '/warehouses/zones/new'
+      ? 'Dodaj strefę'
+      : /^\/warehouses\/zones\/\d+\/edit$/.test(pathname)
+        ? 'Edytuj strefę'
+        : /^\/warehouses\/zones\/\d+$/.test(pathname)
+          ? 'Szczegóły strefy'
+          : pathname === '/warehouses/zones'
+            ? 'Strefy magazynowe'
+            : pathname === '/warehouses/locations'
+              ? 'Lokalizacje składowania'
+              : null
+
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [session, setSession] = useState<Session | null>(null)
@@ -422,7 +448,7 @@ function App() {
               onClick={() => setMobileMenuOpen(current => !current)}>☰</button>
             <div>
               <small>Warehouse Management System</small>
-              <strong>{currentTitle}</strong>
+              <strong>{zoneTitle ?? warehouseTitle ?? currentTitle}</strong>
             </div>
           </div>
           <div className="topbar-right">
@@ -547,6 +573,98 @@ function App() {
                 <WarehousesPage
                   token={session.token}
                   canEditWarehouses={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/warehouses/new"
+              element={
+                <WarehouseFormPage
+                  mode="create"
+                  token={session.token}
+                  canEditWarehouses={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/warehouses/:id"
+              element={
+                <WarehouseDetailsPage
+                  token={session.token}
+                  canEditWarehouses={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/warehouses/:id/edit"
+              element={
+                <WarehouseFormPage
+                  mode="edit"
+                  token={session.token}
+                  canEditWarehouses={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/warehouses/zones"
+              element={
+                <WarehousesPage
+                  token={session.token}
+                  canEditWarehouses={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/warehouses/locations"
+              element={
+                <WarehousesPage
+                  token={session.token}
+                  canEditWarehouses={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/warehouses/zones/new"
+              element={
+                <WarehouseZoneFormPage
+                  mode="create"
+                  token={session.token}
+                  canEditZones={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/warehouses/zones/:id"
+              element={
+                <WarehouseZoneDetailsPage
+                  token={session.token}
+                  canEditZones={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/warehouses/zones/:id/edit"
+              element={
+                <WarehouseZoneFormPage
+                  mode="edit"
+                  token={session.token}
+                  canEditZones={canEditStructure}
                   onUnauthorized={handleUnauthorized}
                 />
               }

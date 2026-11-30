@@ -182,3 +182,61 @@
     flex: 1;
   }
 }
+
+.warehouse-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.warehouse-details-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  overflow-wrap: anywhere;
+}
+
+.warehouse-details-card > span:first-child {
+  display: block;
+  margin-bottom: 10px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.warehouse-details-card strong {
+  color: #0f172a;
+  font-size: 16px;
+}
+
+.warehouse-details-card .status-pill {
+  display: inline-block;
+  margin-bottom: 0;
+}
+
+.warehouse-row-actions {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
+@media (max-width: 700px) {
+  .warehouse-details-grid,
+  .warehouse-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .warehouse-heading-actions {
+    width: 100%;
+  }
+
+  .warehouse-heading-actions > a,
+  .warehouse-heading-actions > button {
+    flex: 1 1 100%;
+  }
+
+  .warehouse-form-actions > button {
+    flex: 1 1 100%;
+  }
+}
