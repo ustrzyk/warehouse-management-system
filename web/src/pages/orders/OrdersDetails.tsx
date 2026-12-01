@@ -8,7 +8,7 @@ import {
   SessionExpiredError,
   type Product,
   type ProductBatch,
-} from './goodsReceiptsApi'
+} from '../shared/goodsReceiptsApi'
 import type { Order } from './OrdersPage'
 
 type OrderItem = {

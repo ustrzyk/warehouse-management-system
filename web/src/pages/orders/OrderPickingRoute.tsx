@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import OrderPickingPanel from './OrderPickingPanel'
-import { readApiError, formatDate } from './goodsReceiptsApi'
+import { readApiError, formatDate } from '../shared/goodsReceiptsApi'
 import type { Order } from './OrdersPage'
-import './GoodsReceiptsPage.css'
+import '../receipts/GoodsReceiptsPage.css'
 
 type OrderLine = {
   id: number

@@ -3,7 +3,7 @@ import {
   fetchAllPages, formatDate, readApiError, receiptStatus,
   SessionExpiredError,
   type GoodsReceipt, type GoodsReceiptItem, type Product, type ProductBatch,
-} from './goodsReceiptsApi'
+} from '../shared/goodsReceiptsApi'
 
 type Props = {
   receiptId: number

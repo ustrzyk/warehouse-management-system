@@ -6,8 +6,8 @@ import {
   SessionExpiredError,
   type PagedResult,
   type Warehouse,
-} from './goodsReceiptsApi'
-import './GoodsReceiptsPage.css'
+} from '../shared/goodsReceiptsApi'
+import '../receipts/GoodsReceiptsPage.css'
 import './StockPositionsPage.css'
 
 type StockPosition = {

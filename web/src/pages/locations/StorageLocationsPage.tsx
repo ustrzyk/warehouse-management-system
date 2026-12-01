@@ -1,15 +1,16 @@
 
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router'
+import {
+  fetchAllPages,
+  readApiError,
+  SessionExpiredError,
+  type PagedResult,
+  type Warehouse,
+} from '../shared/goodsReceiptsApi'
 import './StorageLocationsPage.css'
 
-type Warehouse = {
-  id: number
-  code: string
-  name: string
-  isActive: boolean
-}
-
-type WarehouseZone = {
+type Zone = {
   id: number
   warehouseId: number
   warehouseCode: string
@@ -29,105 +30,18 @@ type StorageLocation = {
   isActive: boolean
 }
 
-type PagedResult<T> = {
-  items: T[]
-  totalCount: number
-  page: number
-  pageSize: number
-}
-
-type ApiProblem = {
-  detail?: string
-  title?: string
-}
-
 type Props = {
   token: string
   canEditLocations: boolean
   onUnauthorized: () => void
 }
 
-type StatusFilter = 'all' | 'active' | 'inactive'
-type FormMode = 'create' | 'edit' | null
-
 const PAGE_SIZE = 10
-const LOOKUP_PAGE_SIZE = 100
 
-class SessionExpiredError extends Error {}
-
-async function fetchAllPages<T>(
-  path: string,
-  token: string,
-  signal: AbortSignal
-): Promise<T[]> {
-  const items: T[] = []
-  let page = 1
-  let totalCount: number
-
-  do {
-    const parameters = new URLSearchParams({
-      Page: String(page),
-      PageSize: String(LOOKUP_PAGE_SIZE),
-    })
-
-    const separator = path.includes('?') ? '&' : '?'
-
-    const response = await fetch(
-      `${path}${separator}${parameters.toString()}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        signal,
-      }
-    )
-
-    if (response.status === 401) {
-      throw new SessionExpiredError()
-    }
-
-    if (!response.ok) {
-      throw new Error(
-        `Nie udało się pobrać danych (HTTP ${response.status}).`
-      )
-    }
-
-    const result =
-      (await response.json()) as PagedResult<T>
-
-    items.push(...result.items)
-    totalCount = result.totalCount
-
-    if (result.items.length === 0) {
-      break
-    }
-
-    page += 1
-  } while (items.length < totalCount)
-
-  return items
-}
-
-async function getApiError(
-  response: Response,
-  fallback: string
-): Promise<string> {
-  if (response.status === 403) {
-    return 'Nie masz uprawnień do wykonania tej operacji.'
-  }
-
-  if (response.status === 404) {
-    return 'Nie znaleziono wskazanej lokalizacji.'
-  }
-
-  const problem = (
-    await response.json().catch(() => null)
-  ) as ApiProblem | null
-
-  return (
-    problem?.detail ||
-    `${fallback} (HTTP ${response.status}).`
-  )
+function positiveId(value: string | null): number {
+  if (!value || !/^\d+$/.test(value)) return 0
+  const id = Number(value)
+  return Number.isSafeInteger(id) && id > 0 ? id : 0
 }
 
 export default function StorageLocationsPage({
@@ -135,44 +49,62 @@ export default function StorageLocationsPage({
   canEditLocations,
   onUnauthorized,
 }: Props) {
+  const [params, setParams] = useSearchParams()
+  const routeLocation = useLocation()
+
+  const warehouseId = positiveId(params.get('warehouseId'))
+  const zoneId = positiveId(params.get('zoneId'))
+
+  const routeNotice = (
+    routeLocation.state as { notice?: string } | null
+  )?.notice
+
   const [warehouses, setWarehouses] = useState<Warehouse[]>([])
-  const [zones, setZones] = useState<WarehouseZone[]>([])
+  const [zones, setZones] = useState<Zone[]>([])
 
-  const [warehouseId, setWarehouseId] = useState(0)
-  const [zoneId, setZoneId] = useState(0)
-
-  const [warehousesLoading, setWarehousesLoading] =
-    useState(true)
+  const [warehousesLoading, setWarehousesLoading] = useState(true)
   const [zonesLoading, setZonesLoading] = useState(false)
-
-  const [lookupError, setLookupError] =
-    useState<string | null>(null)
+  const [lookupError, setLookupError] = useState<string | null>(null)
 
   const [data, setData] =
     useState<PagedResult<StorageLocation> | null>(null)
-
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [listError, setListError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
-  const [status, setStatus] = useState<StatusFilter>('all')
+  const [status, setStatus] = useState('all')
   const [page, setPage] = useState(1)
-  const [reloadKey, setReloadKey] = useState(0)
-
-  const [formMode, setFormMode] = useState<FormMode>(null)
-  const [editedLocation, setEditedLocation] =
-    useState<StorageLocation | null>(null)
-
-  const [formCode, setFormCode] = useState('')
-  const [formDescription, setFormDescription] = useState('')
-
-  const [saving, setSaving] = useState(false)
+  const [reload, setReload] = useState(0)
   const [busyId, setBusyId] = useState<number | null>(null)
 
-  // 1. Lista magazynów
+  const mutationInProgress = useRef(false)
+
+  const selectedWarehouse =
+    warehouses.find(item => item.id === warehouseId) ?? null
+
+  const selectedZone =
+    zones.find(item =>
+      item.id === zoneId && item.warehouseId === warehouseId,
+    ) ?? null
+
+  const canCreateHere =
+    selectedWarehouse?.isActive === true &&
+    selectedZone?.isActive === true
+
+  function refresh() {
+    setReload(current => current + 1)
+  }
+
+  function resetFilters() {
+    setSearchInput('')
+    setSearch('')
+    setStatus('all')
+    setPage(1)
+  }
+
   useEffect(() => {
     const controller = new AbortController()
 
@@ -184,22 +116,32 @@ export default function StorageLocationsPage({
         const result = await fetchAllPages<Warehouse>(
           '/api/warehouses',
           token,
-          controller.signal
+          controller.signal,
         )
 
         if (controller.signal.aborted) return
 
         setWarehouses(result)
 
-        setWarehouseId(current =>
-          result.some(item => item.id === current)
-            ? current
-            : (
-                result.find(item => item.isActive)?.id ??
-                result[0]?.id ??
-                0
-              )
-        )
+        if (result.length > 0) {
+          setParams(previous => {
+            const currentId = positiveId(
+              previous.get('warehouseId'),
+            )
+
+            if (result.some(item => item.id === currentId)) {
+              return previous
+            }
+
+            const fallback =
+              result.find(item => item.isActive)?.id ??
+              result[0].id
+
+            const next = new URLSearchParams()
+            next.set('warehouseId', String(fallback))
+            return next
+          }, { replace: true })
+        }
       } catch (err) {
         if (controller.signal.aborted) return
 
@@ -211,7 +153,7 @@ export default function StorageLocationsPage({
         setLookupError(
           err instanceof Error
             ? err.message
-            : 'Nie udało się pobrać magazynów.'
+            : 'Nie udało się pobrać magazynów.',
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -221,20 +163,16 @@ export default function StorageLocationsPage({
     }
 
     void loadWarehouses()
-
     return () => controller.abort()
-  }, [token, onUnauthorized])
+  }, [token, setParams, onUnauthorized])
 
-  // 2. Lista stref wybranego magazynu
   useEffect(() => {
     const controller = new AbortController()
 
     async function loadZones() {
       setZones([])
-      setZoneId(0)
-      setData(null)
 
-      if (warehouseId === 0) {
+      if (warehouseId <= 0) {
         setZonesLoading(false)
         return
       }
@@ -243,21 +181,44 @@ export default function StorageLocationsPage({
       setLookupError(null)
 
       try {
-        const result = await fetchAllPages<WarehouseZone>(
+        const result = await fetchAllPages<Zone>(
           `/api/warehouse-zones?WarehouseId=${warehouseId}`,
           token,
-          controller.signal
+          controller.signal,
         )
 
         if (controller.signal.aborted) return
 
         setZones(result)
 
-        setZoneId(
-          result.find(zone => zone.isActive)?.id ??
-          result[0]?.id ??
-          0
-        )
+        setParams(previous => {
+          if (
+            positiveId(previous.get('warehouseId')) !== warehouseId
+          ) {
+            return previous
+          }
+
+          const currentZoneId = positiveId(
+            previous.get('zoneId'),
+          )
+
+          if (result.some(item => item.id === currentZoneId)) {
+            return previous
+          }
+
+          const next = new URLSearchParams()
+          next.set('warehouseId', String(warehouseId))
+
+          const fallback =
+            result.find(item => item.isActive)?.id ??
+            result[0]?.id
+
+          if (fallback) {
+            next.set('zoneId', String(fallback))
+          }
+
+          return next
+        }, { replace: true })
       } catch (err) {
         if (controller.signal.aborted) return
 
@@ -269,7 +230,7 @@ export default function StorageLocationsPage({
         setLookupError(
           err instanceof Error
             ? err.message
-            : 'Nie udało się pobrać stref.'
+            : 'Nie udało się pobrać stref.',
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -279,11 +240,9 @@ export default function StorageLocationsPage({
     }
 
     void loadZones()
-
     return () => controller.abort()
-  }, [warehouseId, token, onUnauthorized])
+  }, [warehouseId, token, setParams, onUnauthorized])
 
-  // 3. Lista lokalizacji wybranej strefy
   useEffect(() => {
     const controller = new AbortController()
 
@@ -291,40 +250,33 @@ export default function StorageLocationsPage({
       setData(null)
       setListError(null)
 
-      if (warehouseId === 0 || zoneId === 0) {
+      if (!selectedZone) {
         setLoading(false)
         return
       }
 
       setLoading(true)
 
-      const parameters = new URLSearchParams({
+      const query = new URLSearchParams({
         WarehouseId: String(warehouseId),
         WarehouseZoneId: String(zoneId),
         Page: String(page),
         PageSize: String(PAGE_SIZE),
       })
 
-      if (search) {
-        parameters.set('Search', search)
-      }
+      if (search) query.set('Search', search)
 
       if (status !== 'all') {
-        parameters.set(
-          'IsActive',
-          String(status === 'active')
-        )
+        query.set('IsActive', String(status === 'active'))
       }
 
       try {
         const response = await fetch(
-          `/api/storage-locations?${parameters.toString()}`,
+          `/api/storage-locations?${query}`,
           {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+            headers: { Authorization: `Bearer ${token}` },
             signal: controller.signal,
-          }
+          },
         )
 
         if (controller.signal.aborted) return
@@ -336,108 +288,70 @@ export default function StorageLocationsPage({
 
         if (!response.ok) {
           throw new Error(
-            `Nie udało się pobrać lokalizacji (HTTP ${response.status}).`
+            await readApiError(
+              response,
+              'Nie udało się pobrać lokalizacji',
+            ),
           )
         }
 
         const result =
-          (await response.json()) as PagedResult<StorageLocation>
+          await response.json() as PagedResult<StorageLocation>
 
         if (controller.signal.aborted) return
 
-        setData(result)
-
         const lastPage = Math.max(
           1,
-          Math.ceil(result.totalCount / PAGE_SIZE)
+          Math.ceil(result.totalCount / PAGE_SIZE),
         )
 
         if (page > lastPage) {
           setPage(lastPage)
+          return
         }
+
+        setData(result)
       } catch (err) {
-        if (!controller.signal.aborted) {
-          setListError(
-            err instanceof Error
-              ? err.message
-              : 'Wystąpił błąd pobierania lokalizacji.'
-          )
-        }
+        if (controller.signal.aborted) return
+
+        setListError(
+          err instanceof Error
+            ? err.message
+            : 'Błąd pobierania lokalizacji.',
+        )
       } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false)
-        }
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     void loadLocations()
-
     return () => controller.abort()
   }, [
     token,
     warehouseId,
     zoneId,
+    selectedZone,
     page,
     search,
     status,
-    reloadKey,
+    reload,
     onUnauthorized,
   ])
 
-  const selectedWarehouse =
-    warehouses.find(item => item.id === warehouseId) ?? null
-
-  const selectedZone =
-    zones.find(item => item.id === zoneId) ?? null
-
-  const canCreateHere =
-    selectedWarehouse?.isActive === true &&
-    selectedZone?.isActive === true
-
-  const totalCount = data?.totalCount ?? 0
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(totalCount / PAGE_SIZE)
-  )
-
-  const formOpen = formMode !== null
-
-  function refreshLocations() {
-    setReloadKey(current => current + 1)
-  }
-
-  function resetFilters() {
-    setSearchInput('')
-    setSearch('')
-    setStatus('all')
-    setPage(1)
-  }
-
-  function closeForm() {
-    setFormMode(null)
-    setEditedLocation(null)
-    setFormCode('')
-    setFormDescription('')
-  }
-
-  function changeWarehouse(value: string) {
-    setWarehouseId(Number(value))
-    setZoneId(0)
-    setZones([])
-    setData(null)
+  function changeWarehouse(id: number) {
+    setParams({ warehouseId: String(id) })
     resetFilters()
-    closeForm()
-    setError(null)
+    setActionError(null)
     setSuccess(null)
   }
 
-  function changeZone(value: string) {
-    setZoneId(Number(value))
-    setData(null)
+  function changeZone(id: number) {
+    setParams({
+      warehouseId: String(warehouseId),
+      zoneId: String(id),
+    })
     resetFilters()
-    closeForm()
-    setError(null)
+    setActionError(null)
     setSuccess(null)
   }
 
@@ -445,194 +359,70 @@ export default function StorageLocationsPage({
     event.preventDefault()
     setSearch(searchInput.trim())
     setPage(1)
-    setSuccess(null)
   }
 
-  function startCreating() {
-    if (!canCreateHere) {
-      setError(
-        'Można dodawać lokalizacje tylko do aktywnej strefy w aktywnym magazynie.'
+  async function changeStatus(location: StorageLocation) {
+    if (!canEditLocations || mutationInProgress.current) return
+
+    if (!location.isActive && !canCreateHere) {
+      setActionError(
+        'Nie można aktywować lokalizacji w nieaktywnej strefie lub magazynie.',
       )
       return
     }
 
-    setFormMode('create')
-    setEditedLocation(null)
-    setFormCode('')
-    setFormDescription('')
-    setError(null)
-    setSuccess(null)
-  }
-
-  function startEditing(location: StorageLocation) {
-    setFormMode('edit')
-    setEditedLocation(location)
-    setFormCode(location.code)
-    setFormDescription(location.description ?? '')
-    setError(null)
-    setSuccess(null)
-  }
-
-  async function handleSave(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    const code = formCode.trim().toUpperCase()
-    const description = formDescription.trim() || null
-
-    const editing = formMode === 'edit'
-    const current = editedLocation
-
-    if (!code || code.length > 50) {
-      setError('Kod lokalizacji musi mieć od 1 do 50 znaków.')
-      return
-    }
-
-    if (description && description.length > 250) {
-      setError('Opis może mieć maksymalnie 250 znaków.')
-      return
-    }
-
-    if (editing && !current) {
-      setError('Nie wybrano lokalizacji do edycji.')
-      return
-    }
-
-    if (!editing && !canCreateHere) {
-      setError('Wybierz aktywny magazyn i aktywną strefę.')
-      return
-    }
-
-    setSaving(true)
-    setError(null)
-    setSuccess(null)
-
-    try {
-      const endpoint =
-        editing && current
-          ? `/api/storage-locations/${current.id}`
-          : '/api/storage-locations'
-
-      const body =
-        editing && current
-          ? {
-              code,
-              description,
-              isActive: current.isActive,
-            }
-          : {
-              warehouseZoneId: zoneId,
-              code,
-              description,
-            }
-
-      const response = await fetch(endpoint, {
-        method: editing ? 'PUT' : 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(body),
-      })
-
-      if (response.status === 401) {
-        onUnauthorized()
-        return
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          await getApiError(
-            response,
-            editing
-              ? 'Nie udało się edytować lokalizacji'
-              : 'Nie udało się dodać lokalizacji'
-          )
-        )
-      }
-
-      closeForm()
-
-      if (editing) {
-        setSuccess(
-          `Zmiany lokalizacji ${code} zostały zapisane.`
-        )
-      } else {
-        setSuccess(
-          `Lokalizacja ${code} została utworzona.`
-        )
-        resetFilters()
-      }
-
-      refreshLocations()
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Wystąpił błąd zapisywania lokalizacji.'
+    if (
+      location.isActive &&
+      !window.confirm(
+        `Dezaktywować lokalizację ${location.code}?`,
       )
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  async function handleChangeStatus(
-    location: StorageLocation,
-    activate: boolean
-  ) {
-    if (!activate) {
-      const confirmed = window.confirm(
-        `Czy dezaktywować lokalizację ${location.code}?\n\nLokalizacja pozostanie w bazie danych.`
-      )
-
-      if (!confirmed) return
-    }
-
-    if (activate && !canCreateHere) {
-      setError(
-        'Nie można aktywować lokalizacji w nieaktywnej strefie lub magazynie.'
-      )
+    ) {
       return
     }
 
+    mutationInProgress.current = true
     setBusyId(location.id)
-    setError(null)
+    setActionError(null)
     setSuccess(null)
 
     try {
       let response: Response
 
-      if (activate) {
-        const detailsResponse = await fetch(
+      if (location.isActive) {
+        response = await fetch(
           `/api/storage-locations/${location.id}`,
           {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` },
+          },
+        )
+      } else {
+        const detailResponse = await fetch(
+          `/api/storage-locations/${location.id}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          },
         )
 
-        if (detailsResponse.status === 401) {
+        if (detailResponse.status === 401) {
           onUnauthorized()
           return
         }
 
-        if (!detailsResponse.ok) {
+        if (!detailResponse.ok) {
           throw new Error(
-            await getApiError(
-              detailsResponse,
-              'Nie udało się pobrać lokalizacji'
-            )
+            await readApiError(
+              detailResponse,
+              'Nie udało się pobrać lokalizacji',
+            ),
           )
         }
 
-        const details =
-          (await detailsResponse.json()) as StorageLocation
+        const current =
+          await detailResponse.json() as StorageLocation
 
-        if (details.isActive) {
-          setSuccess(
-            `Lokalizacja ${details.code} jest już aktywna.`
-          )
-          refreshLocations()
+        if (current.isActive) {
+          setSuccess(`Lokalizacja ${current.code} jest już aktywna.`)
           return
         }
 
@@ -645,21 +435,11 @@ export default function StorageLocationsPage({
               Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify({
-              code: details.code,
-              description: details.description,
+              code: current.code,
+              description: current.description,
               isActive: true,
             }),
-          }
-        )
-      } else {
-        response = await fetch(
-          `/api/storage-locations/${location.id}`,
-          {
-            method: 'DELETE',
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
+          },
         )
       }
 
@@ -670,67 +450,62 @@ export default function StorageLocationsPage({
 
       if (!response.ok) {
         throw new Error(
-          await getApiError(
+          await readApiError(
             response,
-            activate
-              ? 'Nie udało się aktywować lokalizacji'
-              : 'Nie udało się dezaktywować lokalizacji'
-          )
+            'Nie udało się zmienić statusu lokalizacji',
+          ),
         )
       }
 
       setSuccess(
-        activate
-          ? `Lokalizacja ${location.code} została aktywowana.`
-          : `Lokalizacja ${location.code} została dezaktywowana.`
+        `Lokalizacja ${location.code} została ${
+          location.isActive ? 'dezaktywowana' : 'aktywowana'
+        }.`,
       )
-
-      refreshLocations()
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Wystąpił błąd zmiany statusu lokalizacji.'
+      setActionError(
+        err instanceof TypeError
+          ? 'Utracono połączenie. Sprawdź aktualny status lokalizacji przed ponowieniem.'
+          : err instanceof Error
+            ? err.message
+            : 'Błąd zmiany statusu lokalizacji.',
       )
     } finally {
+      mutationInProgress.current = false
       setBusyId(null)
+      refresh()
     }
   }
+
+  const totalCount = data?.totalCount ?? 0
+  const totalPages = Math.max(
+    1,
+    Math.ceil(totalCount / PAGE_SIZE),
+  )
 
   return (
     <section className="panel">
       <div className="panel-heading">
         <div>
           <h2>Lokalizacje składowania</h2>
-          <p>
-            Trzeci poziom struktury magazynowej.
-            Dane pobierane z ASP.NET Core i SQL Server.
-          </p>
+          <p>Trzeci poziom struktury magazynowej.</p>
         </div>
 
         <div className="location-heading-actions">
-          {canEditLocations && (
-            <button
-              type="button"
+          {canEditLocations && canCreateHere && (
+            <Link
               className="button-primary"
-              onClick={startCreating}
-              disabled={
-                !canCreateHere ||
-                warehousesLoading ||
-                zonesLoading ||
-                formOpen ||
-                busyId !== null
-              }
+              to={`/warehouses/locations/new?warehouseId=${warehouseId}&zoneId=${zoneId}`}
             >
               + Dodaj lokalizację
-            </button>
+            </Link>
           )}
 
           <button
             type="button"
             className="button-secondary"
-            onClick={refreshLocations}
-            disabled={loading || zoneId === 0}
+            disabled={loading || !selectedZone}
+            onClick={refresh}
           >
             Odśwież
           </button>
@@ -742,18 +517,12 @@ export default function StorageLocationsPage({
           <label htmlFor="location-warehouse">
             Magazyn
           </label>
-
           <select
             id="location-warehouse"
             value={warehouseId}
+            disabled={warehousesLoading || busyId !== null}
             onChange={event =>
-              changeWarehouse(event.target.value)
-            }
-            disabled={
-              warehousesLoading ||
-              formOpen ||
-              busyId !== null
-            }
+              changeWarehouse(Number(event.target.value))}
           >
             {warehouses.length === 0 && (
               <option value={0}>
@@ -764,14 +533,9 @@ export default function StorageLocationsPage({
             )}
 
             {warehouses.map(warehouse => (
-              <option
-                key={warehouse.id}
-                value={warehouse.id}
-              >
+              <option key={warehouse.id} value={warehouse.id}>
                 {warehouse.code} — {warehouse.name}
-                {warehouse.isActive
-                  ? ''
-                  : ' (nieaktywny)'}
+                {!warehouse.isActive ? ' (nieaktywny)' : ''}
               </option>
             ))}
           </select>
@@ -779,21 +543,18 @@ export default function StorageLocationsPage({
 
         <div className="location-field">
           <label htmlFor="location-zone">
-            Strefa magazynowa
+            Strefa
           </label>
-
           <select
             id="location-zone"
             value={zoneId}
-            onChange={event =>
-              changeZone(event.target.value)
-            }
             disabled={
               zonesLoading ||
               warehouseId === 0 ||
-              formOpen ||
               busyId !== null
             }
+            onChange={event =>
+              changeZone(Number(event.target.value))}
           >
             {zones.length === 0 && (
               <option value={0}>
@@ -806,7 +567,7 @@ export default function StorageLocationsPage({
             {zones.map(zone => (
               <option key={zone.id} value={zone.id}>
                 {zone.code} — {zone.name}
-                {zone.isActive ? '' : ' (nieaktywna)'}
+                {!zone.isActive ? ' (nieaktywna)' : ''}
               </option>
             ))}
           </select>
@@ -817,18 +578,15 @@ export default function StorageLocationsPage({
             <span>
               Wybrano:
               <strong>
-                {' '}
-                {selectedWarehouse.code} / {selectedZone.code}
+                {' '}{selectedWarehouse.code} / {selectedZone.code}
               </strong>
             </span>
 
-            <span
-              className={
-                canCreateHere
-                  ? 'status-pill active'
-                  : 'status-pill inactive'
-              }
-            >
+            <span className={
+              canCreateHere
+                ? 'status-pill active'
+                : 'status-pill inactive'
+            }>
               {canCreateHere
                 ? 'Aktywna struktura'
                 : 'Nieaktywna struktura'}
@@ -849,125 +607,38 @@ export default function StorageLocationsPage({
         </div>
       )}
 
-      {error && (
+      {actionError && (
         <div className="error-message" role="alert">
-          {error}
+          {actionError}
         </div>
       )}
 
-      {success && (
+      {(success || routeNotice) && (
         <div className="location-success" role="status">
-          {success}
+          {success || routeNotice}
         </div>
       )}
 
       {selectedZone && !canCreateHere && (
         <div className="location-notice">
           Magazyn lub strefa są nieaktywne.
-          Dodawanie i ponowna aktywacja lokalizacji
-          wymagają aktywnej struktury.
+          Dodawanie i aktywacja lokalizacji wymagają aktywnej struktury.
         </div>
       )}
 
-      {canEditLocations && formOpen && (
-        <form
-          className="location-form"
-          onSubmit={event => void handleSave(event)}
-        >
-          <h3>
-            {formMode === 'create'
-              ? 'Dodaj lokalizację'
-              : `Edytuj lokalizację ${editedLocation?.code ?? ''}`}
-          </h3>
-
-          <div className="location-form-grid">
-            <div className="location-field">
-              <label htmlFor="location-code">
-                Kod lokalizacji *
-              </label>
-
-              <input
-                id="location-code"
-                value={formCode}
-                onChange={event =>
-                  setFormCode(event.target.value)
-                }
-                placeholder="np. A-01-01"
-                maxLength={50}
-                required
-                disabled={saving}
-              />
-            </div>
-
-            <div className="location-field">
-              <label htmlFor="location-description">
-                Opis
-              </label>
-
-              <input
-                id="location-description"
-                value={formDescription}
-                onChange={event =>
-                  setFormDescription(event.target.value)
-                }
-                placeholder="np. Regał A1, poziom 1"
-                maxLength={250}
-                disabled={saving}
-              />
-            </div>
-          </div>
-
-          <p className="location-form-hint">
-            Kod musi być unikalny w obrębie strefy.
-            Nowa lokalizacja zostanie automatycznie aktywowana.
-          </p>
-
-          <div className="location-form-actions">
-            <button
-              type="submit"
-              className="button-primary"
-              disabled={saving}
-            >
-              {saving
-                ? 'Zapisywanie...'
-                : formMode === 'create'
-                  ? 'Dodaj lokalizację'
-                  : 'Zapisz zmiany'}
-            </button>
-
-            <button
-              type="button"
-              className="button-secondary"
-              onClick={() => {
-                closeForm()
-                setError(null)
-              }}
-              disabled={saving}
-            >
-              Anuluj
-            </button>
-          </div>
-        </form>
-      )}
-
-      <form
-        className="location-filters"
-        onSubmit={handleSearch}
-      >
+      <form className="location-filters" onSubmit={handleSearch}>
         <div className="location-field location-search">
           <label htmlFor="location-search">
             Szukaj lokalizacji
           </label>
-
           <input
             id="location-search"
             value={searchInput}
-            onChange={event =>
-              setSearchInput(event.target.value)
-            }
-            placeholder="Kod lub opis lokalizacji"
             maxLength={100}
-            disabled={zoneId === 0}
+            placeholder="Kod lub opis lokalizacji"
+            disabled={!selectedZone}
+            onChange={event =>
+              setSearchInput(event.target.value)}
           />
         </div>
 
@@ -975,17 +646,14 @@ export default function StorageLocationsPage({
           <label htmlFor="location-status">
             Status
           </label>
-
           <select
             id="location-status"
             value={status}
+            disabled={!selectedZone}
             onChange={event => {
-              setStatus(
-                event.target.value as StatusFilter
-              )
+              setStatus(event.target.value)
               setPage(1)
             }}
-            disabled={zoneId === 0}
           >
             <option value="all">Wszystkie</option>
             <option value="active">Aktywne</option>
@@ -996,7 +664,7 @@ export default function StorageLocationsPage({
         <button
           type="submit"
           className="button-primary"
-          disabled={zoneId === 0}
+          disabled={!selectedZone}
         >
           Szukaj
         </button>
@@ -1004,8 +672,8 @@ export default function StorageLocationsPage({
         <button
           type="button"
           className="button-secondary"
+          disabled={!selectedZone}
           onClick={resetFilters}
-          disabled={zoneId === 0}
         >
           Wyczyść
         </button>
@@ -1018,27 +686,24 @@ export default function StorageLocationsPage({
             ? 'Pobieranie stref...'
             : loading
               ? 'Pobieranie lokalizacji...'
-              : !selectedZone
-                ? 'Wybierz magazyn i strefę.'
-                : listError
-                  ? 'Nie udało się pobrać lokalizacji.'
-                  : `Liczba znalezionych lokalizacji: ${totalCount}`}
+              : listError
+                ? 'Błąd pobierania lokalizacji.'
+                : selectedZone
+                  ? `Liczba znalezionych lokalizacji: ${totalCount}`
+                  : 'Wybierz magazyn i strefę.'}
       </div>
 
-      {!loading &&
-        !listError &&
-        selectedZone &&
+      {!loading && !listError && selectedZone &&
         data?.items.length === 0 && (
-          <div className="empty-state">
-            <strong>Brak lokalizacji</strong>
-            <p>
-              Nie znaleziono lokalizacji dla wybranej
-              strefy i podanych filtrów.
-            </p>
-          </div>
-        )}
+        <div className="empty-state">
+          <strong>Brak lokalizacji</strong>
+          <p>
+            Nie znaleziono lokalizacji dla wybranych filtrów.
+          </p>
+        </div>
+      )}
 
-      {!loading && data && data.items.length > 0 && (
+      {!loading && !listError && data && data.items.length > 0 && (
         <div className="table-scroll">
           <table className="data-table">
             <thead>
@@ -1049,7 +714,7 @@ export default function StorageLocationsPage({
                 <th>Kod lokalizacji</th>
                 <th>Opis</th>
                 <th>Status</th>
-                {canEditLocations && <th>Akcje</th>}
+                <th>Akcje</th>
               </tr>
             </thead>
 
@@ -1059,85 +724,62 @@ export default function StorageLocationsPage({
                   <td>{location.id}</td>
                   <td>{location.warehouseCode}</td>
                   <td>{location.warehouseZoneCode}</td>
-
-                  <td>
-                    <strong>{location.code}</strong>
-                  </td>
-
+                  <td><strong>{location.code}</strong></td>
                   <td>{location.description || '—'}</td>
-
                   <td>
-                    <span
-                      className={
-                        location.isActive
-                          ? 'status-pill active'
-                          : 'status-pill inactive'
-                      }
-                    >
+                    <span className={
+                      location.isActive
+                        ? 'status-pill active'
+                        : 'status-pill inactive'
+                    }>
                       {location.isActive
                         ? 'Aktywna'
                         : 'Nieaktywna'}
                     </span>
                   </td>
+                  <td>
+                    <div className="location-row-actions">
+                      <Link
+                        className="button-secondary location-small-button"
+                        to={`/warehouses/locations/${location.id}`}
+                      >
+                        Szczegóły
+                      </Link>
 
-                  {canEditLocations && (
-                    <td>
-                      <div className="location-row-actions">
-                        <button
-                          type="button"
-                          className="button-secondary location-small-button"
-                          onClick={() =>
-                            startEditing(location)
-                          }
-                          disabled={
-                            formOpen || busyId !== null
-                          }
-                        >
-                          Edytuj
-                        </button>
-
-                        {location.isActive ? (
-                          <button
-                            type="button"
-                            className="location-danger-button"
-                            onClick={() =>
-                              void handleChangeStatus(
-                                location,
-                                false
-                              )
-                            }
-                            disabled={
-                              formOpen || busyId !== null
-                            }
+                      {canEditLocations && (
+                        <>
+                          <Link
+                            className="button-secondary location-small-button"
+                            to={`/warehouses/locations/${location.id}/edit`}
                           >
-                            {busyId === location.id
-                              ? 'Dezaktywowanie...'
-                              : 'Dezaktywuj'}
-                          </button>
-                        ) : (
+                            Edytuj
+                          </Link>
+
                           <button
                             type="button"
-                            className="location-activate-button"
-                            onClick={() =>
-                              void handleChangeStatus(
-                                location,
-                                true
-                              )
+                            className={
+                              location.isActive
+                                ? 'location-danger-button'
+                                : 'location-activate-button'
                             }
                             disabled={
-                              formOpen ||
                               busyId !== null ||
-                              !canCreateHere
+                              loading ||
+                              (!location.isActive && !canCreateHere)
                             }
+                            onClick={() =>
+                              void changeStatus(location)}
                           >
                             {busyId === location.id
-                              ? 'Aktywowanie...'
-                              : 'Aktywuj'}
+                              ? 'Zapisywanie...'
+                              : location.isActive
+                                ? 'Dezaktywuj'
+                                : 'Aktywuj'}
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  )}
+                        </>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -1145,22 +787,17 @@ export default function StorageLocationsPage({
         </div>
       )}
 
-      {!loading && data && totalCount > 0 && (
+      {!loading && !listError && data && totalCount > 0 && (
         <div className="pagination">
-          <span>
-            Strona {page} z {totalPages}
-          </span>
+          <span>Strona {page} z {totalPages}</span>
 
           <div className="pagination-actions">
             <button
               type="button"
               className="button-secondary"
+              disabled={page <= 1 || loading || busyId !== null}
               onClick={() =>
-                setPage(current =>
-                  Math.max(1, current - 1)
-                )
-              }
-              disabled={page <= 1}
+                setPage(value => Math.max(1, value - 1))}
             >
               Poprzednia
             </button>
@@ -1168,12 +805,14 @@ export default function StorageLocationsPage({
             <button
               type="button"
               className="button-secondary"
-              onClick={() =>
-                setPage(current =>
-                  Math.min(totalPages, current + 1)
-                )
+              disabled={
+                page >= totalPages ||
+                loading ||
+                busyId !== null
               }
-              disabled={page >= totalPages}
+              onClick={() =>
+                setPage(value =>
+                  Math.min(totalPages, value + 1))}
             >
               Następna
             </button>

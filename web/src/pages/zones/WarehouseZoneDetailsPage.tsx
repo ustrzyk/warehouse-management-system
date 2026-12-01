@@ -1,8 +1,8 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { readApiError } from './goodsReceiptsApi'
-import './GoodsReceiptsPage.css'
+import { readApiError } from '../shared/goodsReceiptsApi'
+import '../receipts/GoodsReceiptsPage.css'
 
 type Zone = {
   id: number

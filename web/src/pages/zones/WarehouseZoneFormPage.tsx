@@ -11,7 +11,7 @@ import {
   readApiError,
   SessionExpiredError,
   type Warehouse,
-} from './goodsReceiptsApi'
+} from '../shared/goodsReceiptsApi'
 import './WarehouseZonesPage.css'
 
 type Zone = {

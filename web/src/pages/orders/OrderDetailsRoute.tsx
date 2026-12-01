@@ -1,7 +1,7 @@
 
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import OrdersDetails from './OrdersDetails'
-import './GoodsReceiptsPage.css'
+import '../receipts/GoodsReceiptsPage.css'
 
 type Props = {
   token: string

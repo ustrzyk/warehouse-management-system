@@ -10,7 +10,7 @@ import {
   type GoodsReceipt,
   type PagedResult,
   type Warehouse,
-} from './goodsReceiptsApi'
+} from '../shared/goodsReceiptsApi'
 import './GoodsReceiptsPage.css'
 
 type Props = {

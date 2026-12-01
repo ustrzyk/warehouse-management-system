@@ -1,8 +1,8 @@
 
 import { useState } from 'react'
 import WarehousesPage from './WarehousesPage'
-import WarehouseZonesPage from './WarehouseZonesPage'
-import './WarehouseZonesPage.css'
+import WarehouseZonesPage from '../zones/WarehouseZonesPage'
+import '../zones/WarehouseZonesPage.css'
 
 type Props = {
   token: string

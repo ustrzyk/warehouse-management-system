@@ -7,7 +7,7 @@ import {
   SessionExpiredError,
   type Warehouse,
   type PagedResult,
-} from './goodsReceiptsApi'
+} from '../shared/goodsReceiptsApi'
 import './WarehouseZonesPage.css'
 
 type Zone = {

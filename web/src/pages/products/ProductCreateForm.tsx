@@ -6,7 +6,7 @@ import {
   type FormEvent,
 } from 'react'
 import './ProductCreateForm.css'
-import { readApiError } from './goodsReceiptsApi'
+import { readApiError } from '../shared/goodsReceiptsApi'
 
 type LookupItem = {
   id: number

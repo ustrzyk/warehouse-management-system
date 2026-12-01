@@ -1,9 +1,9 @@
 
 import { NavLink, useLocation } from 'react-router'
 import WarehousesListPage from './WarehousesListPage'
-import WarehouseZonesPage from './WarehouseZonesPage'
-import StorageLocationsPage from './StorageLocationsPage'
-import './WarehouseZonesPage.css'
+import WarehouseZonesPage from '../zones/WarehouseZonesPage'
+import StorageLocationsPage from '../locations/StorageLocationsPage'
+import '../zones/WarehouseZonesPage.css'
 
 type Props = {
   token: string

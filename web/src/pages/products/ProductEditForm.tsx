@@ -1,7 +1,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import './ProductCreateForm.css'
-import { readApiError } from './goodsReceiptsApi'
+import { readApiError } from '../shared/goodsReceiptsApi'
 
 type ProductDetail = {
   id: number

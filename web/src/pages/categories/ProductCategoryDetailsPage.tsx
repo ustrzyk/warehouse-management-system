@@ -1,10 +1,10 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { readApiError } from './goodsReceiptsApi'
-import './ProductDetailsPage.css'
-import './ProductCreateForm.css'
-import './ProductsPage.css'
+import { readApiError } from '../shared/goodsReceiptsApi'
+import '../products/ProductDetailsPage.css'
+import '../products/ProductCreateForm.css'
+import '../products/ProductsPage.css'
 
 type Category = {
   id: number

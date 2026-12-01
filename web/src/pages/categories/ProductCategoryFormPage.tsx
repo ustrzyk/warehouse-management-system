@@ -1,9 +1,9 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { readApiError } from './goodsReceiptsApi'
-import './ProductCreateForm.css'
-import './ProductsPage.css'
+import { readApiError } from '../shared/goodsReceiptsApi'
+import '../products/ProductCreateForm.css'
+import '../products/ProductsPage.css'
 
 type Category = {
   id: number

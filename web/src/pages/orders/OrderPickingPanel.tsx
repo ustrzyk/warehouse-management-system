@@ -5,7 +5,7 @@ import {
   formatDate,
   readApiError,
   SessionExpiredError,
-} from './goodsReceiptsApi'
+} from '../shared/goodsReceiptsApi'
 
 type OrderLine = {
   id: number

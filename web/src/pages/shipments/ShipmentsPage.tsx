@@ -5,9 +5,9 @@ import {
   formatDate,
   readApiError,
   SessionExpiredError,
-} from './goodsReceiptsApi'
-import type { Order } from './OrdersPage'
-import './GoodsReceiptsPage.css'
+} from '../shared/goodsReceiptsApi'
+import type { Order } from '../orders/OrdersPage'
+import '../receipts/GoodsReceiptsPage.css'
 
 type Shipment = {
   id: number

@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
-import { readApiError, type PagedResult } from './goodsReceiptsApi'
+import { readApiError, type PagedResult } from '../shared/goodsReceiptsApi'
 import './WarehousesPage.css'
 
 type Warehouse = {

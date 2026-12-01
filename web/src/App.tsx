@@ -12,26 +12,27 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router'
-import ProductsPage from './pages/ProductsPage'
-import ProductDetailsPage from './pages/ProductDetailsPage'
-import ProductFormRoute from './pages/ProductFormRoute'
-import ProductCategoriesPage from './pages/ProductCategoriesPage'
-import ProductCategoryFormPage from './pages/ProductCategoryFormPage'
-import ProductCategoryDetailsPage from './pages/ProductCategoryDetailsPage'
-import WarehousesPage from './pages/WarehousesPage'
-import WarehouseFormPage from './pages/WarehouseFormPage'
-import WarehouseDetailsPage from './pages/WarehouseDetailsPage'
-import WarehouseZoneFormPage from './pages/WarehouseZoneFormPage'
-import WarehouseZoneDetailsPage from './pages/WarehouseZoneDetailsPage'
-import PalletsPage from './pages/PalletsPage'
-import StockPage from './pages/StockPage'
-import GoodsReceiptsPage from './pages/GoodsReceiptsPage'
-import GoodsReceiptCreatePage from './pages/GoodsReceiptCreatePage'
-import GoodsReceiptDetailsRoute from './pages/GoodsReceiptDetailsRoute'
-import OrdersPage from './pages/OrdersPage'
-import OrderDetailsRoute from './pages/OrderDetailsRoute'
-import OrderPickingRoute from './pages/OrderPickingRoute'
-import ShipmentsPage from './pages/ShipmentsPage'
+import ProductsPage from './pages/products/ProductsPage'
+import ProductDetailsPage from './pages/products/ProductDetailsPage'
+import ProductFormRoute from './pages/products/ProductFormRoute'
+import ProductCategoriesPage from './pages/categories/ProductCategoriesPage'
+import ProductCategoryFormPage from './pages/categories/ProductCategoryFormPage'
+import ProductCategoryDetailsPage from './pages/categories/ProductCategoryDetailsPage'
+import WarehousesPage from './pages/warehouses/WarehousesPage'
+import WarehouseFormPage from './pages/warehouses/WarehouseFormPage'
+import WarehouseDetailsPage from './pages/warehouses/WarehouseDetailsPage'
+import WarehouseZoneFormPage from './pages/zones/WarehouseZoneFormPage'
+import WarehouseZoneDetailsPage from './pages/zones/WarehouseZoneDetailsPage'
+import StorageLocationDetailsPage from './pages/locations/StorageLocationDetailsPage'
+import PalletsPage from './pages/pallets/PalletsPage'
+import StockPage from './pages/stock/StockPage'
+import GoodsReceiptsPage from './pages/receipts/GoodsReceiptsPage'
+import GoodsReceiptCreatePage from './pages/receipts/GoodsReceiptCreatePage'
+import GoodsReceiptDetailsRoute from './pages/receipts/GoodsReceiptDetailsRoute'
+import OrdersPage from './pages/orders/OrdersPage'
+import OrderDetailsRoute from './pages/orders/OrderDetailsRoute'
+import OrderPickingRoute from './pages/orders/OrderPickingRoute'
+import ShipmentsPage from './pages/shipments/ShipmentsPage'
 import './App.css'
 
 type LoginResponse = {
@@ -255,6 +256,15 @@ function App() {
               ? 'Lokalizacje składowania'
               : null
 
+  const locationTitle =
+    pathname === '/warehouses/locations/new'
+      ? 'Dodaj lokalizację'
+      : /^\/warehouses\/locations\/\d+\/edit$/.test(pathname)
+        ? 'Edytuj lokalizację'
+        : /^\/warehouses\/locations\/\d+$/.test(pathname)
+          ? 'Szczegóły lokalizacji'
+          : null
+
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [session, setSession] = useState<Session | null>(null)
@@ -448,7 +458,7 @@ function App() {
               onClick={() => setMobileMenuOpen(current => !current)}>☰</button>
             <div>
               <small>Warehouse Management System</small>
-              <strong>{zoneTitle ?? warehouseTitle ?? currentTitle}</strong>
+              <strong>{locationTitle ?? zoneTitle ?? warehouseTitle ?? currentTitle}</strong>
             </div>
           </div>
           <div className="topbar-right">
@@ -630,6 +640,17 @@ function App() {
                 <WarehousesPage
                   token={session.token}
                   canEditWarehouses={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/warehouses/locations/:id"
+              element={
+                <StorageLocationDetailsPage
+                  token={session.token}
+                  canEditLocations={canEditStructure}
                   onUnauthorized={handleUnauthorized}
                 />
               }

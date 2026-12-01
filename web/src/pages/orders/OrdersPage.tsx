@@ -7,8 +7,8 @@ import {
   SessionExpiredError,
   type PagedResult,
   type Warehouse,
-} from './goodsReceiptsApi'
-import './GoodsReceiptsPage.css'
+} from '../shared/goodsReceiptsApi'
+import '../receipts/GoodsReceiptsPage.css'
 
 export type Order = {
   id: number
