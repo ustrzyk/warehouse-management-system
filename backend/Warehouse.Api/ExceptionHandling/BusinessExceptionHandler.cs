@@ -1,5 +1,6 @@
 ﻿
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.Data.SqlClient;
 using Warehouse.Application.Exceptions;
 
 namespace Warehouse.Api.ExceptionHandling;
@@ -13,11 +14,21 @@ public sealed class BusinessExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
-        // Mapuję wyjątki biznesowe na odpowiednie kody HTTP.
+        // Mapuję wyjątki biznesowe i infrastrukturalne na odpowiednie kody HTTP.
         var statusCode = exception switch
         {
+            SqlException =>
+                StatusCodes.Status503ServiceUnavailable,
+
+            TimeoutException =>
+                StatusCodes.Status503ServiceUnavailable,
+
+            OperationCanceledException or TaskCanceledException
+                when httpContext.RequestAborted.IsCancellationRequested =>
+                    ClientClosedRequestStatusCode,
+
             OperationCanceledException or TaskCanceledException =>
-                ClientClosedRequestStatusCode,
+                StatusCodes.Status503ServiceUnavailable,
 
             DuplicateProductCategoryCodeException =>
                 StatusCodes.Status409Conflict,
@@ -132,13 +143,18 @@ public sealed class BusinessExceptionHandler : IExceptionHandler
         var title = statusCode switch
         {
             StatusCodes.Status409Conflict => "Conflict",
+            StatusCodes.Status503ServiceUnavailable => "Service unavailable",
             ClientClosedRequestStatusCode => "Request canceled",
             _ => "Invalid request"
         };
 
-        var detail = statusCode == ClientClosedRequestStatusCode
-            ? "Żądanie zostało anulowane."
-            : exception.Message;
+        var detail = statusCode switch
+        {
+            ClientClosedRequestStatusCode => "Żądanie zostało anulowane przez klienta.",
+            StatusCodes.Status503ServiceUnavailable =>
+                "Usługa bazy danych jest chwilowo niedostępna. Spróbuj ponownie za moment.",
+            _ => exception.Message
+        };
 
         await Results.Problem(
             statusCode: statusCode,

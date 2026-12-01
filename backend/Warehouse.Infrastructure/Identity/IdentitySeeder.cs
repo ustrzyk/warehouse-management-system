@@ -78,37 +78,123 @@ public static class IdentitySeeder
                     lockoutResult,
                     "Wlaczenie blokowania administratora");
             }
+        }
+        else
+        {
+            // Tworzę początkowe konto administratora.
+            var admin = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true,
+                FullName = "Development Administrator",
+                IsActive = true,
+                LockoutEnabled = true
+            };
 
-            return;
+            var createResult = await userManager.CreateAsync(
+                admin,
+                password);
+
+            EnsureSuccess(
+                createResult,
+                "Tworzenie administratora");
+
+            // Przypisuję rolę Administrator do nowego konta.
+            var roleResult = await userManager.AddToRoleAsync(
+                admin,
+                WarehouseRoles.Administrator);
+
+            EnsureSuccess(
+                roleResult,
+                "Przypisywanie roli Administrator");
         }
 
-        // Tworzę początkowe konto administratora.
-        var admin = new ApplicationUser
+        // Zapewniam konto robocze dla developmentu.
+        await EnsureWorkerAccountAsync(userManager);
+    }
+
+    private static async Task EnsureWorkerAccountAsync(
+        UserManager<ApplicationUser> userManager)
+    {
+        const string workerEmail = "worker@warehouse.test";
+        const string workerPassword = "Dalej1234!@#$";
+
+        var worker = await userManager.FindByEmailAsync(workerEmail);
+
+        if (worker is null)
         {
-            UserName = email,
-            Email = email,
-            EmailConfirmed = true,
-            FullName = "Development Administrator",
-            IsActive = true,
-            LockoutEnabled = true
-        };
+            worker = new ApplicationUser
+            {
+                UserName = workerEmail,
+                Email = workerEmail,
+                EmailConfirmed = true,
+                FullName = "Warehouse Worker",
+                IsActive = true,
+                LockoutEnabled = true
+            };
 
-        var createResult = await userManager.CreateAsync(
-            admin,
-            password);
+            var createResult = await userManager.CreateAsync(
+                worker,
+                workerPassword);
+
+            EnsureSuccess(
+                createResult,
+                "Tworzenie konta worker");
+        }
+        else
+        {
+            if (!worker.IsActive)
+            {
+                worker.IsActive = true;
+                var updateResult = await userManager.UpdateAsync(worker);
+                EnsureSuccess(updateResult, "Aktywacja konta worker");
+            }
+
+            if (!await userManager.GetLockoutEnabledAsync(worker))
+            {
+                var lockoutResult = await userManager
+                    .SetLockoutEnabledAsync(worker, true);
+
+                EnsureSuccess(
+                    lockoutResult,
+                    "Wlaczenie blokowania worker");
+            }
+
+            var resetToken = await userManager
+                .GeneratePasswordResetTokenAsync(worker);
+
+            var resetResult = await userManager.ResetPasswordAsync(
+                worker,
+                resetToken,
+                workerPassword);
+
+            EnsureSuccess(resetResult, "Reset hasla worker");
+        }
+
+        // Czyszczę blokadę i przypisuję rolę operatora.
+        var clearLockoutResult = await userManager
+            .SetLockoutEndDateAsync(worker, null);
+
+        EnsureSuccess(clearLockoutResult, "Czyszczenie blokady worker");
+
+        var resetFailedCountResult = await userManager
+            .ResetAccessFailedCountAsync(worker);
 
         EnsureSuccess(
-            createResult,
-            "Tworzenie administratora");
+            resetFailedCountResult,
+            "Reset licznika blednych logowan worker");
 
-        // Przypisuję rolę Administrator do nowego konta.
-        var roleResult = await userManager.AddToRoleAsync(
-            admin,
-            WarehouseRoles.Administrator);
+        if (!await userManager.IsInRoleAsync(
+            worker,
+            WarehouseRoles.WarehouseWorker))
+        {
+            var addRoleResult = await userManager.AddToRoleAsync(
+                worker,
+                WarehouseRoles.WarehouseWorker);
 
-        EnsureSuccess(
-            roleResult,
-            "Przypisywanie roli Administrator");
+            EnsureSuccess(addRoleResult, "Przypisywanie roli worker");
+        }
     }
 
     private static void EnsureSuccess(

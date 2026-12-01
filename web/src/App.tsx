@@ -42,6 +42,7 @@ import ShipmentDetailsPage from './pages/shipments/ShipmentDetailsPage'
 import UsersPage from './pages/users/UsersPage'
 import UserCreatePage from './pages/users/UserCreatePage'
 import UserDetailsPage from './pages/users/UserDetailsPage'
+import DashboardPage from './pages/dashboard/DashboardPage'
 import './App.css'
 
 type LoginResponse = {
@@ -125,73 +126,6 @@ const pageTitles: Record<PageId, string> = {
   orders: 'Zamówienia i kompletacja',
   shipments: 'Wysyłki',
   users: 'Użytkownicy',
-}
-
-const quickLinks: { id: PageId; icon: string; description: string }[] = [
-  { id: 'products', icon: '◈', description: 'Katalog artykułów i ich podstawowe dane.' },
-  {
-    id: 'categories',
-    icon: '▧',
-    description: 'Dodawanie i zarządzanie kategoriami produktów.',
-  },
-  { id: 'warehouses', icon: '⌂', description: 'Magazyny, strefy i miejsca składowania.' },
-  {
-    id: 'stock',
-    icon: '▤',
-    description: 'Stany produktów, partie, palety i lokalizacje.',
-  },
-  { id: 'pallets', icon: '▣', description: 'Jednostki logistyczne i stan palet.' },
-  { id: 'receipts', icon: '↙', description: 'Rejestrowanie przyjęć magazynowych.' },
-  { id: 'orders', icon: '☷', description: 'Zamówienia i proces kompletacji.' },
-  { id: 'shipments', icon: '↗', description: 'Przygotowanie i potwierdzanie wysyłek.' },
-]
-
-function Dashboard({ user, onNavigate }: {
-  user: CurrentUser
-  onNavigate: (page: PageId) => void
-}) {
-  return (
-    <>
-      <div className="welcome-section">
-        <div>
-          <span className="eyebrow">PANEL MAGAZYNOWY</span>
-          <h1>Witaj, {user.fullName}!</h1>
-          <p>Wybierz moduł, aby rozpocząć pracę z systemem.</p>
-        </div>
-        <div className="connection-chip">
-          <span className="connection-dot" /> Sesja aktywna
-        </div>
-      </div>
-      <div className="summary-grid">
-        <article className="summary-card">
-          <span>Użytkownik</span><strong>{user.fullName}</strong><small>{user.email}</small>
-        </article>
-        <article className="summary-card">
-          <span>Twoje role</span>
-          <strong>{user.roles.join(', ') || 'Brak ról'}</strong>
-          <small>Role pobrane z ASP.NET Core API</small>
-        </article>
-        <article className="summary-card">
-          <span>Uwierzytelnianie</span><strong>JWT</strong>
-          <small>Token zweryfikowany przy logowaniu</small>
-        </article>
-      </div>
-      <div className="section-heading">
-        <h2>Moduły systemu</h2><p>Przejdź do wybranego obszaru magazynu.</p>
-      </div>
-      <div className="module-grid">
-        {quickLinks.map(item => (
-          <button type="button" key={item.id} className="module-card"
-            onClick={() => onNavigate(item.id)}>
-            <span className="module-icon" aria-hidden="true">{item.icon}</span>
-            <span className="module-title">{pageTitles[item.id]}</span>
-            <span className="module-description">{item.description}</span>
-            <span className="module-action">Otwórz moduł →</span>
-          </button>
-        ))}
-      </div>
-    </>
-  )
 }
 
 function App() {
@@ -355,11 +289,6 @@ function App() {
     }
   }, [session, handleUnauthorized])
 
-  function navigateTo(page: PageId) {
-    navigate(pagePaths[page])
-    setMobileMenuOpen(false)
-  }
-
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
@@ -506,9 +435,12 @@ function App() {
             <Route
               path="/"
               element={
-                <Dashboard
+                <DashboardPage
+                  token={session.token}
                   user={user}
-                  onNavigate={navigateTo}
+                  canManageOrders={canManageOrders}
+                  canOperateLogistics={canOperateLogistics}
+                  onUnauthorized={handleUnauthorized}
                 />
               }
             />

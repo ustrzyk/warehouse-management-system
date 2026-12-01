@@ -191,15 +191,10 @@ builder.Services.AddScoped<
 
 var app = builder.Build();
 
-// Seeduję użytkowników testowych na devie.
-if (app.Environment.IsDevelopment())
-{
-    await IdentitySeeder.SeedAsync(
-        app.Services,
-        app.Configuration);
-}
+// Użytkownicy i role są odczytywani z istniejącej
+// bazy SQL Server przez ASP.NET Core Identity.
+// Nie uruchamiamy automatycznego tworzenia kont.
 
-// Odpalam middleware do globalnych wyjątków.
 app.UseExceptionHandler();
 
 // Wystawiam OpenAPI tylko na środowisku dev.

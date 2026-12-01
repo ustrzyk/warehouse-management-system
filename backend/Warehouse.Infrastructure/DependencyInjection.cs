@@ -18,7 +18,19 @@ public static class DependencyInjection
     {
         // Podpinam DbContext pod SQL Server.
         services.AddDbContext<WarehouseDbContext>(
-            options => options.UseSqlServer(connectionString));
+            options => options.UseSqlServer(
+                connectionString,
+                sqlOptions =>
+                {
+                    // Włączam retry dla błędów przejściowych SQL.
+                    sqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorNumbersToAdd: null);
+
+                    // Ustawiam limit czasu wykonania poleceń SQL.
+                    sqlOptions.CommandTimeout(30);
+                }));
 
         // Ustawiam Identity i politykę logowania.
         services.AddIdentityCore<ApplicationUser>(options =>
