@@ -337,6 +337,93 @@ public class WarehouseOrderServiceTests
     }
 
     [Fact]
+    public async Task Release_TwoItemsWithSameBatch_CombinedQuantityExceedsBatch_ThrowsException()
+    {
+        // Test obronny: tworzymy dwie pozycje tej samej
+        // partii bezposrednio w modelu testowym.
+        // W bazie taki duplikat jest standardowo blokowany
+        // unikalnym indeksem.
+
+        var order = TestOrder(batchId: 7);
+
+        order.Items.Single().QuantityRequested = 8m;
+
+        order.Items.Add(new WarehouseOrderItem
+        {
+            Id = ItemId + 1,
+            WarehouseOrderId = OrderId,
+            WarehouseOrder = order,
+            ProductId = ProductId,
+            Product = TestProduct(),
+            ProductBatchId = 7,
+            QuantityRequested = 8m
+        });
+
+        // Produkt: lacznie 20.
+        // Partia 7: tylko 10.
+        // Zamowienie wymaga 16 z partii 7.
+
+        ConfigureRelease(
+            order,
+            new WarehouseStockBalance(ProductId, 7, 10m),
+            new WarehouseStockBalance(ProductId, 8, 10m));
+
+        await Assert.ThrowsAsync<
+            InsufficientWarehouseStockException>(
+            () => _service.ReleaseAsync(
+                OrderId,
+                CancellationToken.None));
+
+        Assert.Equal(
+            WarehouseOrderStatus.Draft,
+            order.Status);
+
+        Assert.Null(order.ReleasedAtUtc);
+
+        VerifyNoSave();
+    }
+
+    [Fact]
+    public async Task Release_TwoDifferentBatches_EnoughStock_ReleasesSuccessfully()
+    {
+        var order = TestOrder(batchId: 7);
+
+        order.Items.Single().QuantityRequested = 8m;
+
+        order.Items.Add(new WarehouseOrderItem
+        {
+            Id = ItemId + 1,
+            WarehouseOrderId = OrderId,
+            WarehouseOrder = order,
+            ProductId = ProductId,
+            Product = TestProduct(),
+            ProductBatchId = 8,
+            QuantityRequested = 8m
+        });
+
+        // Kazda partia ma wystarczajaca ilosc.
+        ConfigureRelease(
+            order,
+            new WarehouseStockBalance(ProductId, 7, 10m),
+            new WarehouseStockBalance(ProductId, 8, 10m));
+
+        var result = await _service.ReleaseAsync(
+            OrderId,
+            CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Equal("Released", result!.Status);
+
+        Assert.Equal(
+            WarehouseOrderStatus.Released,
+            order.Status);
+
+        Assert.NotNull(order.ReleasedAtUtc);
+
+        VerifySavedOnce();
+    }
+
+    [Fact]
     public async Task Release_StockNeededByAnotherOrder_ThrowsException()
     {
         var order = TestOrder();

@@ -105,6 +105,10 @@ export default function ShipmentOrderPage({
 
         setOrder(currentOrder)
         setShipment(currentShipment)
+
+        // Udany odczyt potwierdza istnienie wysylki lub jej brak (404).
+        setUncertainCreate(false)
+        setSaveError(null)
       } catch (err) {
         if (controller.signal.aborted) return
 

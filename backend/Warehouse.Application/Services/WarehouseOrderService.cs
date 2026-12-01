@@ -333,28 +333,48 @@ public class WarehouseOrderService : IWarehouseOrderService
 
             // Jesli zamowienie wskazuje konkretna partie,
             // jej ilosc rowniez musi byc wystarczajaca.
-            foreach (var item in productGroup
-                .Where(x => x.ProductBatchId.HasValue))
+            //
+            // Sprawdz laczne zapotrzebowanie na kazda
+            // konkretna partie produktu.
+            //
+            // Normalnie unikalny indeks bazy nie pozwala
+            // zdublowac pozycji produktu i partii.
+            // Grupowanie stanowi dodatkowa ochrone
+            // reguly biznesowej na poziomie serwisu.
+
+            var batchGroups = productGroup
+                .Where(item => item.ProductBatchId.HasValue)
+                .GroupBy(item => item.ProductBatchId!.Value);
+
+            foreach (var batchGroup in batchGroups)
             {
+                var batchId = batchGroup.Key;
+
+                var requestedForBatch = batchGroup
+                    .Sum(item => item.QuantityRequested);
+
                 var availableBatch = availableForProduct
-                    .Where(x => x.ProductBatchId == item.ProductBatchId)
-                    .Sum(x => x.Quantity);
+                    .Where(item => item.ProductBatchId == batchId)
+                    .Sum(item => item.Quantity);
 
                 var reservedForBatch = reservedStock
-                    .Where(x =>
-                        x.ProductId == item.ProductId &&
-                        x.ProductBatchId == item.ProductBatchId)
-                    .Sum(x => x.Quantity);
+                    .Where(item =>
+                        item.ProductId == productGroup.Key &&
+                        item.ProductBatchId == batchId)
+                    .Sum(item => item.Quantity);
 
-                var availableBatchForNewOrder =
+                var remainingBatch =
                     availableBatch - reservedForBatch;
 
-                if (availableBatchForNewOrder < item.QuantityRequested)
+                if (remainingBatch < requestedForBatch)
+                {
                     throw new InsufficientWarehouseStockException(
-                        $"Za malo towaru produktu ID {item.ProductId}, " +
-                        $"partia ID {item.ProductBatchId}. " +
-                        $"Dostepne: {availableBatch}, " +
-                        $"zamowione: {item.QuantityRequested}.");
+                        $"Za malo towaru produktu ID {productGroup.Key}, " +
+                        $"partia ID {batchId}. " +
+                        $"Dostepne po rezerwacjach: " +
+                        $"{Math.Max(0m, remainingBatch)}, " +
+                        $"zamowione: {requestedForBatch}.");
+                }
             }
         }
         // 8. Przekaz zamowienie do kompletacji.

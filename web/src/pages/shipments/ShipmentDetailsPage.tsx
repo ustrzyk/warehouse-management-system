@@ -83,8 +83,13 @@ export default function ShipmentDetailsPage({
 
         setShipment(current)
 
-        if (current.status === 'Shipped') {
+        // Blokade zdejmujemy dopiero po odczycie znanego statusu z API.
+        if (
+          current.status === 'Shipped' ||
+          current.status === 'Prepared'
+        ) {
           setUncertainDispatch(false)
+          setActionError(null)
         }
       } catch (err) {
         if (controller.signal.aborted) return
