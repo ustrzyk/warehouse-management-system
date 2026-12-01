@@ -36,6 +36,8 @@ import OrderCreatePage from './pages/orders/OrderCreatePage'
 import OrderDetailsRoute from './pages/orders/OrderDetailsRoute'
 import OrderPickingRoute from './pages/orders/OrderPickingRoute'
 import ShipmentsPage from './pages/shipments/ShipmentsPage'
+import ShipmentOrderPage from './pages/shipments/ShipmentOrderPage'
+import ShipmentDetailsPage from './pages/shipments/ShipmentDetailsPage'
 import './App.css'
 
 type LoginResponse = {
@@ -280,6 +282,13 @@ function App() {
       ? 'Nowe zamówienie'
       : null
 
+  const shipmentTitle =
+    /^\/shipments\/orders\/\d+$/.test(pathname)
+      ? 'Przygotowanie wysyłki'
+      : /^\/shipments\/\d+$/.test(pathname)
+        ? 'Szczegóły wysyłki'
+        : null
+
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [session, setSession] = useState<Session | null>(null)
@@ -474,7 +483,7 @@ function App() {
             <div>
               <small>Warehouse Management System</small>
               <strong>
-                {orderTitle ?? palletTitle ?? locationTitle ?? zoneTitle ?? warehouseTitle ?? currentTitle}
+                {shipmentTitle ?? orderTitle ?? palletTitle ?? locationTitle ?? zoneTitle ?? warehouseTitle ?? currentTitle}
               </strong>
             </div>
           </div>
@@ -835,6 +844,28 @@ function App() {
               path="/shipments"
               element={
                 <ShipmentsPage
+                  token={session.token}
+                  canManageShipments={canManageOrders}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/shipments/orders/:orderId"
+              element={
+                <ShipmentOrderPage
+                  token={session.token}
+                  canManageShipments={canManageOrders}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/shipments/:id"
+              element={
+                <ShipmentDetailsPage
                   token={session.token}
                   canManageShipments={canManageOrders}
                   onUnauthorized={handleUnauthorized}
