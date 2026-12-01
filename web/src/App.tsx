@@ -32,6 +32,7 @@ import GoodsReceiptsPage from './pages/receipts/GoodsReceiptsPage'
 import GoodsReceiptCreatePage from './pages/receipts/GoodsReceiptCreatePage'
 import GoodsReceiptDetailsRoute from './pages/receipts/GoodsReceiptDetailsRoute'
 import OrdersPage from './pages/orders/OrdersPage'
+import OrderCreatePage from './pages/orders/OrderCreatePage'
 import OrderDetailsRoute from './pages/orders/OrderDetailsRoute'
 import OrderPickingRoute from './pages/orders/OrderPickingRoute'
 import ShipmentsPage from './pages/shipments/ShipmentsPage'
@@ -274,6 +275,11 @@ function App() {
           ? 'Szczegóły palety LE'
           : null
 
+  const orderTitle =
+    pathname === '/orders/new'
+      ? 'Nowe zamówienie'
+      : null
+
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [session, setSession] = useState<Session | null>(null)
@@ -468,7 +474,7 @@ function App() {
             <div>
               <small>Warehouse Management System</small>
               <strong>
-                {palletTitle ?? locationTitle ?? zoneTitle ?? warehouseTitle ?? currentTitle}
+                {orderTitle ?? palletTitle ?? locationTitle ?? zoneTitle ?? warehouseTitle ?? currentTitle}
               </strong>
             </div>
           </div>
@@ -786,6 +792,17 @@ function App() {
                   token={session.token}
                   canManageOrders={canManageOrders}
                   canPick={canOperateLogistics}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/orders/new"
+              element={
+                <OrderCreatePage
+                  token={session.token}
+                  canManageOrders={canManageOrders}
                   onUnauthorized={handleUnauthorized}
                 />
               }

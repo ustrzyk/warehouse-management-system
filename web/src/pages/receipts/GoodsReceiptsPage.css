@@ -51,3 +51,12 @@
     flex: 1 1 100%;
   }
 }
+
+.receipts-heading-actions > a {
+  text-decoration: none;
+}
+
+.receipts-heading-actions > a:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
