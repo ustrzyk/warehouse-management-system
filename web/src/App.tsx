@@ -24,6 +24,7 @@ import WarehouseDetailsPage from './pages/warehouses/WarehouseDetailsPage'
 import WarehouseZoneFormPage from './pages/zones/WarehouseZoneFormPage'
 import WarehouseZoneDetailsPage from './pages/zones/WarehouseZoneDetailsPage'
 import StorageLocationDetailsPage from './pages/locations/StorageLocationDetailsPage'
+import StorageLocationFormPage from './pages/locations/StorageLocationFormPage'
 import PalletsPage from './pages/pallets/PalletsPage'
 import PalletCreateRoute from './pages/pallets/PalletCreateRoute'
 import PalletDetailsRoute from './pages/pallets/PalletDetailsRoute'
@@ -38,6 +39,9 @@ import OrderPickingRoute from './pages/orders/OrderPickingRoute'
 import ShipmentsPage from './pages/shipments/ShipmentsPage'
 import ShipmentOrderPage from './pages/shipments/ShipmentOrderPage'
 import ShipmentDetailsPage from './pages/shipments/ShipmentDetailsPage'
+import UsersPage from './pages/users/UsersPage'
+import UserCreatePage from './pages/users/UserCreatePage'
+import UserDetailsPage from './pages/users/UserDetailsPage'
 import './App.css'
 
 type LoginResponse = {
@@ -190,19 +194,6 @@ function Dashboard({ user, onNavigate }: {
   )
 }
 
-function ModulePlaceholder({ title, onBack }: { title: string; onBack: () => void }) {
-  return (
-    <section className="panel placeholder-panel">
-      <div className="placeholder-icon" aria-hidden="true">◇</div>
-      <h2>{title}</h2>
-      <p>Interfejs webowy tego modułu powstanie w kolejnych etapach.</p>
-      <button type="button" className="button-primary" onClick={onBack}>
-        Wróć do pulpitu
-      </button>
-    </section>
-  )
-}
-
 function App() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -288,6 +279,15 @@ function App() {
       : /^\/shipments\/\d+$/.test(pathname)
         ? 'Szczegóły wysyłki'
         : null
+
+  const userTitle =
+    pathname === '/users/new'
+      ? 'Nowy użytkownik'
+      : /^\/users\/[^/]+\/edit$/.test(pathname)
+        ? 'Zarządzanie użytkownikiem'
+        : /^\/users\/[^/]+$/.test(pathname)
+          ? 'Szczegóły użytkownika'
+          : null
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -483,7 +483,9 @@ function App() {
             <div>
               <small>Warehouse Management System</small>
               <strong>
-                {shipmentTitle ?? orderTitle ?? palletTitle ?? locationTitle ?? zoneTitle ?? warehouseTitle ?? currentTitle}
+                {userTitle ?? shipmentTitle ?? orderTitle ??
+                  palletTitle ?? locationTitle ?? zoneTitle ??
+                  warehouseTitle ?? currentTitle}
               </strong>
             </div>
           </div>
@@ -666,6 +668,30 @@ function App() {
                 <WarehousesPage
                   token={session.token}
                   canEditWarehouses={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/warehouses/locations/new"
+              element={
+                <StorageLocationFormPage
+                  mode="create"
+                  token={session.token}
+                  canEditLocations={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/warehouses/locations/:id/edit"
+              element={
+                <StorageLocationFormPage
+                  mode="edit"
+                  token={session.token}
+                  canEditLocations={canEditStructure}
                   onUnauthorized={handleUnauthorized}
                 />
               }
@@ -877,9 +903,56 @@ function App() {
               path="/users"
               element={
                 isAdministrator ? (
-                  <ModulePlaceholder
-                    title="Użytkownicy"
-                    onBack={() => navigateTo('dashboard')}
+                  <UsersPage
+                    token={session.token}
+                    currentUserId={user.id}
+                    onUnauthorized={handleUnauthorized}
+                  />
+                ) : (
+                  <Navigate to="/" replace />
+                )
+              }
+            />
+
+            <Route
+              path="/users/new"
+              element={
+                isAdministrator ? (
+                  <UserCreatePage
+                    token={session.token}
+                    onUnauthorized={handleUnauthorized}
+                  />
+                ) : (
+                  <Navigate to="/" replace />
+                )
+              }
+            />
+
+            <Route
+              path="/users/:id"
+              element={
+                isAdministrator ? (
+                  <UserDetailsPage
+                    mode="view"
+                    token={session.token}
+                    currentUserId={user.id}
+                    onUnauthorized={handleUnauthorized}
+                  />
+                ) : (
+                  <Navigate to="/" replace />
+                )
+              }
+            />
+
+            <Route
+              path="/users/:id/edit"
+              element={
+                isAdministrator ? (
+                  <UserDetailsPage
+                    mode="edit"
+                    token={session.token}
+                    currentUserId={user.id}
+                    onUnauthorized={handleUnauthorized}
                   />
                 ) : (
                   <Navigate to="/" replace />

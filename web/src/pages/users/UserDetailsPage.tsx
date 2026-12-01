@@ -1,0 +1,504 @@
+
+import { useEffect, useRef, useState } from 'react'
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router'
+import {
+  isUserRole,
+  readUserApiError,
+  roleLabel,
+  USER_ROLES,
+  type UserAccount,
+  type UserRole,
+} from './usersApi'
+import '../receipts/GoodsReceiptsPage.css'
+
+type Props = {
+  mode: 'view' | 'edit'
+  token: string
+  currentUserId: string
+  onUnauthorized: () => void
+}
+
+export default function UserDetailsPage({
+  mode,
+  token,
+  currentUserId,
+  onUnauthorized,
+}: Props) {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const route = useLocation()
+
+  const validId =
+    typeof id === 'string' && id.trim().length > 0
+
+  const userPath = validId
+    ? `/users/${encodeURIComponent(id)}`
+    : '/users'
+
+  const notice = (
+    route.state as { notice?: string } | null
+  )?.notice
+
+  const [account, setAccount] = useState<UserAccount | null>(null)
+  const [selectedRole, setSelectedRole] =
+    useState<UserRole | ''>('')
+
+  const [loading, setLoading] = useState(true)
+  const [working, setWorking] = useState(false)
+  const [uncertainAction, setUncertainAction] = useState(false)
+
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [reload, setReload] = useState(0)
+
+  const mutationInProgress = useRef(false)
+
+  useEffect(() => {
+    if (!validId) return
+
+    const controller = new AbortController()
+
+    async function loadAccount() {
+      setLoading(true)
+      setLoadError(null)
+      setAccount(null)
+
+      try {
+        const response = await fetch(
+          `/api/users/${encodeURIComponent(id!)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            signal: controller.signal,
+          },
+        )
+
+        if (controller.signal.aborted) return
+
+        if (response.status === 401) {
+          onUnauthorized()
+          return
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            await readUserApiError(
+              response,
+              'Nie udało się pobrać konta',
+            ),
+          )
+        }
+
+        const result =
+          await response.json() as UserAccount
+
+        if (controller.signal.aborted) return
+
+        setAccount(result)
+
+        setSelectedRole(
+          result.roles.find(isUserRole) ?? '',
+        )
+
+        setUncertainAction(false)
+      } catch (err) {
+        if (controller.signal.aborted) return
+
+        setLoadError(
+          err instanceof Error
+            ? err.message
+            : 'Błąd pobierania konta.',
+        )
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    void loadAccount()
+
+    return () => controller.abort()
+  }, [
+    id,
+    validId,
+    mode,
+    token,
+    reload,
+    onUnauthorized,
+  ])
+
+  const isOwnAccount =
+    account !== null && account.id === currentUserId
+
+  async function updateAccount(
+    action: 'role' | 'active',
+    body: object,
+    confirmation: string,
+    successMessage: string,
+  ) {
+    if (
+      !account ||
+      isOwnAccount ||
+      mode !== 'edit' ||
+      loading ||
+      working ||
+      uncertainAction ||
+      mutationInProgress.current
+    ) {
+      return
+    }
+
+    if (!window.confirm(confirmation)) return
+
+    mutationInProgress.current = true
+    setWorking(true)
+    setActionError(null)
+
+    try {
+      const response = await fetch(
+        `/api/users/${encodeURIComponent(account.id)}/${action}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(body),
+        },
+      )
+
+      if (response.status === 401) {
+        onUnauthorized()
+        return
+      }
+
+      if (!response.ok) {
+        if (response.status >= 500) {
+          setUncertainAction(true)
+        }
+
+        throw new Error(
+          await readUserApiError(
+            response,
+            'Nie udało się zapisać zmiany',
+          ),
+        )
+      }
+
+      const updated =
+        await response.json() as UserAccount
+
+      if (updated.id !== account.id) {
+        setUncertainAction(true)
+
+        throw new Error(
+          'Serwer zwrócił niezgodne dane. ' +
+          'Sprawdź aktualny stan użytkownika.',
+        )
+      }
+
+      navigate(userPath, {
+        replace: true,
+        state: { notice: successMessage },
+      })
+    } catch (err) {
+      if (
+        err instanceof TypeError ||
+        err instanceof SyntaxError
+      ) {
+        setUncertainAction(true)
+
+        setActionError(
+          'Nie można jednoznacznie ustalić wyniku operacji. ' +
+          'Zmiana mogła zostać zapisana. ' +
+          'Sprawdź aktualny stan konta.',
+        )
+      } else {
+        setActionError(
+          err instanceof Error
+            ? err.message
+            : 'Błąd zmiany konta.',
+        )
+      }
+    } finally {
+      mutationInProgress.current = false
+      setWorking(false)
+    }
+  }
+
+  function saveRole() {
+    if (!account || !selectedRole) return
+
+    if (
+      account.roles.length === 1 &&
+      account.roles[0] === selectedRole
+    ) {
+      return
+    }
+
+    void updateAccount(
+      'role',
+      { role: selectedRole },
+      `Zmienić rolę ${account.email} na ${roleLabel(selectedRole)}?`,
+      'Rola użytkownika została zmieniona.',
+    )
+  }
+
+  function changeStatus() {
+    if (!account) return
+
+    const newStatus = !account.isActive
+
+    void updateAccount(
+      'active',
+      { isActive: newStatus },
+      newStatus
+        ? `Aktywować konto ${account.email}?`
+        : `Dezaktywować konto ${account.email}? ` +
+          'Użytkownik utraci dostęp do systemu.',
+      newStatus
+        ? 'Konto zostało aktywowane.'
+        : 'Konto zostało dezaktywowane.',
+    )
+  }
+
+  if (!validId) {
+    return (
+      <section className="panel">
+        <h2>Nieprawidłowy identyfikator użytkownika</h2>
+
+        <Link className="button-secondary" to="/users">
+          Wróć do listy
+        </Link>
+      </section>
+    )
+  }
+
+  return (
+    <div className="receipts-page">
+      <section className="panel">
+        <div className="panel-heading">
+          <div>
+            <h2>
+              {mode === 'edit'
+                ? 'Zarządzanie użytkownikiem'
+                : 'Szczegóły użytkownika'}
+            </h2>
+
+            <p>
+              Dane konta i uprawnienia systemowe.
+            </p>
+          </div>
+
+          <div className="receipts-heading-actions">
+            <Link
+              className="button-secondary"
+              to={mode === 'edit' ? userPath : '/users'}
+            >
+              Wróć
+            </Link>
+
+            {mode === 'view' && account && !isOwnAccount && (
+              <Link
+                className="button-primary"
+                to={`${userPath}/edit`}
+              >
+                Zarządzaj kontem
+              </Link>
+            )}
+
+            <button
+              type="button"
+              className="button-secondary"
+              disabled={loading || working}
+              onClick={() => {
+                setActionError(null)
+                setReload(value => value + 1)
+              }}
+            >
+              Odśwież
+            </button>
+          </div>
+        </div>
+
+        {notice && mode === 'view' && (
+          <div className="receipt-success" role="status">
+            {notice}
+          </div>
+        )}
+
+        {loadError && (
+          <div className="error-message" role="alert">
+            {loadError}
+          </div>
+        )}
+
+        {actionError && (
+          <div className="error-message" role="alert">
+            {actionError}
+          </div>
+        )}
+
+        {loading && <p>Pobieranie danych konta...</p>}
+
+        {!loading && !loadError && account && (
+          <>
+            <div className="receipt-summary-grid">
+              <div className="receipt-summary-card">
+                <span>Imię i nazwisko</span>
+                <strong>{account.fullName}</strong>
+              </div>
+
+              <div className="receipt-summary-card">
+                <span>E-mail</span>
+                <strong>{account.email}</strong>
+              </div>
+
+              <div className="receipt-summary-card">
+                <span>Rola</span>
+                <strong>
+                  {account.roles.length > 0
+                    ? account.roles.map(roleLabel).join(', ')
+                    : 'Brak roli'}
+                </strong>
+              </div>
+
+              <div className="receipt-summary-card">
+                <span>Status konta</span>
+                <strong>
+                  {account.isActive
+                    ? 'Aktywne'
+                    : 'Nieaktywne'}
+                </strong>
+              </div>
+
+              <div className="receipt-summary-card">
+                <span>Identyfikator użytkownika</span>
+                <strong>{account.id}</strong>
+              </div>
+            </div>
+
+            {isOwnAccount && (
+              <p className="receipt-hint">
+                To Twoje konto administratora.
+                Nie można zmieniać własnej roli
+                ani dezaktywować własnego konta.
+              </p>
+            )}
+
+            {mode === 'edit' && !isOwnAccount && (
+              <>
+                <div className="receipt-editor">
+                  <h3>Zmiana roli</h3>
+
+                  <p className="receipt-hint">
+                    Zmiana roli unieważni wcześniej wydane
+                    tokeny użytkownika. Będzie musiał
+                    zalogować się ponownie.
+                  </p>
+
+                  <div className="receipt-fields-grid">
+                    <div className="receipt-field">
+                      <label htmlFor="edit-user-role">
+                        Nowa rola
+                      </label>
+
+                      <select
+                        id="edit-user-role"
+                        value={selectedRole}
+                        disabled={working || uncertainAction}
+                        onChange={event =>
+                          setSelectedRole(
+                            event.target.value as UserRole,
+                          )}
+                      >
+                        <option value="">
+                          Wybierz rolę
+                        </option>
+
+                        {USER_ROLES.map(role => (
+                          <option
+                            key={role.value}
+                            value={role.value}
+                          >
+                            {role.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="receipt-actions">
+                    <button
+                      type="button"
+                      className="button-primary"
+                      disabled={
+                        working ||
+                        uncertainAction ||
+                        !selectedRole ||
+                        (
+                          account.roles.length === 1 &&
+                          account.roles[0] === selectedRole
+                        )
+                      }
+                      onClick={saveRole}
+                    >
+                      {working
+                        ? 'Zapisywanie...'
+                        : 'Zapisz rolę'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="receipt-editor">
+                  <h3>Status konta</h3>
+
+                  <p className="receipt-hint">
+                    Dezaktywowane konto nie może się logować.
+                    Backend chroni administratora początkowego
+                    oraz ostatniego aktywnego administratora.
+                  </p>
+
+                  <div className="receipt-actions">
+                    <button
+                      type="button"
+                      className={
+                        account.isActive
+                          ? 'button-secondary'
+                          : 'button-primary'
+                      }
+                      disabled={working || uncertainAction}
+                      onClick={changeStatus}
+                    >
+                      {working
+                        ? 'Zapisywanie...'
+                        : account.isActive
+                          ? 'Dezaktywuj konto'
+                          : 'Aktywuj konto'}
+                    </button>
+                  </div>
+                </div>
+
+                {uncertainAction && (
+                  <div className="error-message" role="alert">
+                    Wynik poprzedniej operacji jest niepewny.
+                    Dalsze zmiany zostały zablokowane.
+                    Użyj przycisku „Odśwież”, aby ponownie
+                    sprawdzić dane konta.
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </section>
+    </div>
+  )
+}
