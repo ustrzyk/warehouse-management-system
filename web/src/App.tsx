@@ -25,6 +25,8 @@ import WarehouseZoneFormPage from './pages/zones/WarehouseZoneFormPage'
 import WarehouseZoneDetailsPage from './pages/zones/WarehouseZoneDetailsPage'
 import StorageLocationDetailsPage from './pages/locations/StorageLocationDetailsPage'
 import PalletsPage from './pages/pallets/PalletsPage'
+import PalletCreateRoute from './pages/pallets/PalletCreateRoute'
+import PalletDetailsRoute from './pages/pallets/PalletDetailsRoute'
 import StockPage from './pages/stock/StockPage'
 import GoodsReceiptsPage from './pages/receipts/GoodsReceiptsPage'
 import GoodsReceiptCreatePage from './pages/receipts/GoodsReceiptCreatePage'
@@ -265,6 +267,13 @@ function App() {
           ? 'Szczegóły lokalizacji'
           : null
 
+  const palletTitle =
+    pathname === '/pallets/new'
+      ? 'Nowa paleta LE'
+      : /^\/pallets\/\d+$/.test(pathname)
+          ? 'Szczegóły palety LE'
+          : null
+
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [session, setSession] = useState<Session | null>(null)
@@ -458,7 +467,9 @@ function App() {
               onClick={() => setMobileMenuOpen(current => !current)}>☰</button>
             <div>
               <small>Warehouse Management System</small>
-              <strong>{locationTitle ?? zoneTitle ?? warehouseTitle ?? currentTitle}</strong>
+              <strong>
+                {palletTitle ?? locationTitle ?? zoneTitle ?? warehouseTitle ?? currentTitle}
+              </strong>
             </div>
           </div>
           <div className="topbar-right">
@@ -705,6 +716,29 @@ function App() {
               path="/pallets"
               element={
                 <PalletsPage
+                  view="list"
+                  token={session.token}
+                  canCreatePallets={canOperateLogistics}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/pallets/new"
+              element={
+                <PalletCreateRoute
+                  token={session.token}
+                  canCreatePallets={canOperateLogistics}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/pallets/:id"
+              element={
+                <PalletDetailsRoute
                   token={session.token}
                   canCreatePallets={canOperateLogistics}
                   onUnauthorized={handleUnauthorized}

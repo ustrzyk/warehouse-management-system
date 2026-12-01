@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import PalletMovementsPanel from './PalletMovementsPanel.tsx'
 import './PalletsPage.css'
 import './PalletWorkflow.css'
@@ -62,6 +63,7 @@ type Props = {
   token: string
   canCreatePallets: boolean
   onUnauthorized: () => void
+  view?: 'list' | 'create' | 'details'
 }
 
 const PAGE_SIZE = 10
@@ -114,7 +116,28 @@ export default function PalletsPage({
   token,
   canCreatePallets,
   onUnauthorized,
+  view = 'list',
 }: Props) {
+  const navigate = useNavigate()
+  const { id } = useParams()
+  const routeLocation = useLocation()
+
+  const palletId = Number(id)
+  const validPalletId =
+    typeof id === 'string' &&
+    /^[1-9]\d*$/.test(id) &&
+    Number.isSafeInteger(palletId) &&
+    palletId > 0
+
+  const selectedId =
+    view === 'details' && validPalletId
+      ? palletId
+      : null
+
+  const routeNotice = (
+    routeLocation.state as { notice?: string } | null
+  )?.notice
+
   const [data, setData] = useState<PagedResult<Pallet> | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -124,11 +147,9 @@ export default function PalletsPage({
   const [page, setPage] = useState(1)
   const [reload, setReload] = useState(0)
 
-  const [showCreate, setShowCreate] = useState(false)
   const [newCode, setNewCode] = useState('')
   const [creating, setCreating] = useState(false)
 
-  const [selectedId, setSelectedId] = useState<number | null>(null)
   const [selectedPallet, setSelectedPallet] = useState<Pallet | null>(null)
   const [items, setItems] = useState<PalletItem[]>([])
   const [detailsLoading, setDetailsLoading] = useState(false)
@@ -166,11 +187,15 @@ export default function PalletsPage({
   const [working, setWorking] = useState(false)
 
   // Zawartosc palety z przyjecia jest tylko do odczytu.
-  const canAddItems = selectedPallet?.status === 'Created' &&
+  const canAddItems =
+    canCreatePallets &&
+    selectedPallet?.status === 'Created' &&
     selectedPallet?.isGeneratedByGoodsReceipt === false
 
   // Lista palet.
   useEffect(() => {
+    if (view !== 'list') return
+
     const controller = new AbortController()
     async function load() {
       setLoading(true)
@@ -218,7 +243,7 @@ export default function PalletsPage({
     }
     void load()
     return () => controller.abort()
-  }, [token, search, page, reload, onUnauthorized])
+  }, [token, search, page, reload, onUnauthorized, view])
 
   // Szczegóły i zawartość palety.
   useEffect(() => {
@@ -460,23 +485,6 @@ export default function PalletsPage({
     refresh()
   }
 
-  function openDetails(id: number) {
-    setSelectedId(id)
-    storeCheckPending.current = null
-    setStoreWarning(null)
-    setDetailsReload(value => value + 1)
-    setProductInput('')
-    setProductSearch('')
-    setProductId(0)
-    setBatchId(0)
-    setQuantity('1')
-    setLocationInput('')
-    setLocationSearch('')
-    setLocationId(0)
-    setError(null)
-    setSuccess(null)
-  }
-
   async function createPallet(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const code = newCode.trim().toUpperCase()
@@ -504,15 +512,14 @@ export default function PalletsPage({
         throw new Error(await apiError(response, 'Nie udało się utworzyć palety'))
       }
       const created = (await response.json()) as Pallet
-      setShowCreate(false)
-      setNewCode('')
-      setSearch('')
-      setSearchInput('')
-      setPage(1)
-      openDetails(created.id)
-      // openDetails czyści komunikat; ustaw go po otwarciu.
-      setSuccess(`Paleta ${created.code} została utworzona.`)
-      refresh()
+      navigate(`/pallets/${created.id}`, {
+        replace: true,
+        state: {
+          notice:
+            `Paleta ${created.code} została utworzona. ` +
+            'Możesz teraz dodać do niej produkty.',
+        },
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Błąd tworzenia palety.')
     } finally {
@@ -573,6 +580,7 @@ export default function PalletsPage({
   async function storePallet(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (
+      !canCreatePallets ||
       !selectedPallet ||
       selectedPallet.status !== 'Created' ||
       items.length === 0 ||
@@ -663,48 +671,108 @@ export default function PalletsPage({
 
   return (
     <div className="pallets-page">
-      <section className="panel">
-        <div className="panel-heading">
-          <div>
-            <h2>Palety LE</h2>
-            <p>Jednostki logistyczne z ASP.NET Core i SQL Server.</p>
-          </div>
-          <div className="pallet-heading-actions">
-            {canCreatePallets && (
-              <button type="button" className="button-primary"
-                onClick={() => { setShowCreate(true); setError(null); setSuccess(null) }}
-                disabled={showCreate || creating}>
-                + Utwórz paletę LE
-              </button>
-            )}
-            <button type="button" className="button-secondary"
-              onClick={refresh} disabled={loading}>Odśwież</button>
-          </div>
-        </div>
-
-        {success && <div className="pallet-success" role="status">{success}</div>}
-        {error && <div className="error-message" role="alert">{error}</div>}
-
-        {showCreate && canCreatePallets && (
-          <form className="pallet-create-form" onSubmit={event => void createPallet(event)}>
-            <h3>Nowa paleta LE</h3>
-            <div className="pallet-field">
-              <label htmlFor="new-le">Numer LE *</label>
-              <input id="new-le" value={newCode} maxLength={50} required
-                onChange={event => setNewCode(event.target.value)}
-                placeholder="np. LE-TEST-002" disabled={creating}/>
+      {view !== 'details' && (
+        <section className="panel">
+          <div className="panel-heading">
+            <div>
+              <h2>
+                {view === 'create'
+                  ? 'Nowa paleta LE'
+                  : 'Palety LE'}
+              </h2>
+              <p>
+                {view === 'create'
+                  ? 'Utwórz ręczną jednostkę logistyczną.'
+                  : 'Lista jednostek logistycznych z systemu WMS.'}
+              </p>
             </div>
-            <p className="pallet-hint">Nowa paleta ma status Created, bez produktów i lokalizacji.</p>
-            <div className="pallet-form-actions">
-              <button type="submit" className="button-primary" disabled={creating}>
-                {creating ? 'Tworzenie...' : 'Utwórz paletę'}
-              </button>
-              <button type="button" className="button-secondary" disabled={creating}
-                onClick={() => setShowCreate(false)}>Anuluj</button>
-            </div>
-          </form>
-        )}
+            <div className="pallet-heading-actions">
+              {view === 'list' && canCreatePallets && (
+                <Link
+                  to="/pallets/new"
+                  className="button-primary"
+                >
+                  + Utwórz paletę LE
+                </Link>
+              )}
 
+              {view === 'create' && (
+                <Link
+                  to="/pallets"
+                  className="button-secondary"
+                >
+                  Wróć do listy
+                </Link>
+              )}
+
+              {view === 'list' && (
+                <button
+                  type="button"
+                  className="button-secondary"
+                  onClick={refresh}
+                  disabled={loading}
+                >
+                  Odśwież
+                </button>
+              )}
+            </div>
+          </div>
+
+          {success && (
+            <div className="pallet-success" role="status">{success}</div>
+          )}
+          {error && <div className="error-message" role="alert">{error}</div>}
+
+          {view === 'create' && !canCreatePallets && (
+            <div className="error-message" role="alert">
+              Brak uprawnień do tworzenia palet.
+            </div>
+          )}
+
+          {view === 'create' && canCreatePallets && (
+            <form
+              className="pallet-create-form"
+              onSubmit={event => void createPallet(event)}
+            >
+              <h3>Nowa paleta LE</h3>
+              <div className="pallet-field">
+                <label htmlFor="new-le">Numer LE *</label>
+                <input
+                  id="new-le"
+                  value={newCode}
+                  maxLength={50}
+                  required
+                  onChange={event => setNewCode(event.target.value)}
+                  placeholder="np. LE-TEST-002"
+                  disabled={creating}
+                />
+              </div>
+              <p className="pallet-hint">
+                Nowa paleta otrzyma status Created, bez produktów
+                i lokalizacji. Produkty dodasz w szczegółach palety.
+              </p>
+              <div className="pallet-form-actions">
+                <button
+                  type="submit"
+                  className="button-primary"
+                  disabled={creating}
+                >
+                  {creating ? 'Tworzenie...' : 'Utwórz paletę'}
+                </button>
+                <button
+                  type="button"
+                  className="button-secondary"
+                  disabled={creating}
+                  onClick={() => navigate('/pallets')}
+                >
+                  Anuluj
+                </button>
+              </div>
+            </form>
+          )}
+
+          {view === 'list' && (
+            <>
         <form className="pallet-filters" onSubmit={event => {
           event.preventDefault(); setSearch(searchInput.trim()); setPage(1); setSuccess(null)
         }}>
@@ -739,8 +807,14 @@ export default function PalletsPage({
                     {statusLabel(pallet.status)}</span></td>
                   <td>{pallet.storageLocationCode || '—'}</td>
                   <td>{formatDate(pallet.createdAtUtc)}</td>
-                  <td><button type="button" className="button-secondary pallet-small-button"
-                    onClick={() => openDetails(pallet.id)}>Szczegóły</button></td>
+                  <td>
+                    <Link
+                      className="button-secondary pallet-small-button"
+                      to={`/pallets/${pallet.id}`}
+                    >
+                      Szczegóły
+                    </Link>
+                  </td>
                 </tr>
               ))}</tbody>
             </table>
@@ -759,16 +833,44 @@ export default function PalletsPage({
             </div>
           </div>
         )}
+            </>
+          )}
       </section>
+      )}
 
-      {selectedId !== null && (
+      {view === 'details' && selectedId === null && (
+        <section className="panel">
+          <h2>Nieprawidłowy identyfikator palety</h2>
+          <Link className="button-secondary" to="/pallets">
+            Wróć do listy palet
+          </Link>
+        </section>
+      )}
+
+      {view === 'details' && selectedId !== null && (
         <section className="panel pallet-details-panel">
           <div className="panel-heading">
             <div><h2>Szczegóły palety LE</h2>
               <p>Zawartość i odkładanie na lokalizację.</p></div>
-            <button type="button" className="button-secondary"
-              disabled={working} onClick={() => setSelectedId(null)}>Zamknij</button>
+            <button
+              type="button"
+              className="button-secondary"
+              disabled={working}
+              onClick={() => navigate('/pallets')}
+            >
+              Wróć do listy
+            </button>
           </div>
+          {(success || routeNotice) && (
+            <div className="pallet-success" role="status">
+              {success || routeNotice}
+            </div>
+          )}
+          {error && (
+            <div className="error-message" role="alert">
+              {error}
+            </div>
+          )}
           {detailsLoading && <p className="pallet-details-loading">Pobieranie szczegółów...</p>}
           {detailsError && <div className="error-message" role="alert">{detailsError}</div>}
           {detailsError && selectedId !== null && (
@@ -822,7 +924,7 @@ export default function PalletsPage({
 
               {selectedPallet.status === 'Created' && !canCreatePallets && (
                 <p className="pallet-next-step">Dodawanie produktów i odkładanie palet
-                  wymaga roli Administrator lub WarehouseWorker.</p>
+                  wymaga roli Administrator, Manager lub WarehouseWorker.</p>
               )}
 
               {selectedPallet.status === 'Created' && canCreatePallets && (

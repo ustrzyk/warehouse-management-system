@@ -233,3 +233,22 @@
     grid-template-columns: 1fr;
   }
 }
+
+.pallet-heading-actions > a {
+  text-decoration: none;
+}
+
+.pallet-details-panel .panel-heading {
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .pallet-heading-actions > a {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .pallet-form-actions > button {
+    flex: 1 1 100%;
+  }
+}
