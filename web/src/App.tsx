@@ -18,6 +18,8 @@ import ProductFormRoute from './pages/products/ProductFormRoute'
 import ProductCategoriesPage from './pages/categories/ProductCategoriesPage'
 import ProductCategoryFormPage from './pages/categories/ProductCategoryFormPage'
 import ProductCategoryDetailsPage from './pages/categories/ProductCategoryDetailsPage'
+import UnitsOfMeasurePage from './pages/units/UnitsOfMeasurePage'
+import UnitFormPage from './pages/units/UnitFormPage'
 import WarehousesPage from './pages/warehouses/WarehousesPage'
 import WarehouseFormPage from './pages/warehouses/WarehouseFormPage'
 import WarehouseDetailsPage from './pages/warehouses/WarehouseDetailsPage'
@@ -69,6 +71,7 @@ type PageId =
   | 'dashboard'
   | 'products'
   | 'categories'
+  | 'units'
   | 'warehouses'
   | 'stock'
   | 'pallets'
@@ -83,6 +86,7 @@ const pagePaths: Record<PageId, string> = {
   dashboard: '/',
   products: '/products',
   categories: '/categories',
+  units: '/units',
   warehouses: '/warehouses',
   stock: '/stock',
   pallets: '/pallets',
@@ -100,6 +104,11 @@ const navigation: MenuGroup[] = [
       id: 'categories',
       label: 'Kategorie produktów',
       icon: '▧',
+    },
+    {
+      id: 'units',
+      label: 'Jednostki miary',
+      icon: '⚖',
     },
     { id: 'warehouses', label: 'Magazyny i lokalizacje', icon: '⌂' },
     { id: 'stock', label: 'Stany magazynowe', icon: '▤' },
@@ -119,6 +128,7 @@ const pageTitles: Record<PageId, string> = {
   dashboard: 'Pulpit',
   products: 'Produkty',
   categories: 'Kategorie produktów',
+  units: 'Jednostki miary',
   warehouses: 'Magazyny i lokalizacje',
   stock: 'Stany magazynowe',
   pallets: 'Palety LE',
@@ -532,6 +542,41 @@ function App() {
                   mode="edit"
                   token={session.token}
                   canEditCategories={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/units"
+              element={
+                <UnitsOfMeasurePage
+                  token={session.token}
+                  canEditUnits={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/units/new"
+              element={
+                <UnitFormPage
+                  mode="create"
+                  token={session.token}
+                  canEditUnits={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/units/:id/edit"
+              element={
+                <UnitFormPage
+                  mode="edit"
+                  token={session.token}
+                  canEditUnits={canEditStructure}
                   onUnauthorized={handleUnauthorized}
                 />
               }
