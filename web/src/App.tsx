@@ -20,6 +20,9 @@ import ProductCategoryFormPage from './pages/categories/ProductCategoryFormPage'
 import ProductCategoryDetailsPage from './pages/categories/ProductCategoryDetailsPage'
 import UnitsOfMeasurePage from './pages/units/UnitsOfMeasurePage'
 import UnitFormPage from './pages/units/UnitFormPage'
+import ProductBatchesPage from './pages/batches/ProductBatchesPage'
+import ProductBatchFormPage from './pages/batches/ProductBatchFormPage'
+import ProductBatchDetailsPage from './pages/batches/ProductBatchDetailsPage'
 import WarehousesPage from './pages/warehouses/WarehousesPage'
 import WarehouseFormPage from './pages/warehouses/WarehouseFormPage'
 import WarehouseDetailsPage from './pages/warehouses/WarehouseDetailsPage'
@@ -72,6 +75,7 @@ type PageId =
   | 'products'
   | 'categories'
   | 'units'
+  | 'batches'
   | 'warehouses'
   | 'stock'
   | 'pallets'
@@ -87,6 +91,7 @@ const pagePaths: Record<PageId, string> = {
   products: '/products',
   categories: '/categories',
   units: '/units',
+  batches: '/batches',
   warehouses: '/warehouses',
   stock: '/stock',
   pallets: '/pallets',
@@ -110,6 +115,11 @@ const navigation: MenuGroup[] = [
       label: 'Jednostki miary',
       icon: '⚖',
     },
+    {
+      id: 'batches',
+      label: 'Partie produktów',
+      icon: '▦',
+    },
     { id: 'warehouses', label: 'Magazyny i lokalizacje', icon: '⌂' },
     { id: 'stock', label: 'Stany magazynowe', icon: '▤' },
     { id: 'pallets', label: 'Palety LE', icon: '▣' },
@@ -129,6 +139,7 @@ const pageTitles: Record<PageId, string> = {
   products: 'Produkty',
   categories: 'Kategorie produktów',
   units: 'Jednostki miary',
+  batches: 'Partie produktów',
   warehouses: 'Magazyny i lokalizacje',
   stock: 'Stany magazynowe',
   pallets: 'Palety LE',
@@ -223,6 +234,15 @@ function App() {
       : /^\/shipments\/\d+$/.test(pathname)
         ? 'Szczegóły wysyłki'
         : null
+
+  const batchTitle =
+    pathname === '/batches/new'
+      ? 'Nowa partia'
+      : /^\/batches\/\d+\/edit$/.test(pathname)
+        ? 'Edycja partii'
+        : /^\/batches\/\d+$/.test(pathname)
+          ? 'Szczegóły partii'
+          : null
 
   const userTitle =
     pathname === '/users/new'
@@ -422,7 +442,7 @@ function App() {
             <div>
               <small>Warehouse Management System</small>
               <strong>
-                {userTitle ?? shipmentTitle ?? orderTitle ??
+                {userTitle ?? batchTitle ?? shipmentTitle ?? orderTitle ??
                   palletTitle ?? locationTitle ?? zoneTitle ??
                   warehouseTitle ?? currentTitle}
               </strong>
@@ -577,6 +597,52 @@ function App() {
                   mode="edit"
                   token={session.token}
                   canEditUnits={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/batches"
+              element={
+                <ProductBatchesPage
+                  token={session.token}
+                  canEditBatches={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/batches/new"
+              element={
+                <ProductBatchFormPage
+                  mode="create"
+                  token={session.token}
+                  canEditBatches={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/batches/:id"
+              element={
+                <ProductBatchDetailsPage
+                  token={session.token}
+                  canEditBatches={canEditStructure}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/batches/:id/edit"
+              element={
+                <ProductBatchFormPage
+                  mode="edit"
+                  token={session.token}
+                  canEditBatches={canEditStructure}
                   onUnauthorized={handleUnauthorized}
                 />
               }
