@@ -1,10 +1,16 @@
 ﻿
+using Warehouse.Application.DTOs.Shipments;
 using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
 public interface IShipmentRepository
 {
+    Task<(IReadOnlyList<Shipment> Items, int TotalCount)>
+        GetPageAsync(
+            ShipmentListQuery query,
+            CancellationToken cancellationToken);
+
     Task<WarehouseOrder?> GetOrderByIdAsync(
         int orderId,
         CancellationToken cancellationToken);

@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Warehouse.Application.DTOs.Shipments;
 using Warehouse.Application.Exceptions;
 using Warehouse.Application.Interfaces.Repositories;
 using Warehouse.Domain.Entities;
@@ -15,6 +16,58 @@ public class ShipmentRepository : IShipmentRepository
     public ShipmentRepository(WarehouseDbContext context)
     {
         _context = context;
+    }
+
+    public async Task<(
+        IReadOnlyList<Shipment> Items,
+        int TotalCount)> GetPageAsync(
+            ShipmentListQuery filter,
+            CancellationToken cancellationToken)
+    {
+        IQueryable<Shipment> query =
+            _context.Shipments
+                .AsNoTracking()
+                .Include(x => x.WarehouseOrder);
+
+        if (filter.WarehouseId.HasValue)
+        {
+            var warehouseId = filter.WarehouseId.Value;
+
+            query = query.Where(x =>
+                x.WarehouseOrder.WarehouseId == warehouseId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var search = filter.Search.Trim();
+
+            query = query.Where(x =>
+                x.Number.Contains(search) ||
+                x.WarehouseOrder.Number.Contains(search) ||
+                x.CarrierName.Contains(search) ||
+                (x.TrackingNumber != null &&
+                 x.TrackingNumber.Contains(search)));
+        }
+
+        if (filter.Status.HasValue)
+        {
+            var status = filter.Status.Value;
+
+            query = query.Where(x =>
+                x.Status == status);
+        }
+
+        var totalCount = await query.CountAsync(
+            cancellationToken);
+
+        var items = await query
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .ThenByDescending(x => x.Id)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
     }
 
     public Task<WarehouseOrder?> GetOrderByIdAsync(

@@ -35,6 +35,7 @@ import PalletCreateRoute from './pages/pallets/PalletCreateRoute'
 import PalletDetailsRoute from './pages/pallets/PalletDetailsRoute'
 import StockPage from './pages/stock/StockPage'
 import StockReportPage from './pages/reports/StockReportPage'
+import DocumentReportsPage from './pages/reports/DocumentReportsPage'
 import GoodsReceiptsPage from './pages/receipts/GoodsReceiptsPage'
 import GoodsReceiptCreatePage from './pages/receipts/GoodsReceiptCreatePage'
 import GoodsReceiptDetailsRoute from './pages/receipts/GoodsReceiptDetailsRoute'
@@ -84,6 +85,8 @@ type PageId =
   | 'orders'
   | 'shipments'
   | 'reports'
+  | 'receiptsReport'
+  | 'shipmentsReport'
   | 'users'
 type MenuItem = { id: PageId; label: string; icon: string; adminOnly?: boolean }
 type MenuGroup = { title: string; items: MenuItem[] }
@@ -101,6 +104,8 @@ const pagePaths: Record<PageId, string> = {
   orders: '/orders',
   shipments: '/shipments',
   reports: '/reports/stock',
+  receiptsReport: '/reports/receipts',
+  shipmentsReport: '/reports/shipments',
   users: '/users',
 }
 
@@ -140,6 +145,16 @@ const navigation: MenuGroup[] = [
         label: 'Dostępność magazynowa',
         icon: '▤',
       },
+      {
+        id: 'receiptsReport',
+        label: 'Raport przyjęć',
+        icon: '↙',
+      },
+      {
+        id: 'shipmentsReport',
+        label: 'Raport wysyłek',
+        icon: '↗',
+      },
     ],
   },
   { title: 'SYSTEM', items: [
@@ -160,6 +175,8 @@ const pageTitles: Record<PageId, string> = {
   orders: 'Zamówienia i kompletacja',
   shipments: 'Wysyłki',
   reports: 'Raport dostępności magazynowej',
+  receiptsReport: 'Raport przyjęć towaru',
+  shipmentsReport: 'Raport wysyłek',
   users: 'Użytkownicy',
 }
 
@@ -960,6 +977,28 @@ function App() {
               path="/reports/stock"
               element={
                 <StockReportPage
+                  token={session.token}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/reports/receipts"
+              element={
+                <DocumentReportsPage
+                  kind="receipts"
+                  token={session.token}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/reports/shipments"
+              element={
+                <DocumentReportsPage
+                  kind="shipments"
                   token={session.token}
                   onUnauthorized={handleUnauthorized}
                 />

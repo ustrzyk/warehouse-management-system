@@ -1,10 +1,15 @@
 ﻿
+using Warehouse.Application.DTOs.Common;
 using Warehouse.Application.DTOs.Shipments;
 
 namespace Warehouse.Application.Interfaces.Services;
 
 public interface IShipmentService
 {
+    Task<PagedResult<ShipmentDto>> GetPageAsync(
+        ShipmentListQuery query,
+        CancellationToken cancellationToken);
+
     Task<ShipmentDto?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken);

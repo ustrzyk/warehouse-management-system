@@ -98,6 +98,41 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    [Fact]
+    public async Task GetPage_ExistingShipments_ReturnsPagedResult()
+    {
+        var query = new ShipmentListQuery
+        {
+            Page = 2,
+            PageSize = 10
+        };
+
+        var shipments = new List<Shipment>
+        {
+            TestShipment()
+        };
+
+        _repository
+            .Setup(x => x.GetPageAsync(
+                query,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((
+                (IReadOnlyList<Shipment>)shipments,
+                11));
+
+        var result = await _service.GetPageAsync(
+            query,
+            CancellationToken.None);
+
+        Assert.Equal(11, result.TotalCount);
+        Assert.Equal(2, result.Page);
+        Assert.Equal(10, result.PageSize);
+        Assert.Single(result.Items);
+        Assert.Equal("SHP-00000005", result.Items[0].Number);
+
+        VerifyNoSave();
+    }
+
     // ---------- Creating shipments ----------
 
     [Fact]

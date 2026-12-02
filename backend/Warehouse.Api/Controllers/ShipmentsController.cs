@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Warehouse.Application.DTOs.Common;
 using Warehouse.Application.DTOs.Shipments;
 using Warehouse.Application.Interfaces.Services;
 using Warehouse.Infrastructure.Identity;
@@ -16,6 +17,18 @@ public class ShipmentsController : ControllerBase
     public ShipmentsController(IShipmentService service)
     {
         _service = service;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<PagedResult<ShipmentDto>>>
+        GetPage(
+            [FromQuery] ShipmentListQuery query,
+            CancellationToken cancellationToken)
+    {
+        var result = await _service.GetPageAsync(
+            query, cancellationToken);
+
+        return Ok(result);
     }
 
     [HttpGet("{id:int}")]

@@ -1,4 +1,5 @@
 ﻿
+using Warehouse.Application.DTOs.Common;
 using Warehouse.Application.DTOs.Shipments;
 using Warehouse.Application.Exceptions;
 using Warehouse.Application.Interfaces.Repositories;
@@ -15,6 +16,21 @@ public class ShipmentService : IShipmentService
     public ShipmentService(IShipmentRepository repository)
     {
         _repository = repository;
+    }
+
+    public async Task<PagedResult<ShipmentDto>> GetPageAsync(
+        ShipmentListQuery query,
+        CancellationToken cancellationToken)
+    {
+        var (items, totalCount) =
+            await _repository.GetPageAsync(
+                query, cancellationToken);
+
+        return new PagedResult<ShipmentDto>(
+            items.Select(MapToDto).ToList(),
+            totalCount,
+            query.Page,
+            query.PageSize);
     }
 
     public async Task<ShipmentDto?> GetByIdAsync(
