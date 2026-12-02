@@ -34,6 +34,7 @@ import PalletsPage from './pages/pallets/PalletsPage'
 import PalletCreateRoute from './pages/pallets/PalletCreateRoute'
 import PalletDetailsRoute from './pages/pallets/PalletDetailsRoute'
 import StockPage from './pages/stock/StockPage'
+import StockReportPage from './pages/reports/StockReportPage'
 import GoodsReceiptsPage from './pages/receipts/GoodsReceiptsPage'
 import GoodsReceiptCreatePage from './pages/receipts/GoodsReceiptCreatePage'
 import GoodsReceiptDetailsRoute from './pages/receipts/GoodsReceiptDetailsRoute'
@@ -82,6 +83,7 @@ type PageId =
   | 'receipts'
   | 'orders'
   | 'shipments'
+  | 'reports'
   | 'users'
 type MenuItem = { id: PageId; label: string; icon: string; adminOnly?: boolean }
 type MenuGroup = { title: string; items: MenuItem[] }
@@ -98,6 +100,7 @@ const pagePaths: Record<PageId, string> = {
   receipts: '/receipts',
   orders: '/orders',
   shipments: '/shipments',
+  reports: '/reports/stock',
   users: '/users',
 }
 
@@ -129,6 +132,16 @@ const navigation: MenuGroup[] = [
     { id: 'orders', label: 'Zamówienia i kompletacja', icon: '☷' },
     { id: 'shipments', label: 'Wysyłki', icon: '↗' },
   ] },
+  {
+    title: 'RAPORTY',
+    items: [
+      {
+        id: 'reports',
+        label: 'Dostępność magazynowa',
+        icon: '▤',
+      },
+    ],
+  },
   { title: 'SYSTEM', items: [
     { id: 'users', label: 'Użytkownicy', icon: '♙', adminOnly: true },
   ] },
@@ -146,6 +159,7 @@ const pageTitles: Record<PageId, string> = {
   receipts: 'Przyjęcia towaru',
   orders: 'Zamówienia i kompletacja',
   shipments: 'Wysyłki',
+  reports: 'Raport dostępności magazynowej',
   users: 'Użytkownicy',
 }
 
@@ -937,6 +951,16 @@ function App() {
                 <ShipmentDetailsPage
                   token={session.token}
                   canManageShipments={canManageOrders}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/reports/stock"
+              element={
+                <StockReportPage
+                  token={session.token}
                   onUnauthorized={handleUnauthorized}
                 />
               }
