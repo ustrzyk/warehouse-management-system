@@ -36,6 +36,7 @@ import PalletDetailsRoute from './pages/pallets/PalletDetailsRoute'
 import StockPage from './pages/stock/StockPage'
 import StockReportPage from './pages/reports/StockReportPage'
 import DocumentReportsPage from './pages/reports/DocumentReportsPage'
+import PickingReportPage from './pages/reports/PickingReportPage'
 import GoodsReceiptsPage from './pages/receipts/GoodsReceiptsPage'
 import GoodsReceiptCreatePage from './pages/receipts/GoodsReceiptCreatePage'
 import GoodsReceiptDetailsRoute from './pages/receipts/GoodsReceiptDetailsRoute'
@@ -87,6 +88,7 @@ type PageId =
   | 'reports'
   | 'receiptsReport'
   | 'shipmentsReport'
+  | 'pickingReport'
   | 'users'
 type MenuItem = { id: PageId; label: string; icon: string; adminOnly?: boolean }
 type MenuGroup = { title: string; items: MenuItem[] }
@@ -106,6 +108,7 @@ const pagePaths: Record<PageId, string> = {
   reports: '/reports/stock',
   receiptsReport: '/reports/receipts',
   shipmentsReport: '/reports/shipments',
+  pickingReport: '/reports/picking',
   users: '/users',
 }
 
@@ -155,6 +158,11 @@ const navigation: MenuGroup[] = [
         label: 'Raport wysyłek',
         icon: '↗',
       },
+      {
+        id: 'pickingReport',
+        label: 'Raport kompletacji',
+        icon: '✓',
+      },
     ],
   },
   { title: 'SYSTEM', items: [
@@ -177,6 +185,7 @@ const pageTitles: Record<PageId, string> = {
   reports: 'Raport dostępności magazynowej',
   receiptsReport: 'Raport przyjęć towaru',
   shipmentsReport: 'Raport wysyłek',
+  pickingReport: 'Raport kompletacji zamówień',
   users: 'Użytkownicy',
 }
 
@@ -999,6 +1008,16 @@ function App() {
               element={
                 <DocumentReportsPage
                   kind="shipments"
+                  token={session.token}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/reports/picking"
+              element={
+                <PickingReportPage
                   token={session.token}
                   onUnauthorized={handleUnauthorized}
                 />
