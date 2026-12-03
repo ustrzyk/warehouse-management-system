@@ -1,8 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-
 namespace Warehouse.Domain.Entities;
 
 public class PickingOperation
@@ -34,4 +29,6 @@ public class PickingOperation
     public decimal Quantity { get; set; }
 
     public DateTime PickedAtUtc { get; set; } = DateTime.UtcNow;
+
+    public string? PickedByUserId { get; set; }
 }

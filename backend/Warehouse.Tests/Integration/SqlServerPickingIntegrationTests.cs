@@ -16,6 +16,8 @@ namespace Warehouse.Tests.Integration;
 [Trait("Category", "SqlServer")]
 public class SqlServerPickingIntegrationTests
 {
+    private const string TestUserId = "integration-worker-001";
+
     private static readonly CancellationToken Cancellation =
         CancellationToken.None;
 
@@ -41,6 +43,7 @@ public class SqlServerPickingIntegrationTests
                 var result = await service.CreateAsync(
                     seed.OrderId,
                     Request(seed, 4.5m, requestId),
+                    TestUserId,
                     Cancellation);
 
                 Assert.NotNull(result);
@@ -79,6 +82,7 @@ public class SqlServerPickingIntegrationTests
             Assert.Null(order.CompletedAtUtc);
             Assert.Equal(4.5m, operation.Quantity);
             Assert.Equal(seed.OrderItemId, operation.WarehouseOrderItemId);
+            Assert.Equal(TestUserId, operation.PickedByUserId);
         });
     }
 
@@ -103,6 +107,7 @@ public class SqlServerPickingIntegrationTests
                 var result = await service.CreateAsync(
                     seed.OrderId,
                     Request(seed, 10m),
+                    TestUserId,
                     Cancellation);
 
                 Assert.NotNull(result);
@@ -157,6 +162,7 @@ public class SqlServerPickingIntegrationTests
                 var first = await service.CreateAsync(
                     seed.OrderId,
                     Request(seed, 4m, requestId),
+                    TestUserId,
                     Cancellation);
 
                 Assert.NotNull(first);
@@ -171,6 +177,7 @@ public class SqlServerPickingIntegrationTests
                 var second = await service.CreateAsync(
                     seed.OrderId,
                     Request(seed, 4m, requestId),
+                    TestUserId,
                     Cancellation);
 
                 Assert.NotNull(second);
@@ -220,6 +227,7 @@ public class SqlServerPickingIntegrationTests
                     .CreateAsync(
                         seed.OrderId,
                         Request(seed, 3m, requestId),
+                        TestUserId,
                         Cancellation);
 
                 Assert.NotNull(result);
@@ -232,6 +240,7 @@ public class SqlServerPickingIntegrationTests
                     () => CreateService(secondContext).CreateAsync(
                         seed.OrderId,
                         Request(seed, 4m, requestId),
+                        TestUserId,
                         Cancellation));
             }
 
@@ -271,6 +280,7 @@ public class SqlServerPickingIntegrationTests
                     () => CreateService(context).CreateAsync(
                         seed.OrderId,
                         Request(seed, 11m),
+                        TestUserId,
                         Cancellation));
             }
 
@@ -301,6 +311,7 @@ public class SqlServerPickingIntegrationTests
                     () => CreateService(context).CreateAsync(
                         seed.OrderId,
                         Request(seed, 21m),
+                        TestUserId,
                         Cancellation));
             }
 
@@ -330,6 +341,7 @@ public class SqlServerPickingIntegrationTests
                     () => CreateService(context).CreateAsync(
                         seed.OrderId,
                         Request(seed, 2m),
+                        TestUserId,
                         Cancellation));
             }
 
@@ -364,6 +376,7 @@ public class SqlServerPickingIntegrationTests
                     () => CreateService(context).CreateAsync(
                         seed.OrderId,
                         Request(seed, 2m),
+                        TestUserId,
                         Cancellation));
             }
 
@@ -492,6 +505,7 @@ public class SqlServerPickingIntegrationTests
                 var result = await CreateService(context).CreateAsync(
                     seed.OrderId,
                     Request(seed, quantity),
+                    TestUserId,
                     Cancellation);
 
                 Assert.NotNull(result);

@@ -49,6 +49,16 @@ public class PickingOperationConfiguration
             .HasColumnType("datetime2(3)")
             .IsRequired();
 
+        builder.Property(x => x.PickedByUserId)
+            .HasMaxLength(450)
+            .IsRequired(false);
+
+        builder.HasIndex(x => new
+        {
+            x.PickedByUserId,
+            x.PickedAtUtc
+        });
+
         builder.HasIndex(x => new
         {
             x.WarehouseOrderId,

@@ -8,6 +8,7 @@ public interface IPickingService
     Task<PickingOperationDto?> CreateAsync(
         int orderId,
         CreatePickingRequest request,
+        string pickedByUserId,
         CancellationToken cancellationToken);
 
     Task<PagedResult<PickingOperationDto>?> GetPageAsync(

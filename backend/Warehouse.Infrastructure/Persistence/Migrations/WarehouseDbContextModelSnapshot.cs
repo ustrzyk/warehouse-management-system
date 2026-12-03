@@ -404,6 +404,10 @@ namespace Warehouse.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("PickedAtUtc")
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<string>("PickedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("ProductCode")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -437,6 +441,8 @@ namespace Warehouse.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.HasIndex("WarehouseOrderItemId");
+
+                    b.HasIndex("PickedByUserId", "PickedAtUtc");
 
                     b.HasIndex("WarehouseOrderId", "PickedAtUtc");
 

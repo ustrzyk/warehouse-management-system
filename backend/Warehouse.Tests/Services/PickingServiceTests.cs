@@ -16,6 +16,7 @@ public class PickingServiceTests
     private const int OrderId = 5;
     private const int OrderItemId = 10;
     private const int PalletItemId = 20;
+    private const string TestUserId = "test-worker-001";
 
     private readonly Mock<IPickingRepository> _pickingRepository = new();
     private readonly Mock<IWarehouseOrderRepository> _orderRepository = new();
@@ -42,7 +43,7 @@ public class PickingServiceTests
 
         await Assert.ThrowsAsync<InvalidPickingOperationException>(
             () => _service.CreateAsync(
-                OrderId, request, CancellationToken.None));
+                OrderId, request, TestUserId, CancellationToken.None));
 
         VerifyNoSave();
     }
@@ -57,7 +58,7 @@ public class PickingServiceTests
 
         await Assert.ThrowsAsync<InvalidPickingOperationException>(
             () => _service.CreateAsync(
-                OrderId, request, CancellationToken.None));
+                OrderId, request, TestUserId, CancellationToken.None));
 
         VerifyNoSave();
     }
@@ -69,7 +70,7 @@ public class PickingServiceTests
 
         await Assert.ThrowsAsync<InvalidPickingOperationException>(
             () => _service.CreateAsync(
-                OrderId, request, CancellationToken.None));
+                OrderId, request, TestUserId, CancellationToken.None));
 
         VerifyNoSave();
     }
@@ -90,7 +91,8 @@ public class PickingServiceTests
             LogisticUnitCode = "LE-030",
             ProductCode = "SKU-001",
             SourceLocationCode = "A-01",
-            Quantity = 2m
+            Quantity = 2m,
+            PickedByUserId = TestUserId
         };
 
         _pickingRepository
@@ -100,7 +102,7 @@ public class PickingServiceTests
             .ReturnsAsync(existing);
 
         var result = await _service.CreateAsync(
-            OrderId, request, CancellationToken.None);
+            OrderId, request, TestUserId, CancellationToken.None);
 
         Assert.NotNull(result);
         Assert.Equal(77, result!.Id);
@@ -128,7 +130,8 @@ public class PickingServiceTests
             WarehouseOrderId = OrderId,
             WarehouseOrderItemId = OrderItemId,
             LogisticUnitItemId = PalletItemId,
-            Quantity = 2m
+            Quantity = 2m,
+            PickedByUserId = TestUserId
         };
 
         _pickingRepository
@@ -139,7 +142,7 @@ public class PickingServiceTests
 
         await Assert.ThrowsAsync<PickingConflictException>(
             () => _service.CreateAsync(
-                OrderId, request, CancellationToken.None));
+                OrderId, request, TestUserId, CancellationToken.None));
 
         VerifyNoSave();
     }
@@ -152,7 +155,7 @@ public class PickingServiceTests
 
         await Assert.ThrowsAsync<InvalidPickingOperationException>(
             () => _service.CreateAsync(
-                OrderId, ValidRequest(), CancellationToken.None));
+                OrderId, ValidRequest(), TestUserId, CancellationToken.None));
 
         VerifyNoSave();
     }
@@ -172,7 +175,7 @@ public class PickingServiceTests
 
         await Assert.ThrowsAsync<InvalidPickingOperationException>(
             () => _service.CreateAsync(
-                OrderId, ValidRequest(), CancellationToken.None));
+                OrderId, ValidRequest(), TestUserId, CancellationToken.None));
 
         VerifyNoSave();
     }
@@ -187,7 +190,7 @@ public class PickingServiceTests
 
         await Assert.ThrowsAsync<PickingConflictException>(
             () => _service.CreateAsync(
-                OrderId, ValidRequest(3m), CancellationToken.None));
+                OrderId, ValidRequest(3m), TestUserId, CancellationToken.None));
 
         Assert.Equal(20m, palletItem.Quantity);
 
@@ -204,7 +207,7 @@ public class PickingServiceTests
 
         await Assert.ThrowsAsync<PickingConflictException>(
             () => _service.CreateAsync(
-                OrderId, ValidRequest(3m), CancellationToken.None));
+                OrderId, ValidRequest(3m), TestUserId, CancellationToken.None));
 
         Assert.Equal(2m, palletItem.Quantity);
 
@@ -224,7 +227,7 @@ public class PickingServiceTests
         var request = ValidRequest(3m);
 
         var result = await _service.CreateAsync(
-            OrderId, request, CancellationToken.None);
+            OrderId, request, TestUserId, CancellationToken.None);
 
         Assert.NotNull(result);
         Assert.Equal(3m, result!.Quantity);
@@ -251,7 +254,7 @@ public class PickingServiceTests
         ConfigureSaving();
 
         var result = await _service.CreateAsync(
-            OrderId, ValidRequest(2m), CancellationToken.None);
+            OrderId, ValidRequest(2m), TestUserId, CancellationToken.None);
 
         Assert.NotNull(result);
         Assert.Equal(2m, result!.Quantity);
@@ -273,6 +276,137 @@ public class PickingServiceTests
         Assert.Equal("A-01", result.SourceLocationCode);
 
         VerifySavedOnce();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public async Task Create_MissingUserId_ThrowsException(
+        string userId)
+    {
+        await Assert.ThrowsAsync<
+            InvalidPickingOperationException>(
+            () => _service.CreateAsync(
+                OrderId,
+                ValidRequest(),
+                userId,
+                CancellationToken.None));
+
+        VerifyNoSave();
+    }
+
+    [Fact]
+    public async Task Create_UserIdTooLong_ThrowsException()
+    {
+        await Assert.ThrowsAsync<InvalidPickingOperationException>(
+            () => _service.CreateAsync(
+                OrderId,
+                ValidRequest(),
+                new string('u', 451),
+                CancellationToken.None));
+
+        VerifyNoSave();
+    }
+
+    [Fact]
+    public async Task Create_ValidPick_SavesUserId()
+    {
+        ConfigureValidPicking(
+            requested: 10m,
+            picked: 0m,
+            available: 20m);
+
+        ConfigureSaving();
+
+        var result = await _service.CreateAsync(
+            OrderId,
+            ValidRequest(2m),
+            TestUserId,
+            CancellationToken.None);
+
+        Assert.NotNull(result);
+
+        _pickingRepository.Verify(
+            x => x.AddAsync(
+                It.Is<PickingOperation>(
+                    operation =>
+                        operation.PickedByUserId == TestUserId),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        VerifySavedOnce();
+    }
+
+    [Fact]
+    public async Task Create_SameRequestByAnotherUser_ThrowsConflict()
+    {
+        var request = ValidRequest(2m);
+
+        var existing = new PickingOperation
+        {
+            Id = 77,
+            RequestId = request.RequestId,
+
+            WarehouseOrderId = OrderId,
+            WarehouseOrderItemId = OrderItemId,
+            LogisticUnitItemId = PalletItemId,
+
+            Quantity = 2m,
+
+            PickedByUserId = "another-worker"
+        };
+
+        _pickingRepository
+            .Setup(x => x.GetByRequestIdAsync(
+                request.RequestId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(existing);
+
+        await Assert.ThrowsAsync<PickingConflictException>(
+            () => _service.CreateAsync(
+                OrderId,
+                request,
+                TestUserId,
+                CancellationToken.None));
+
+        VerifyNoSave();
+    }
+
+    [Fact]
+    public async Task Create_LegacyOperationRetry_DoesNotAssignUserId()
+    {
+        var request = ValidRequest(2m);
+
+        var existing = new PickingOperation
+        {
+            Id = 77,
+            RequestId = request.RequestId,
+            WarehouseOrderId = OrderId,
+            WarehouseOrderItemId = OrderItemId,
+            LogisticUnitId = 30,
+            LogisticUnitItemId = PalletItemId,
+            LogisticUnitCode = "LE-030",
+            ProductCode = "SKU-001",
+            SourceLocationCode = "A-01",
+            Quantity = 2m,
+            PickedByUserId = null
+        };
+
+        _pickingRepository
+            .Setup(x => x.GetByRequestIdAsync(
+                request.RequestId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(existing);
+
+        var result = await _service.CreateAsync(
+            OrderId,
+            request,
+            TestUserId,
+            CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Null(existing.PickedByUserId);
+        VerifyNoSave();
     }
 
     private (

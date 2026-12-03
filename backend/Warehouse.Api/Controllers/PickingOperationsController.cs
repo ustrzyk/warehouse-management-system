@@ -1,4 +1,5 @@
 ﻿
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Warehouse.Application.DTOs.Common;
@@ -14,7 +15,8 @@ public class PickingOperationsController : ControllerBase
 {
     private readonly IPickingService _service;
 
-    public PickingOperationsController(IPickingService service)
+    public PickingOperationsController(
+        IPickingService service)
     {
         _service = service;
     }
@@ -29,8 +31,19 @@ public class PickingOperationsController : ControllerBase
         if (orderId <= 0)
             return BadRequest("Invalid warehouse order ID.");
 
+        var userId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
         var operation = await _service.CreateAsync(
-            orderId, request, cancellationToken);
+            orderId,
+            request,
+            userId,
+            cancellationToken);
 
         // Also returns HTTP 200 for an idempotent retry.
         return operation is null

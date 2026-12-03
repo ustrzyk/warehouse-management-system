@@ -27,8 +27,16 @@ public class PickingService : IPickingService
     public async Task<PickingOperationDto?> CreateAsync(
         int orderId,
         CreatePickingRequest request,
+        string pickedByUserId,
         CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(pickedByUserId) ||
+            pickedByUserId.Length > 450)
+        {
+            throw new InvalidPickingOperationException(
+                "Brak prawidłowego identyfikatora pracownika.");
+        }
+
         // 1. Walidacja danych wejsciowych.
         if (request.RequestId == Guid.Empty)
         {
@@ -51,6 +59,17 @@ public class PickingService : IPickingService
 
         if (existing is not null)
         {
+            if (existing.PickedByUserId is not null &&
+                !string.Equals(
+                    existing.PickedByUserId,
+                    pickedByUserId,
+                    StringComparison.Ordinal))
+            {
+                throw new PickingConflictException(
+                    "Operacja została już wykonana " +
+                    "przez innego użytkownika.");
+            }
+
             if (existing.WarehouseOrderId != orderId ||
                 existing.WarehouseOrderItemId
                     != request.WarehouseOrderItemId ||
@@ -194,7 +213,8 @@ public class PickingService : IPickingService
             SourceLocationCode = location.Code,
 
             Quantity = request.Quantity,
-            PickedAtUtc = DateTime.UtcNow
+            PickedAtUtc = DateTime.UtcNow,
+            PickedByUserId = pickedByUserId
         };
 
 
