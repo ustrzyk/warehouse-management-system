@@ -494,6 +494,13 @@ export default function PickingReportPage({
           <Link className="button-secondary" to="/reports/shipments">
             Raport wysyłek
           </Link>
+
+          <Link
+            className="button-secondary"
+            to="/reports/picking-operations"
+          >
+            Operacje kompletacji
+          </Link>
         </div>
 
         <p className="wms-report-info">

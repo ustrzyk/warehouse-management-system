@@ -37,6 +37,7 @@ import StockPage from './pages/stock/StockPage'
 import StockReportPage from './pages/reports/StockReportPage'
 import DocumentReportsPage from './pages/reports/DocumentReportsPage'
 import PickingReportPage from './pages/reports/PickingReportPage'
+import PickingOperationsReportPage from './pages/reports/PickingOperationsReportPage'
 import GoodsReceiptsPage from './pages/receipts/GoodsReceiptsPage'
 import GoodsReceiptCreatePage from './pages/receipts/GoodsReceiptCreatePage'
 import GoodsReceiptDetailsRoute from './pages/receipts/GoodsReceiptDetailsRoute'
@@ -89,6 +90,7 @@ type PageId =
   | 'receiptsReport'
   | 'shipmentsReport'
   | 'pickingReport'
+  | 'pickingOperationsReport'
   | 'users'
 type MenuItem = { id: PageId; label: string; icon: string; adminOnly?: boolean }
 type MenuGroup = { title: string; items: MenuItem[] }
@@ -109,6 +111,7 @@ const pagePaths: Record<PageId, string> = {
   receiptsReport: '/reports/receipts',
   shipmentsReport: '/reports/shipments',
   pickingReport: '/reports/picking',
+  pickingOperationsReport: '/reports/picking-operations',
   users: '/users',
 }
 
@@ -163,6 +166,11 @@ const navigation: MenuGroup[] = [
         label: 'Raport kompletacji',
         icon: '✓',
       },
+      {
+        id: 'pickingOperationsReport',
+        label: 'Operacje kompletacji',
+        icon: '≡',
+      },
     ],
   },
   { title: 'SYSTEM', items: [
@@ -186,6 +194,7 @@ const pageTitles: Record<PageId, string> = {
   receiptsReport: 'Raport przyjęć towaru',
   shipmentsReport: 'Raport wysyłek',
   pickingReport: 'Raport kompletacji zamówień',
+  pickingOperationsReport: 'Raport operacji kompletacji',
   users: 'Użytkownicy',
 }
 
@@ -1018,6 +1027,16 @@ function App() {
               path="/reports/picking"
               element={
                 <PickingReportPage
+                  token={session.token}
+                  onUnauthorized={handleUnauthorized}
+                />
+              }
+            />
+
+            <Route
+              path="/reports/picking-operations"
+              element={
+                <PickingOperationsReportPage
                   token={session.token}
                   onUnauthorized={handleUnauthorized}
                 />
