@@ -280,6 +280,23 @@ public class PickingService : IPickingService
         return operation is null ? null : MapToDto(operation);
     }
 
+    public async Task<PagedResult<PickingReportItemDto>>
+        GetReportPageAsync(
+            PickingReportQuery query,
+            CancellationToken cancellationToken)
+    {
+        var (items, totalCount) =
+            await _repository.GetReportPageAsync(
+                query,
+                cancellationToken);
+
+        return new PagedResult<PickingReportItemDto>(
+            items,
+            totalCount,
+            query.Page,
+            query.PageSize);
+    }
+
     private static PickingOperationDto MapToDto(
         PickingOperation operation)
     {

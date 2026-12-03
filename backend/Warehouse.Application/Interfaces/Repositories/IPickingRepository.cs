@@ -1,5 +1,4 @@
-﻿
-using Warehouse.Application.DTOs.Picking;
+﻿using Warehouse.Application.DTOs.Picking;
 using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Interfaces.Repositories;
@@ -34,7 +33,9 @@ public interface IPickingRepository
     Task SaveChangesAsync(
         CancellationToken cancellationToken);
 
-    Task<(IReadOnlyList<PickingOperation> Items, int TotalCount)>
+    Task<(
+        IReadOnlyList<PickingOperation> Items,
+        int TotalCount)>
         GetPageAsync(
             int orderId,
             PickingListQuery query,
@@ -44,4 +45,11 @@ public interface IPickingRepository
         int orderId,
         int pickingId,
         CancellationToken cancellationToken);
+
+    Task<(
+        IReadOnlyList<PickingReportItemDto> Items,
+        int TotalCount)>
+        GetReportPageAsync(
+            PickingReportQuery query,
+            CancellationToken cancellationToken);
 }

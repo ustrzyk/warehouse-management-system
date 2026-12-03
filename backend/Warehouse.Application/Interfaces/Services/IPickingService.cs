@@ -1,5 +1,4 @@
-﻿
-using Warehouse.Application.DTOs.Common;
+﻿using Warehouse.Application.DTOs.Common;
 using Warehouse.Application.DTOs.Picking;
 
 namespace Warehouse.Application.Interfaces.Services;
@@ -20,4 +19,9 @@ public interface IPickingService
         int orderId,
         int pickingId,
         CancellationToken cancellationToken);
+
+    Task<PagedResult<PickingReportItemDto>>
+        GetReportPageAsync(
+            PickingReportQuery query,
+            CancellationToken cancellationToken);
 }

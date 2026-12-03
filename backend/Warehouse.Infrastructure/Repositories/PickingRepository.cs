@@ -147,4 +147,84 @@ public class PickingRepository : IPickingRepository
                      x.Id == pickingId,
                 cancellationToken);
     }
+
+    public async Task<(
+        IReadOnlyList<PickingReportItemDto> Items,
+        int TotalCount)>
+        GetReportPageAsync(
+            PickingReportQuery filter,
+            CancellationToken cancellationToken)
+    {
+        IQueryable<PickingOperation> query =
+            _context.PickingOperations.AsNoTracking();
+
+        if (filter.WarehouseId.HasValue)
+        {
+            var warehouseId = filter.WarehouseId.Value;
+
+            query = query.Where(x =>
+                x.WarehouseOrder.WarehouseId == warehouseId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.ProductCode))
+        {
+            var productCode = filter.ProductCode.Trim();
+
+            query = query.Where(x =>
+                x.ProductCode.Contains(productCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var search = filter.Search.Trim();
+
+            query = query.Where(x =>
+                x.WarehouseOrder.Number.Contains(search) ||
+                x.ProductCode.Contains(search) ||
+                x.LogisticUnitCode.Contains(search) ||
+                x.SourceLocationCode.Contains(search) ||
+                (x.BatchNumber != null &&
+                 x.BatchNumber.Contains(search)));
+        }
+
+        if (filter.FromUtc.HasValue)
+        {
+            var fromUtc = filter.FromUtc.Value.UtcDateTime;
+
+            query = query.Where(x =>
+                x.PickedAtUtc >= fromUtc);
+        }
+
+        if (filter.ToUtc.HasValue)
+        {
+            var toUtc = filter.ToUtc.Value.UtcDateTime;
+
+            query = query.Where(x =>
+                x.PickedAtUtc < toUtc);
+        }
+
+        var totalCount = await query.CountAsync(
+            cancellationToken);
+
+        var items = await query
+            .OrderByDescending(x => x.PickedAtUtc)
+            .ThenByDescending(x => x.Id)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .Select(x => new PickingReportItemDto(
+                x.Id,
+                x.WarehouseOrderId,
+                x.WarehouseOrder.Number,
+                x.WarehouseOrder.WarehouseId,
+                x.WarehouseOrder.Warehouse.Code,
+                x.ProductCode,
+                x.BatchNumber,
+                x.LogisticUnitCode,
+                x.SourceLocationCode,
+                x.Quantity,
+                x.PickedAtUtc))
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
+    }
 }
