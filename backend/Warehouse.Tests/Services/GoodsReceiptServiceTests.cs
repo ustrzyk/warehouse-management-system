@@ -17,6 +17,7 @@ public class GoodsReceiptServiceTests
     private const int WarehouseId = 1;
     private const int ItemId = 11;
     private const int ProductId = 100;
+    private const string TestUserId = "test-worker-001";
 
     private readonly Mock<IGoodsReceiptRepository> _repository = new();
     private readonly GoodsReceiptService _service;
@@ -510,13 +511,33 @@ public class GoodsReceiptServiceTests
             .Returns(Task.CompletedTask);
 
         var result = await _service.ConfirmAsync(
-            ReceiptId, CancellationToken.None);
+            ReceiptId,
+            TestUserId,
+            CancellationToken.None);
 
         Assert.NotNull(result);
 
         Assert.Equal("Received", result!.Status);
         Assert.Equal(88, result.LogisticUnitId);
         Assert.NotNull(result.ReceivedAtUtc);
+
+        Assert.Equal(2, addedPallet!.Events.Count);
+
+        Assert.Contains(
+            addedPallet.Events,
+            x => x.EventType ==
+                LogisticUnitEventType.Created);
+
+        Assert.Contains(
+            addedPallet.Events,
+            x => x.EventType ==
+                LogisticUnitEventType.Received);
+
+        Assert.All(addedPallet.Events, x =>
+        {
+            Assert.Equal(TestUserId, x.PerformedByUserId);
+            Assert.Equal(ReceiptId, x.GoodsReceiptId);
+        });
 
         Assert.Equal(
             GoodsReceiptStatus.Received,

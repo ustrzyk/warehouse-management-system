@@ -27,6 +27,9 @@ public class LogisticUnit
     public ICollection<LogisticUnitItem> Items { get; set; }
         = new List<LogisticUnitItem>();
 
+    public ICollection<LogisticUnitEvent> Events { get; set; }
+        = new List<LogisticUnitEvent>();
+
     public int Revision { get; set; }
 
 

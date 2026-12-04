@@ -196,10 +196,28 @@ public class GoodsReceiptService : IGoodsReceiptService
     }
 
 
-    public async Task<GoodsReceiptDto?> ConfirmAsync(
+    public Task<GoodsReceiptDto?> ConfirmAsync(
         int id,
         CancellationToken cancellationToken)
     {
+        return ConfirmAsync(
+            id,
+            "legacy-user",
+            cancellationToken);
+    }
+
+    public async Task<GoodsReceiptDto?> ConfirmAsync(
+        int id,
+        string performedByUserId,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(performedByUserId) ||
+            performedByUserId.Length > 450)
+        {
+            throw new InvalidGoodsReceiptException(
+                "Brak prawidłowego identyfikatora użytkownika.");
+        }
+
         var receipt = await _repository.GetTrackedWithItemsAsync(
             id, cancellationToken);
 
@@ -275,9 +293,35 @@ public class GoodsReceiptService : IGoodsReceiptService
                 }).ToList()
         };
 
+        var now = DateTime.UtcNow;
+
+        logisticUnit.CreatedAtUtc = now;
+
+        logisticUnit.Events.Add(new LogisticUnitEvent
+        {
+            LogisticUnitCode = logisticUnit.Code,
+            EventType = LogisticUnitEventType.Created,
+            OccurredAtUtc = now,
+            PerformedByUserId = performedByUserId,
+            GoodsReceiptId = receipt.Id,
+            GoodsReceiptNumber = receipt.Number,
+            Note = "Automatyczne utworzenie palety"
+        });
+
+        logisticUnit.Events.Add(new LogisticUnitEvent
+        {
+            LogisticUnitCode = logisticUnit.Code,
+            EventType = LogisticUnitEventType.Received,
+            OccurredAtUtc = now,
+            PerformedByUserId = performedByUserId,
+            GoodsReceiptId = receipt.Id,
+            GoodsReceiptNumber = receipt.Number,
+            Note = "Zatwierdzenie przyjęcia towaru"
+        });
+
         receipt.LogisticUnit = logisticUnit;
         receipt.Status = GoodsReceiptStatus.Received;
-        receipt.ReceivedAtUtc = DateTime.UtcNow;
+        receipt.ReceivedAtUtc = now;
         receipt.Revision++;
 
         await _repository.AddLogisticUnitAsync(

@@ -1,4 +1,5 @@
 ﻿
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Warehouse.Application.DTOs.Common;
@@ -54,8 +55,13 @@ public class LogisticUnitsController : ControllerBase
         [FromBody] CreateLogisticUnitRequest request,
         CancellationToken cancellationToken)
     {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized();
+
         var unit = await _service.CreateAsync(
-            request, cancellationToken);
+            request, userId, cancellationToken);
 
         return CreatedAtAction(
             nameof(GetById),
@@ -73,8 +79,13 @@ public class LogisticUnitsController : ControllerBase
         if (id <= 0)
             return BadRequest("Invalid logistic unit ID.");
 
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized();
+
         var unit = await _service.StoreAsync(
-            id, request, cancellationToken);
+            id, request, userId, cancellationToken);
 
         return unit is null
             ? NotFound()
@@ -91,8 +102,13 @@ public class LogisticUnitsController : ControllerBase
         if (id <= 0)
             return BadRequest("Invalid logistic unit ID.");
 
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized();
+
         var movement = await _service.MoveAsync(
-            id, request, cancellationToken);
+            id, request, userId, cancellationToken);
 
         if (movement is null)
             return NotFound();

@@ -48,6 +48,9 @@ public class WarehouseDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<LogisticUnitMovement> LogisticUnitMovements
         => Set<LogisticUnitMovement>();
 
+    public DbSet<LogisticUnitEvent> LogisticUnitEvents
+        => Set<LogisticUnitEvent>();
+
     // Trzymam encje przyjęć towaru.
     public DbSet<GoodsReceipt> GoodsReceipts
         => Set<GoodsReceipt>();

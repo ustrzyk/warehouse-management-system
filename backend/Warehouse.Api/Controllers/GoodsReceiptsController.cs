@@ -1,4 +1,5 @@
 ﻿
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Warehouse.Application.DTOs.Common;
@@ -107,8 +108,16 @@ public class GoodsReceiptsController : ControllerBase
         if (id <= 0)
             return BadRequest("Invalid goods receipt ID.");
 
+        var userId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized();
+
         var receipt = await _service.ConfirmAsync(
-            id, cancellationToken);
+            id,
+            userId,
+            cancellationToken);
 
         return receipt is null
             ? NotFound()

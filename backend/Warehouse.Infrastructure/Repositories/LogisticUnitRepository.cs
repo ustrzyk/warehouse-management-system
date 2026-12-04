@@ -242,10 +242,11 @@ public class LogisticUnitRepository : ILogisticUnitRepository
                 cancellationToken);
     }
 
-    public async Task<bool> LocationIsAllowedForUnitAsync(
-        int logisticUnitId,
-        int storageLocationId,
-        CancellationToken cancellationToken)
+    public async Task<StorageLocation?>
+        GetAllowedStoreLocationAsync(
+            int logisticUnitId,
+            int storageLocationId,
+            CancellationToken cancellationToken)
     {
         var receiptWarehouseId = await _context.GoodsReceipts
             .AsNoTracking()
@@ -255,7 +256,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
 
         return await _context.StorageLocations
             .AsNoTracking()
-            .AnyAsync(
+            .FirstOrDefaultAsync(
                 x => x.Id == storageLocationId
                      && x.IsActive
                      && x.WarehouseZone.IsActive

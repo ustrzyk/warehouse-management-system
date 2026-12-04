@@ -21,6 +21,16 @@ public class LogisticUnitService : ILogisticUnitService
         _repository = repository;
     }
 
+    private static void ValidateActor(string userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId) ||
+            userId.Length > 450)
+        {
+            throw new InvalidLogisticUnitException(
+                "Brak prawidłowego identyfikatora użytkownika.");
+        }
+    }
+
     public async Task<PagedResult<LogisticUnitDto>> GetPageAsync(
         LogisticUnitListQuery query,
         CancellationToken cancellationToken)
@@ -84,8 +94,11 @@ public class LogisticUnitService : ILogisticUnitService
 
     public async Task<LogisticUnitDto> CreateAsync(
         CreateLogisticUnitRequest request,
+        string performedByUserId,
         CancellationToken cancellationToken)
     {
+        ValidateActor(performedByUserId);
+
         if (string.IsNullOrWhiteSpace(request.Code))
         {
             throw new InvalidLogisticUnitException(
@@ -94,7 +107,8 @@ public class LogisticUnitService : ILogisticUnitService
 
         var code = request.Code.Trim().ToUpperInvariant();
 
-        if (code.StartsWith("LE-GR-", StringComparison.Ordinal))
+        if (code.StartsWith(
+            "LE-GR-", StringComparison.Ordinal))
         {
             throw new InvalidLogisticUnitException(
                 "Numery LE-GR- są zarezerwowane dla palet " +
@@ -107,13 +121,24 @@ public class LogisticUnitService : ILogisticUnitService
             throw new DuplicateLogisticUnitCodeException();
         }
 
+        var now = DateTime.UtcNow;
+
         var unit = new LogisticUnit
         {
             Code = code,
             Status = LogisticUnitStatus.Created,
             StorageLocationId = null,
-            CreatedAtUtc = DateTime.UtcNow
+            CreatedAtUtc = now
         };
+
+        unit.Events.Add(new LogisticUnitEvent
+        {
+            LogisticUnitCode = unit.Code,
+            EventType = LogisticUnitEventType.Created,
+            OccurredAtUtc = now,
+            PerformedByUserId = performedByUserId,
+            Note = "Ręczne utworzenie palety"
+        });
 
         await _repository.AddAsync(
             unit, cancellationToken);
@@ -125,11 +150,48 @@ public class LogisticUnitService : ILogisticUnitService
     }
 
 
-    public async Task<LogisticUnitDto?> StoreAsync(
+    public Task<LogisticUnitDto> CreateAsync(
+        CreateLogisticUnitRequest request,
+        CancellationToken cancellationToken)
+    {
+        return CreateAsync(
+            request,
+            "legacy-user",
+            cancellationToken);
+    }
+
+    public Task<LogisticUnitDto?> StoreAsync(
         int id,
         StoreLogisticUnitRequest request,
         CancellationToken cancellationToken)
     {
+        return StoreAsync(
+            id,
+            request,
+            "legacy-user",
+            cancellationToken);
+    }
+
+    public Task<LogisticUnitMovementDto?> MoveAsync(
+        int id,
+        MoveLogisticUnitRequest request,
+        CancellationToken cancellationToken)
+    {
+        return MoveAsync(
+            id,
+            request,
+            "legacy-user",
+            cancellationToken);
+    }
+
+    public async Task<LogisticUnitDto?> StoreAsync(
+        int id,
+        StoreLogisticUnitRequest request,
+        string performedByUserId,
+        CancellationToken cancellationToken)
+    {
+        ValidateActor(performedByUserId);
+
         var unit = await _repository.GetTrackedByIdAsync(
             id, cancellationToken);
 
@@ -139,25 +201,42 @@ public class LogisticUnitService : ILogisticUnitService
         if (unit.Status != LogisticUnitStatus.Created)
         {
             throw new InvalidLogisticUnitException(
-                "Tylko paleta Created moze zostac odlozona.");
+                "Tylko paleta Created może zostać odłożona.");
         }
 
         if (!await _repository.HasItemsAsync(
             id, cancellationToken))
         {
             throw new InvalidLogisticUnitException(
-                "Nie mozna odlozyc pustej palety.");
+                "Nie można odłożyć pustej palety.");
         }
 
-        if (!await _repository.LocationIsAllowedForUnitAsync(
-            id, request.StorageLocationId, cancellationToken))
+        var destination =
+            await _repository.GetAllowedStoreLocationAsync(
+                id,
+                request.StorageLocationId,
+                cancellationToken);
+
+        if (destination is null)
         {
             throw new InvalidLogisticUnitException(
-                "Lokalizacja nie jest aktywna lub nalezy do niewlasciwego magazynu.");
+                "Lokalizacja nie jest aktywna lub " +
+                "należy do niewłaściwego magazynu.");
         }
 
-        unit.StorageLocationId = request.StorageLocationId;
+        unit.StorageLocationId = destination.Id;
         unit.Status = LogisticUnitStatus.Stored;
+
+        unit.Events.Add(new LogisticUnitEvent
+        {
+            LogisticUnitCode = unit.Code,
+            EventType = LogisticUnitEventType.Stored,
+            OccurredAtUtc = DateTime.UtcNow,
+            PerformedByUserId = performedByUserId,
+            ToStorageLocationId = destination.Id,
+            ToLocationCode = destination.Code,
+            Note = "Pierwsze odłożenie palety"
+        });
 
         await _repository.SaveChangesAsync(
             cancellationToken);
@@ -175,8 +254,11 @@ public class LogisticUnitService : ILogisticUnitService
     public async Task<LogisticUnitMovementDto?> MoveAsync(
         int id,
         MoveLogisticUnitRequest request,
+        string performedByUserId,
         CancellationToken cancellationToken)
     {
+        ValidateActor(performedByUserId);
+
         var unit = await _repository.GetTrackedByIdAsync(
             id, cancellationToken);
 
@@ -232,6 +314,19 @@ public class LogisticUnitService : ILogisticUnitService
         };
 
         unit.StorageLocationId = destination.Id;
+
+        unit.Events.Add(new LogisticUnitEvent
+        {
+            LogisticUnitCode = unit.Code,
+            EventType = LogisticUnitEventType.Moved,
+            OccurredAtUtc = movement.MovedAtUtc,
+            PerformedByUserId = performedByUserId,
+            FromStorageLocationId = movement.FromStorageLocationId,
+            FromLocationCode = movement.FromLocationCode,
+            ToStorageLocationId = movement.ToStorageLocationId,
+            ToLocationCode = movement.ToLocationCode,
+            Note = movement.Note
+        });
 
         await _repository.AddMovementAsync(
             movement, cancellationToken);

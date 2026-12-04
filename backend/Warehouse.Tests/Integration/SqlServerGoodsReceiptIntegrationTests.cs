@@ -2,6 +2,8 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Warehouse.Application.DTOs.GoodsReceipts;
+using Warehouse.Application.DTOs.LogisticUnits;
+using Warehouse.Application.DTOs.LogisticUnitMovements;
 using Warehouse.Application.Exceptions;
 using Warehouse.Application.Services;
 using Warehouse.Domain.Entities;
@@ -16,8 +18,144 @@ namespace Warehouse.Tests.Integration;
 [Trait("Category", "SqlServer")]
 public class SqlServerGoodsReceiptIntegrationTests
 {
+    private const string TestUserId = "integration-worker-001";
+
     private static readonly CancellationToken Cancellation =
         CancellationToken.None;
+
+    [Fact]
+    public async Task AuditTrail_ReceiptStoreAndMove_PersistsEvents()
+    {
+        await RunWithTemporaryDatabaseAsync(async options =>
+        {
+            int palletId;
+            int receiptId;
+
+            await using (var context =
+                new WarehouseDbContext(options))
+            {
+                var seed = await SeedAsync(context);
+
+                receiptId = await CreateReceiptAsync(
+                    context,
+                    seed.WarehouseId);
+
+                await AddItemAsync(
+                    context,
+                    receiptId,
+                    seed.ProductId,
+                    seed.BatchId,
+                    10m);
+
+                var receiptService = new GoodsReceiptService(
+                    new GoodsReceiptRepository(context));
+
+                var receipt = await receiptService.ConfirmAsync(
+                    receiptId,
+                    TestUserId,
+                    Cancellation);
+
+                Assert.NotNull(receipt);
+                Assert.NotNull(receipt!.LogisticUnitId);
+
+                palletId = receipt.LogisticUnitId.Value;
+
+                var zone = new WarehouseZone
+                {
+                    WarehouseId = seed.WarehouseId,
+                    Code = "ZONE-A",
+                    Name = "Test zone",
+                    IsActive = true
+                };
+
+                var firstLocation = new StorageLocation
+                {
+                    WarehouseZone = zone,
+                    Code = "A-01",
+                    IsActive = true
+                };
+
+                var secondLocation = new StorageLocation
+                {
+                    WarehouseZone = zone,
+                    Code = "A-02",
+                    IsActive = true
+                };
+
+                context.AddRange(
+                    zone,
+                    firstLocation,
+                    secondLocation);
+
+                await context.SaveChangesAsync(Cancellation);
+
+                var palletService = new LogisticUnitService(
+                    new LogisticUnitRepository(context));
+
+                var stored = await palletService.StoreAsync(
+                    palletId,
+                    new StoreLogisticUnitRequest
+                    {
+                        StorageLocationId = firstLocation.Id
+                    },
+                    TestUserId,
+                    Cancellation);
+
+                Assert.NotNull(stored);
+
+                var moved = await palletService.MoveAsync(
+                    palletId,
+                    new MoveLogisticUnitRequest
+                    {
+                        ToStorageLocationId = secondLocation.Id,
+                        Note = "Test movement"
+                    },
+                    TestUserId,
+                    Cancellation);
+
+                Assert.NotNull(moved);
+            }
+
+            await using var verification =
+                new WarehouseDbContext(options);
+
+            var events = await verification.LogisticUnitEvents
+                .AsNoTracking()
+                .Where(x => x.LogisticUnitId == palletId)
+                .ToListAsync(Cancellation);
+
+            Assert.Equal(4, events.Count);
+
+            Assert.All(events, x =>
+                Assert.Equal(TestUserId, x.PerformedByUserId));
+
+            Assert.Single(events.Where(x =>
+                x.EventType == LogisticUnitEventType.Created));
+
+            var received = Assert.Single(events.Where(x =>
+                x.EventType == LogisticUnitEventType.Received));
+
+            Assert.Equal(receiptId, received.GoodsReceiptId);
+
+            var storedEvent = Assert.Single(events.Where(x =>
+                x.EventType == LogisticUnitEventType.Stored));
+
+            Assert.Null(storedEvent.FromStorageLocationId);
+            Assert.Equal("A-01", storedEvent.ToLocationCode);
+
+            var movedEvent = Assert.Single(events.Where(x =>
+                x.EventType == LogisticUnitEventType.Moved));
+
+            Assert.Equal("A-01", movedEvent.FromLocationCode);
+            Assert.Equal("A-02", movedEvent.ToLocationCode);
+            Assert.Equal("Test movement", movedEvent.Note);
+
+            Assert.Single(
+                await verification.LogisticUnitMovements
+                    .Where(x => x.LogisticUnitId == palletId)
+                    .ToListAsync(Cancellation));
+        });
+    }
 
     // ---------- Creating goods receipts ----------
 
@@ -168,7 +306,9 @@ public class SqlServerGoodsReceiptIntegrationTests
                     new GoodsReceiptRepository(context));
 
                 var result = await service.ConfirmAsync(
-                    receiptId, Cancellation);
+                    receiptId,
+                    TestUserId,
+                    Cancellation);
 
                 Assert.NotNull(result);
                 Assert.Equal("Received", result!.Status);
@@ -426,7 +566,9 @@ public class SqlServerGoodsReceiptIntegrationTests
 
                 await Assert.ThrowsAsync<DuplicateGoodsReceiptException>(
                     () => service.ConfirmAsync(
-                        receiptId, Cancellation));
+                        receiptId,
+                        TestUserId,
+                        Cancellation));
             }
 
             // Verify that the failed SaveChanges did not

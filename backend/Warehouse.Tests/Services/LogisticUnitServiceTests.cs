@@ -17,6 +17,7 @@ public class LogisticUnitServiceTests
     private const int FromLocationId = 20;
     private const int ToLocationId = 30;
     private const int MovementId = 40;
+    private const string TestUserId = "test-worker-001";
 
     private readonly Mock<ILogisticUnitRepository> _repository = new();
     private readonly LogisticUnitService _service;
@@ -200,6 +201,7 @@ public class LogisticUnitServiceTests
         var before = DateTime.UtcNow;
         var result = await _service.CreateAsync(
             new CreateLogisticUnitRequest { Code = "  le-010  " },
+            TestUserId,
             CancellationToken.None);
         var after = DateTime.UtcNow;
 
@@ -211,6 +213,15 @@ public class LogisticUnitServiceTests
         Assert.Null(result.StorageLocationCode);
         Assert.InRange(result.CreatedAtUtc, before, after);
         Assert.Equal(LogisticUnitStatus.Created, created!.Status);
+
+        var audit = Assert.Single(created.Events);
+
+        Assert.Equal(
+            LogisticUnitEventType.Created,
+            audit.EventType);
+
+        Assert.Equal(TestUserId, audit.PerformedByUserId);
+        Assert.Equal("LE-010", audit.LogisticUnitCode);
 
         _repository.Verify(x => x.AddAsync(
             It.IsAny<LogisticUnit>(), It.IsAny<CancellationToken>()), Times.Once);
@@ -266,7 +277,7 @@ public class LogisticUnitServiceTests
 
         Assert.Equal(LogisticUnitStatus.Created, unit.Status);
         Assert.Null(unit.StorageLocationId);
-        _repository.Verify(x => x.LocationIsAllowedForUnitAsync(
+        _repository.Verify(x => x.GetAllowedStoreLocationAsync(
             It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()),
             Times.Never);
         VerifyNoSave();
@@ -280,9 +291,9 @@ public class LogisticUnitServiceTests
         _repository.Setup(x => x.HasItemsAsync(
                 UnitId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
-        _repository.Setup(x => x.LocationIsAllowedForUnitAsync(
+        _repository.Setup(x => x.GetAllowedStoreLocationAsync(
                 UnitId, ToLocationId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(false);
+            .ReturnsAsync((StorageLocation?)null);
 
         await Assert.ThrowsAsync<InvalidLogisticUnitException>(
             () => _service.StoreAsync(
@@ -304,7 +315,10 @@ public class LogisticUnitServiceTests
             .ReturnsAsync(reloaded);
 
         var result = await _service.StoreAsync(
-            UnitId, StoreRequest(), CancellationToken.None);
+            UnitId,
+            StoreRequest(),
+            TestUserId,
+            CancellationToken.None);
 
         Assert.NotNull(result);
         Assert.Equal(LogisticUnitStatus.Stored, unit.Status);
@@ -312,6 +326,18 @@ public class LogisticUnitServiceTests
         Assert.Equal("Stored", result!.Status);
         Assert.Equal(ToLocationId, result.StorageLocationId);
         Assert.Equal("B-01", result.StorageLocationCode);
+
+        var audit = Assert.Single(unit.Events);
+
+        Assert.Equal(
+            LogisticUnitEventType.Stored,
+            audit.EventType);
+
+        Assert.Equal(TestUserId, audit.PerformedByUserId);
+        Assert.Null(audit.FromStorageLocationId);
+        Assert.Equal(ToLocationId, audit.ToStorageLocationId);
+        Assert.Equal("B-01", audit.ToLocationCode);
+
         VerifySavedOnce();
     }
 
@@ -428,7 +454,10 @@ public class LogisticUnitServiceTests
 
         var before = DateTime.UtcNow;
         var result = await _service.MoveAsync(
-            UnitId, MoveRequest("  check label  "), CancellationToken.None);
+            UnitId,
+            MoveRequest("  check label  "),
+            TestUserId,
+            CancellationToken.None);
         var after = DateTime.UtcNow;
 
         Assert.NotNull(created);
@@ -445,6 +474,19 @@ public class LogisticUnitServiceTests
         Assert.Equal("check label", result.Note);
         Assert.InRange(result.MovedAtUtc, before, after);
         Assert.Equal("check label", created!.Note);
+
+        var audit = Assert.Single(unit.Events);
+
+        Assert.Equal(
+            LogisticUnitEventType.Moved,
+            audit.EventType);
+
+        Assert.Equal(TestUserId, audit.PerformedByUserId);
+        Assert.Equal("A-01", audit.FromLocationCode);
+        Assert.Equal("B-01", audit.ToLocationCode);
+        Assert.Equal("check label", audit.Note);
+        Assert.Equal(created.MovedAtUtc, audit.OccurredAtUtc);
+
         VerifyMovementAddedOnce();
         VerifySavedOnce();
     }
@@ -641,9 +683,9 @@ public class LogisticUnitServiceTests
         _repository.Setup(x => x.HasItemsAsync(
                 UnitId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
-        _repository.Setup(x => x.LocationIsAllowedForUnitAsync(
+        _repository.Setup(x => x.GetAllowedStoreLocationAsync(
                 UnitId, ToLocationId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
+            .ReturnsAsync(TestLocation(ToLocationId, "B-01"));
     }
 
     private void SetupAllowedMove(LogisticUnit unit)

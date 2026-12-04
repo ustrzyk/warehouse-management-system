@@ -18,16 +18,19 @@ public interface ILogisticUnitService
 
     Task<LogisticUnitDto> CreateAsync(
         CreateLogisticUnitRequest request,
+        string performedByUserId,
         CancellationToken cancellationToken);
 
     Task<LogisticUnitDto?> StoreAsync(
         int id,
         StoreLogisticUnitRequest request,
+        string performedByUserId,
         CancellationToken cancellationToken);
 
     Task<LogisticUnitMovementDto?> MoveAsync(
         int id,
         MoveLogisticUnitRequest request,
+        string performedByUserId,
         CancellationToken cancellationToken);
 
     Task<PagedResult<LogisticUnitMovementDto>?> GetMovementsPageAsync(

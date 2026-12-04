@@ -66,7 +66,7 @@ public interface ILogisticUnitRepository
         int movementId,
         CancellationToken cancellationToken);
 
-    Task<bool> LocationIsAllowedForUnitAsync(
+    Task<StorageLocation?> GetAllowedStoreLocationAsync(
         int logisticUnitId,
         int storageLocationId,
         CancellationToken cancellationToken);

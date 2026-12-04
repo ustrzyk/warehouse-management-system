@@ -29,6 +29,7 @@ public interface IGoodsReceiptService
 
     Task<GoodsReceiptDto?> ConfirmAsync(
         int id,
+        string performedByUserId,
         CancellationToken cancellationToken);
 
 }

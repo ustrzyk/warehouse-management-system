@@ -291,6 +291,71 @@ namespace Warehouse.Infrastructure.Persistence.Migrations
                     b.ToTable("LogisticUnits", (string)null);
                 });
 
+            modelBuilder.Entity("Warehouse.Domain.Entities.LogisticUnitEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("FromLocationCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int?>("FromStorageLocationId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("GoodsReceiptId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GoodsReceiptNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LogisticUnitCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("LogisticUnitId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("PerformedByUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ToLocationCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int?>("ToStorageLocationId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventType", "OccurredAtUtc");
+
+                    b.HasIndex("LogisticUnitId", "OccurredAtUtc");
+
+                    b.HasIndex("PerformedByUserId", "OccurredAtUtc");
+
+                    b.ToTable("LogisticUnitEvents", (string)null);
+                });
+
             modelBuilder.Entity("Warehouse.Domain.Entities.LogisticUnitItem", b =>
                 {
                     b.Property<int>("Id")
@@ -1036,6 +1101,17 @@ namespace Warehouse.Infrastructure.Persistence.Migrations
                     b.Navigation("StorageLocation");
                 });
 
+            modelBuilder.Entity("Warehouse.Domain.Entities.LogisticUnitEvent", b =>
+                {
+                    b.HasOne("Warehouse.Domain.Entities.LogisticUnit", "LogisticUnit")
+                        .WithMany("Events")
+                        .HasForeignKey("LogisticUnitId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("LogisticUnit");
+                });
+
             modelBuilder.Entity("Warehouse.Domain.Entities.LogisticUnitItem", b =>
                 {
                     b.HasOne("Warehouse.Domain.Entities.LogisticUnit", "LogisticUnit")
@@ -1233,6 +1309,8 @@ namespace Warehouse.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Warehouse.Domain.Entities.LogisticUnit", b =>
                 {
+                    b.Navigation("Events");
+
                     b.Navigation("Items");
                 });
 
