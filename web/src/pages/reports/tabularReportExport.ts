@@ -251,7 +251,8 @@ function csvEscape(value: ReportCell): string {
 }
 
 export function downloadTabularCsv(report: TabularReport): void {
-  const contents = ['sep=;', report.columns.map(csvEscape).join(';'),
+  // Bez linii "sep=;": Excel ignoruje wtedy BOM i psuje polskie znaki.
+  const contents = [report.columns.map(csvEscape).join(';'),
     ...report.rows.map(row => row.map(csvEscape).join(';'))]
   downloadBlob(new Blob([`\uFEFF${contents.join('\r\n')}`], {
     type: 'text/csv;charset=utf-8',

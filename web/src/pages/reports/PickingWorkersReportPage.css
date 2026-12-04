@@ -1,0 +1,82 @@
+.wms-workers-chart {
+  margin: 24px 0;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.wms-workers-chart h3 {
+  margin: 0 0 8px;
+  color: #0f172a;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.wms-workers-chart-row {
+  margin: 18px 0;
+}
+
+.wms-workers-chart-row:last-child {
+  margin-bottom: 0;
+}
+
+.wms-workers-chart-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  color: #334155;
+  font-size: 13px;
+}
+
+.wms-workers-chart-label span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wms-workers-chart-label strong {
+  color: #0f172a;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.wms-workers-chart-track {
+  width: 100%;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e2e8f0;
+}
+
+.wms-workers-chart-bar {
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    #2563eb,
+    #60a5fa
+  );
+  transition: width 250ms ease;
+}
+
+@media (max-width: 650px) {
+  .wms-workers-chart {
+    padding: 14px;
+  }
+
+  .wms-workers-chart-track {
+    height: 20px;
+  }
+
+  .wms-workers-chart-label {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wms-workers-chart-bar {
+    transition: none;
+  }
+}

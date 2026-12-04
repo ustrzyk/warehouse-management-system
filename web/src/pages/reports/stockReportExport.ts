@@ -320,8 +320,8 @@ function csvNumber(value: number): string {
 
 export function downloadStockCsv(rows: AvailabilityRow[], info: ReportInfo): void {
   checkNumbers(rows)
+  // Bez linii "sep=;": Excel ignoruje wtedy BOM i psuje polskie znaki.
   const lines = [
-    'sep=;',
     headings.map(csvEscape).join(';'),
     ...rows.map(item => [
       csvEscape(item.warehouseCode),

@@ -38,6 +38,7 @@ import StockReportPage from './pages/reports/StockReportPage'
 import DocumentReportsPage from './pages/reports/DocumentReportsPage'
 import PickingReportPage from './pages/reports/PickingReportPage'
 import PickingOperationsReportPage from './pages/reports/PickingOperationsReportPage'
+import PickingWorkersReportPage from './pages/reports/PickingWorkersReportPage'
 import GoodsReceiptsPage from './pages/receipts/GoodsReceiptsPage'
 import GoodsReceiptCreatePage from './pages/receipts/GoodsReceiptCreatePage'
 import GoodsReceiptDetailsRoute from './pages/receipts/GoodsReceiptDetailsRoute'
@@ -91,8 +92,15 @@ type PageId =
   | 'shipmentsReport'
   | 'pickingReport'
   | 'pickingOperationsReport'
+  | 'pickingWorkersReport'
   | 'users'
-type MenuItem = { id: PageId; label: string; icon: string; adminOnly?: boolean }
+type MenuItem = {
+  id: PageId
+  label: string
+  icon: string
+  adminOnly?: boolean
+  managerOnly?: boolean
+}
 type MenuGroup = { title: string; items: MenuItem[] }
 
 const pagePaths: Record<PageId, string> = {
@@ -112,6 +120,7 @@ const pagePaths: Record<PageId, string> = {
   shipmentsReport: '/reports/shipments',
   pickingReport: '/reports/picking',
   pickingOperationsReport: '/reports/picking-operations',
+  pickingWorkersReport: '/reports/picking-workers',
   users: '/users',
 }
 
@@ -171,6 +180,12 @@ const navigation: MenuGroup[] = [
         label: 'Operacje kompletacji',
         icon: '≡',
       },
+      {
+        id: 'pickingWorkersReport',
+        label: 'Aktywność komisjonerów',
+        icon: '♙',
+        managerOnly: true,
+      },
     ],
   },
   { title: 'SYSTEM', items: [
@@ -195,6 +210,7 @@ const pageTitles: Record<PageId, string> = {
   shipmentsReport: 'Raport wysyłek',
   pickingReport: 'Raport kompletacji zamówień',
   pickingOperationsReport: 'Raport operacji kompletacji',
+  pickingWorkersReport: 'Raport aktywności komisjonerów',
   users: 'Użytkownicy',
 }
 
@@ -458,7 +474,10 @@ function App() {
             <div className="nav-group" key={group.title}>
               <div className="nav-group-label">{group.title}</div>
               {group.items
-                .filter(item => !item.adminOnly || isAdministrator)
+                .filter(item =>
+                  (!item.adminOnly || isAdministrator) &&
+                  (!item.managerOnly || canManageOrders)
+                )
                 .map(item => (
                   <NavLink
                     key={item.id}
@@ -1040,6 +1059,20 @@ function App() {
                   token={session.token}
                   onUnauthorized={handleUnauthorized}
                 />
+              }
+            />
+
+            <Route
+              path="/reports/picking-workers"
+              element={
+                canManageOrders ? (
+                  <PickingWorkersReportPage
+                    token={session.token}
+                    onUnauthorized={handleUnauthorized}
+                  />
+                ) : (
+                  <Navigate to="/" replace />
+                )
               }
             />
 
