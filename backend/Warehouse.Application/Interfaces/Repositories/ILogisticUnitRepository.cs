@@ -71,4 +71,10 @@ public interface ILogisticUnitRepository
         int storageLocationId,
         CancellationToken cancellationToken);
 
+    Task<(
+        IReadOnlyList<LogisticUnitMovementReportItemDto> Items,
+        int TotalCount)>
+        GetMovementReportPageAsync(
+            LogisticUnitMovementReportQuery query,
+            CancellationToken cancellationToken);
 }

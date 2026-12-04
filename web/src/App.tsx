@@ -39,6 +39,7 @@ import DocumentReportsPage from './pages/reports/DocumentReportsPage'
 import PickingReportPage from './pages/reports/PickingReportPage'
 import PickingOperationsReportPage from './pages/reports/PickingOperationsReportPage'
 import PickingWorkersReportPage from './pages/reports/PickingWorkersReportPage'
+import LogisticUnitMovementsReportPage from './pages/reports/LogisticUnitMovementsReportPage'
 import GoodsReceiptsPage from './pages/receipts/GoodsReceiptsPage'
 import GoodsReceiptCreatePage from './pages/receipts/GoodsReceiptCreatePage'
 import GoodsReceiptDetailsRoute from './pages/receipts/GoodsReceiptDetailsRoute'
@@ -93,6 +94,7 @@ type PageId =
   | 'pickingReport'
   | 'pickingOperationsReport'
   | 'pickingWorkersReport'
+  | 'movementsReport'
   | 'users'
 type MenuItem = {
   id: PageId
@@ -100,6 +102,7 @@ type MenuItem = {
   icon: string
   adminOnly?: boolean
   managerOnly?: boolean
+  logisticsOnly?: boolean
 }
 type MenuGroup = { title: string; items: MenuItem[] }
 
@@ -121,6 +124,7 @@ const pagePaths: Record<PageId, string> = {
   pickingReport: '/reports/picking',
   pickingOperationsReport: '/reports/picking-operations',
   pickingWorkersReport: '/reports/picking-workers',
+  movementsReport: '/reports/logistic-unit-movements',
   users: '/users',
 }
 
@@ -186,6 +190,12 @@ const navigation: MenuGroup[] = [
         icon: '♙',
         managerOnly: true,
       },
+      {
+        id: 'movementsReport',
+        label: 'Ruchy magazynowe',
+        icon: '⇄',
+        logisticsOnly: true,
+      },
     ],
   },
   { title: 'SYSTEM', items: [
@@ -211,6 +221,7 @@ const pageTitles: Record<PageId, string> = {
   pickingReport: 'Raport kompletacji zamówień',
   pickingOperationsReport: 'Raport operacji kompletacji',
   pickingWorkersReport: 'Raport aktywności komisjonerów',
+  movementsReport: 'Historia ruchów magazynowych',
   users: 'Użytkownicy',
 }
 
@@ -476,7 +487,8 @@ function App() {
               {group.items
                 .filter(item =>
                   (!item.adminOnly || isAdministrator) &&
-                  (!item.managerOnly || canManageOrders)
+                  (!item.managerOnly || canManageOrders) &&
+                  (!item.logisticsOnly || canOperateLogistics)
                 )
                 .map(item => (
                   <NavLink
@@ -1067,6 +1079,20 @@ function App() {
               element={
                 canManageOrders ? (
                   <PickingWorkersReportPage
+                    token={session.token}
+                    onUnauthorized={handleUnauthorized}
+                  />
+                ) : (
+                  <Navigate to="/" replace />
+                )
+              }
+            />
+
+            <Route
+              path="/reports/logistic-unit-movements"
+              element={
+                canOperateLogistics ? (
+                  <LogisticUnitMovementsReportPage
                     token={session.token}
                     onUnauthorized={handleUnauthorized}
                   />

@@ -284,6 +284,25 @@ public class LogisticUnitService : ILogisticUnitService
             : MapMovementToDto(movement);
     }
 
+    public async Task<
+        PagedResult<LogisticUnitMovementReportItemDto>>
+        GetMovementReportPageAsync(
+            LogisticUnitMovementReportQuery query,
+            CancellationToken cancellationToken)
+    {
+        var (items, totalCount) =
+            await _repository.GetMovementReportPageAsync(
+                query,
+                cancellationToken);
+
+        return new PagedResult<
+            LogisticUnitMovementReportItemDto>(
+                items,
+                totalCount,
+                query.Page,
+                query.PageSize);
+    }
+
     private static LogisticUnitMovementDto MapMovementToDto(
         LogisticUnitMovement movement)
     {

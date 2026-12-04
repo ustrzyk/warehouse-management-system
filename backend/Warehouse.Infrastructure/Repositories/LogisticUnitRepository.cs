@@ -266,5 +266,105 @@ public class LogisticUnitRepository : ILogisticUnitRepository
                 cancellationToken);
     }
 
+    public async Task<(
+        IReadOnlyList<LogisticUnitMovementReportItemDto> Items,
+        int TotalCount)>
+        GetMovementReportPageAsync(
+            LogisticUnitMovementReportQuery filter,
+            CancellationToken cancellationToken)
+    {
+        IQueryable<LogisticUnitMovement> query =
+            _context.LogisticUnitMovements
+                .AsNoTracking();
 
+        if (filter.WarehouseId.HasValue)
+        {
+            var warehouseId = filter.WarehouseId.Value;
+
+            query = query.Where(x =>
+                x.FromLocation.WarehouseZone.WarehouseId
+                    == warehouseId);
+        }
+
+        if (filter.LogisticUnitId.HasValue)
+        {
+            var logisticUnitId =
+                filter.LogisticUnitId.Value;
+
+            query = query.Where(x =>
+                x.LogisticUnitId == logisticUnitId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var search = filter.Search.Trim();
+
+            query = query.Where(x =>
+                x.LogisticUnit.Code.Contains(search) ||
+                x.FromLocationCode.Contains(search) ||
+                x.ToLocationCode.Contains(search) ||
+                x.FromLocation.WarehouseZone.Code
+                    .Contains(search) ||
+                x.ToLocation.WarehouseZone.Code
+                    .Contains(search) ||
+                x.FromLocation.WarehouseZone.Warehouse.Code
+                    .Contains(search) ||
+                (x.Note != null &&
+                 x.Note.Contains(search)));
+        }
+
+        if (filter.FromUtc.HasValue)
+        {
+            var fromUtc =
+                filter.FromUtc.Value.UtcDateTime;
+
+            query = query.Where(x =>
+                x.MovedAtUtc >= fromUtc);
+        }
+
+        if (filter.ToUtc.HasValue)
+        {
+            var toUtc =
+                filter.ToUtc.Value.UtcDateTime;
+
+            query = query.Where(x =>
+                x.MovedAtUtc < toUtc);
+        }
+
+        var totalCount = await query.CountAsync(
+            cancellationToken);
+
+        var items = await query
+            .OrderByDescending(x => x.MovedAtUtc)
+            .ThenByDescending(x => x.Id)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .Select(x =>
+                new LogisticUnitMovementReportItemDto(
+                    x.Id,
+                    x.LogisticUnitId,
+                    x.LogisticUnit.Code,
+                    x.FromLocation.WarehouseZone.WarehouseId,
+                    x.FromLocation.WarehouseZone.Warehouse.Code,
+                    x.FromStorageLocationId,
+                    x.FromLocation.WarehouseZone.Code,
+                    x.FromLocationCode,
+                    x.ToStorageLocationId,
+                    x.ToLocation.WarehouseZone.Code,
+                    x.ToLocationCode,
+                    x.MovedAtUtc,
+                    x.Note))
+            .ToListAsync(cancellationToken);
+
+        var result = items
+            .Select(x => x with
+            {
+                MovedAtUtc = DateTime.SpecifyKind(
+                    x.MovedAtUtc,
+                    DateTimeKind.Utc)
+            })
+            .ToList();
+
+        return (result, totalCount);
+    }
 }

@@ -40,5 +40,8 @@ public interface ILogisticUnitService
         int movementId,
         CancellationToken cancellationToken);
 
-
+    Task<PagedResult<LogisticUnitMovementReportItemDto>>
+        GetMovementReportPageAsync(
+            LogisticUnitMovementReportQuery query,
+            CancellationToken cancellationToken);
 }

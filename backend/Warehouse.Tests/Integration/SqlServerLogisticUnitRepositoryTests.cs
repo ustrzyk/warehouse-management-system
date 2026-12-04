@@ -2,6 +2,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Warehouse.Application.DTOs.LogisticUnits;
+using Warehouse.Application.DTOs.LogisticUnitMovements;
 using Warehouse.Application.Exceptions;
 using Warehouse.Domain.Entities;
 using Warehouse.Domain.Enums;
@@ -16,6 +17,165 @@ public class SqlServerLogisticUnitRepositoryTests
 {
     private static readonly CancellationToken Cancellation =
         CancellationToken.None;
+
+    [Fact]
+    public async Task MovementReport_FiltersAndReturnsHistory()
+    {
+        await RunWithTemporaryDatabaseAsync(async options =>
+        {
+            await using var context =
+                new WarehouseDbContext(options);
+
+            var warehouse =
+                new global::Warehouse.Domain.Entities.Warehouse
+                {
+                    Code = "WH-MOVE",
+                    Name = "Movement test warehouse",
+                    IsActive = true
+                };
+
+            var zone = new WarehouseZone
+            {
+                Warehouse = warehouse,
+                Code = "ZONE-A",
+                Name = "Test zone",
+                IsActive = true
+            };
+
+            var from = new StorageLocation
+            {
+                WarehouseZone = zone,
+                Code = "A-01",
+                IsActive = true
+            };
+
+            var to = new StorageLocation
+            {
+                WarehouseZone = zone,
+                Code = "A-02",
+                IsActive = true
+            };
+
+            var unit = new LogisticUnit
+            {
+                Code = "LE-REPORT-001",
+                Status = LogisticUnitStatus.Stored,
+                StorageLocation = to,
+                CreatedAtUtc = DateTime.UtcNow
+            };
+
+            context.AddRange(
+                warehouse,
+                zone,
+                from,
+                to,
+                unit);
+
+            await context.SaveChangesAsync(Cancellation);
+
+            var now = new DateTime(
+                2026, 12, 3,
+                12, 0, 0,
+                DateTimeKind.Utc);
+
+            var first = new LogisticUnitMovement
+            {
+                LogisticUnitId = unit.Id,
+                FromStorageLocationId = from.Id,
+                FromLocationCode = from.Code,
+                ToStorageLocationId = to.Id,
+                ToLocationCode = to.Code,
+                MovedAtUtc = now.AddHours(-2),
+                Note = "Pierwsze przemieszczenie"
+            };
+
+            var second = new LogisticUnitMovement
+            {
+                LogisticUnitId = unit.Id,
+                FromStorageLocationId = to.Id,
+                FromLocationCode = to.Code,
+                ToStorageLocationId = from.Id,
+                ToLocationCode = from.Code,
+                MovedAtUtc = now.AddHours(-1),
+                Note = "Drugie przemieszczenie"
+            };
+
+            var third = new LogisticUnitMovement
+            {
+                LogisticUnitId = unit.Id,
+                FromStorageLocationId = from.Id,
+                FromLocationCode = from.Code,
+                ToStorageLocationId = to.Id,
+                ToLocationCode = to.Code,
+                MovedAtUtc = now,
+                Note = "Trzecie przemieszczenie"
+            };
+
+            context.LogisticUnitMovements.AddRange(
+                first,
+                second,
+                third);
+
+            await context.SaveChangesAsync(Cancellation);
+
+            var repository =
+                new LogisticUnitRepository(context);
+
+            var query =
+                new LogisticUnitMovementReportQuery
+                {
+                    WarehouseId = warehouse.Id,
+                    LogisticUnitId = unit.Id,
+                    Search = "LE-REPORT",
+                    FromUtc = new DateTimeOffset(
+                        now.AddHours(-2)),
+                    ToUtc = new DateTimeOffset(now),
+                    Page = 1,
+                    PageSize = 1
+                };
+
+            var result =
+                await repository.GetMovementReportPageAsync(
+                    query,
+                    Cancellation);
+
+            Assert.Equal(2, result.TotalCount);
+
+            var movement = Assert.Single(result.Items);
+
+            Assert.Equal(second.Id, movement.Id);
+            Assert.Equal("LE-REPORT-001", movement.LogisticUnitCode);
+            Assert.Equal("WH-MOVE", movement.WarehouseCode);
+            Assert.Equal("ZONE-A", movement.FromZoneCode);
+            Assert.Equal("A-02", movement.FromLocationCode);
+            Assert.Equal("A-01", movement.ToLocationCode);
+            Assert.Equal(DateTimeKind.Utc, movement.MovedAtUtc.Kind);
+
+            query.Page = 2;
+
+            var secondPage =
+                await repository.GetMovementReportPageAsync(
+                    query,
+                    Cancellation);
+
+            Assert.Equal(2, secondPage.TotalCount);
+
+            Assert.Equal(
+                first.Id,
+                Assert.Single(secondPage.Items).Id);
+
+            query.LogisticUnitId = unit.Id + 1;
+            query.Page = 1;
+
+            var empty =
+                await repository.GetMovementReportPageAsync(
+                    query,
+                    Cancellation);
+
+            Assert.Equal(0, empty.TotalCount);
+            Assert.Empty(empty.Items);
+        });
+    }
 
     // Test 1: real database insert and read.
 
