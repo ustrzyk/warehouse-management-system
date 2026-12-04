@@ -21,6 +21,117 @@ public class SqlServerPickingIntegrationTests
     private static readonly CancellationToken Cancellation =
         CancellationToken.None;
 
+    [Fact]
+    public async Task WorkerReport_GroupsOperationsByUser()
+    {
+        await RunWithTemporaryDatabaseAsync(async options =>
+        {
+            await using var context =
+                new WarehouseDbContext(options);
+
+            var seed = await SeedAsync(context);
+
+            var now = new DateTime(
+                2026, 12, 3,
+                12, 0, 0,
+                DateTimeKind.Utc);
+
+            var first = NewOperation(seed, 2m);
+            first.PickedByUserId = "worker-a";
+            first.PickedAtUtc = now.AddHours(-2);
+
+            var second = NewOperation(seed, 3m);
+            second.PickedByUserId = "worker-a";
+            second.PickedAtUtc = now.AddHours(-1);
+
+            var third = NewOperation(seed, 1m);
+            third.PickedByUserId = "worker-b";
+            third.PickedAtUtc = now;
+
+            var historical = NewOperation(seed, 1m);
+            historical.PickedByUserId = null;
+            historical.PickedAtUtc = now;
+
+            var older = NewOperation(seed, 1m);
+            older.PickedByUserId = "worker-a";
+            older.PickedAtUtc = now.AddDays(-2);
+
+            context.PickingOperations.AddRange(
+                first,
+                second,
+                third,
+                historical,
+                older);
+
+            await context.SaveChangesAsync(Cancellation);
+
+            var repository = new PickingRepository(context);
+
+            var query = new PickingWorkerReportQuery
+            {
+                FromUtc = new DateTimeOffset(now.AddHours(-3)),
+                ToUtc = new DateTimeOffset(now.AddHours(1)),
+                Page = 1,
+                PageSize = 10
+            };
+
+            var (items, totalCount) =
+                await repository.GetWorkerReportPageAsync(
+                    query,
+                    Cancellation);
+
+            Assert.Equal(2, totalCount);
+            Assert.Equal(2, items.Count);
+
+            var workerA = items[0];
+
+            Assert.Equal("worker-a", workerA.UserId);
+            Assert.Equal(2, workerA.OperationCount);
+            Assert.Equal(1, workerA.OrderCount);
+            Assert.Equal(1, workerA.ProductCount);
+
+            Assert.Equal(
+                now.AddHours(-2),
+                workerA.FirstPickedAtUtc);
+
+            Assert.Equal(
+                now.AddHours(-1),
+                workerA.LastPickedAtUtc);
+
+            var workerB = items[1];
+
+            Assert.Equal("worker-b", workerB.UserId);
+            Assert.Equal(1, workerB.OperationCount);
+
+            query.UserId = "worker-b";
+
+            var filtered =
+                await repository.GetWorkerReportPageAsync(
+                    query,
+                    Cancellation);
+
+            Assert.Equal(1, filtered.TotalCount);
+
+            var single = Assert.Single(filtered.Items);
+
+            Assert.Equal("worker-b", single.UserId);
+
+            query.UserId = null;
+            query.Page = 2;
+            query.PageSize = 1;
+
+            var paged =
+                await repository.GetWorkerReportPageAsync(
+                    query,
+                    Cancellation);
+
+            Assert.Equal(2, paged.TotalCount);
+            Assert.Equal(
+                "worker-b",
+                Assert.Single(paged.Items).UserId);
+        });
+    }
+
     // ---------- 1. Partial picking ----------
 
     [Fact]

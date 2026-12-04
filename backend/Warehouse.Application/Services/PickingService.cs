@@ -317,6 +317,23 @@ public class PickingService : IPickingService
             query.PageSize);
     }
 
+    public async Task<PagedResult<PickingWorkerReportItemDto>>
+        GetWorkerReportPageAsync(
+            PickingWorkerReportQuery query,
+            CancellationToken cancellationToken)
+    {
+        var (items, totalCount) =
+            await _repository.GetWorkerReportPageAsync(
+                query,
+                cancellationToken);
+
+        return new PagedResult<PickingWorkerReportItemDto>(
+            items,
+            totalCount,
+            query.Page,
+            query.PageSize);
+    }
+
     private static PickingOperationDto MapToDto(
         PickingOperation operation)
     {

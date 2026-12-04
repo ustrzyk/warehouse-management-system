@@ -52,4 +52,11 @@ public interface IPickingRepository
         GetReportPageAsync(
             PickingReportQuery query,
             CancellationToken cancellationToken);
+
+    Task<(
+        IReadOnlyList<PickingWorkerReportItemDto> Items,
+        int TotalCount)>
+        GetWorkerReportPageAsync(
+            PickingWorkerReportQuery query,
+            CancellationToken cancellationToken);
 }

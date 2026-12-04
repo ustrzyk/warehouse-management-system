@@ -227,4 +227,114 @@ public class PickingRepository : IPickingRepository
 
         return (items, totalCount);
     }
+
+    public async Task<(
+        IReadOnlyList<PickingWorkerReportItemDto> Items,
+        int TotalCount)>
+        GetWorkerReportPageAsync(
+            PickingWorkerReportQuery filter,
+            CancellationToken cancellationToken)
+    {
+        IQueryable<PickingOperation> query =
+            _context.PickingOperations
+                .AsNoTracking()
+                .Where(x => x.PickedByUserId != null);
+
+        if (filter.WarehouseId.HasValue)
+        {
+            var warehouseId = filter.WarehouseId.Value;
+
+            query = query.Where(x =>
+                x.WarehouseOrder.WarehouseId == warehouseId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.UserId))
+        {
+            var userId = filter.UserId.Trim();
+
+            query = query.Where(x =>
+                x.PickedByUserId == userId);
+        }
+
+        if (filter.FromUtc.HasValue)
+        {
+            var fromUtc = filter.FromUtc.Value.UtcDateTime;
+
+            query = query.Where(x =>
+                x.PickedAtUtc >= fromUtc);
+        }
+
+        if (filter.ToUtc.HasValue)
+        {
+            var toUtc = filter.ToUtc.Value.UtcDateTime;
+
+            query = query.Where(x =>
+                x.PickedAtUtc < toUtc);
+        }
+
+        var grouped = query
+            .GroupBy(x => x.PickedByUserId!)
+            .Select(g => new
+            {
+                UserId = g.Key,
+                OperationCount = g.Count(),
+                OrderCount = g.Select(x => x.WarehouseOrderId)
+                    .Distinct()
+                    .Count(),
+                ProductCount = g.Select(x => x.ProductCode)
+                    .Distinct()
+                    .Count(),
+                FirstPickedAtUtc = g.Min(x => x.PickedAtUtc),
+                LastPickedAtUtc = g.Max(x => x.PickedAtUtc)
+            });
+
+        var totalCount = await grouped.CountAsync(
+            cancellationToken);
+
+        var rows = await grouped
+            .OrderBy(x => x.LastPickedAtUtc)
+            .ThenBy(x => x.UserId)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .ToListAsync(cancellationToken);
+
+        var userIds = rows
+            .Select(x => x.UserId)
+            .Distinct()
+            .ToList();
+
+        var users = await _context.Users
+            .AsNoTracking()
+            .Where(x => userIds.Contains(x.Id))
+            .Select(x => new
+            {
+                x.Id,
+                x.UserName,
+                x.FullName
+            })
+            .ToDictionaryAsync(
+                x => x.Id,
+                cancellationToken);
+
+        var items = rows
+            .Select(x =>
+            {
+                users.TryGetValue(
+                    x.UserId,
+                    out var user);
+
+                return new PickingWorkerReportItemDto(
+                    x.UserId,
+                    user?.UserName,
+                    user?.FullName,
+                    x.OperationCount,
+                    x.OrderCount,
+                    x.ProductCount,
+                    x.FirstPickedAtUtc,
+                    x.LastPickedAtUtc);
+            })
+            .ToList();
+
+        return (items, totalCount);
+    }
 }

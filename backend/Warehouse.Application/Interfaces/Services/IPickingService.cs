@@ -25,4 +25,9 @@ public interface IPickingService
         GetReportPageAsync(
             PickingReportQuery query,
             CancellationToken cancellationToken);
+
+    Task<PagedResult<PickingWorkerReportItemDto>>
+        GetWorkerReportPageAsync(
+            PickingWorkerReportQuery query,
+            CancellationToken cancellationToken);
 }

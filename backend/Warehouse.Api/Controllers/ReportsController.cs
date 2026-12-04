@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Warehouse.Application.DTOs.Common;
 using Warehouse.Application.DTOs.Picking;
 using Warehouse.Application.Interfaces.Services;
+using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
@@ -28,6 +29,22 @@ public sealed class ReportsController : ControllerBase
     {
         var result =
             await _pickingService.GetReportPageAsync(
+                query,
+                cancellationToken);
+
+        return Ok(result);
+    }
+
+    [Authorize(Roles = WarehouseRoles.OrderManagers)]
+    [HttpGet("picking-workers")]
+    public async Task<
+        ActionResult<PagedResult<PickingWorkerReportItemDto>>>
+        GetPickingWorkers(
+            [FromQuery] PickingWorkerReportQuery query,
+            CancellationToken cancellationToken)
+    {
+        var result =
+            await _pickingService.GetWorkerReportPageAsync(
                 query,
                 cancellationToken);
 
