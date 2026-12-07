@@ -1,0 +1,81 @@
+.user-security-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.user-security-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+}
+
+.user-security-warning {
+  color: #d97706;
+}
+
+.user-security-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.user-security-section h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.user-security-section > button {
+  align-self: flex-start;
+}
+
+.user-security-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.user-security-checkbox input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.user-password-requirements {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.user-password-requirements .requirement-met {
+  color: #16a34a;
+}
+
+.user-password-requirements .requirement-pending {
+  opacity: 0.75;
+}
+
+@media (max-width: 600px) {
+  .user-security-status {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .user-password-requirements {
+    grid-template-columns: 1fr;
+  }
+}

@@ -14,6 +14,7 @@ import {
   type UserAccount,
   type UserRole,
 } from './usersApi'
+import UserSecurityPanel from './UserSecurityPanel'
 import '../receipts/GoodsReceiptsPage.css'
 
 type Props = {
@@ -50,6 +51,8 @@ export default function UserDetailsPage({
 
   const [loading, setLoading] = useState(true)
   const [working, setWorking] = useState(false)
+  const [securityWorking, setSecurityWorking] =
+    useState(false)
   const [uncertainAction, setUncertainAction] = useState(false)
 
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -149,6 +152,7 @@ export default function UserDetailsPage({
       mode !== 'edit' ||
       loading ||
       working ||
+      securityWorking ||
       uncertainAction ||
       mutationInProgress.current
     ) {
@@ -317,7 +321,7 @@ export default function UserDetailsPage({
             <button
               type="button"
               className="button-secondary"
-              disabled={loading || working}
+              disabled={loading || working || securityWorking}
               onClick={() => {
                 setActionError(null)
                 setReload(value => value + 1)
@@ -380,6 +384,16 @@ export default function UserDetailsPage({
               </div>
 
               <div className="receipt-summary-card">
+                <span>Status hasła</span>
+
+                <strong>
+                  {account.mustChangePassword
+                    ? 'Wymagana zmiana'
+                    : 'Brak obowiązku zmiany'}
+                </strong>
+              </div>
+
+              <div className="receipt-summary-card">
                 <span>Identyfikator użytkownika</span>
                 <strong>{account.id}</strong>
               </div>
@@ -413,7 +427,11 @@ export default function UserDetailsPage({
                       <select
                         id="edit-user-role"
                         value={selectedRole}
-                        disabled={working || uncertainAction}
+                        disabled={
+                          working ||
+                          securityWorking ||
+                          uncertainAction
+                        }
                         onChange={event =>
                           setSelectedRole(
                             event.target.value as UserRole,
@@ -441,6 +459,7 @@ export default function UserDetailsPage({
                       className="button-primary"
                       disabled={
                         working ||
+                        securityWorking ||
                         uncertainAction ||
                         !selectedRole ||
                         (
@@ -474,7 +493,11 @@ export default function UserDetailsPage({
                           ? 'button-secondary'
                           : 'button-primary'
                       }
-                      disabled={working || uncertainAction}
+                      disabled={
+                        working ||
+                        securityWorking ||
+                        uncertainAction
+                      }
                       onClick={changeStatus}
                     >
                       {working
@@ -485,6 +508,30 @@ export default function UserDetailsPage({
                     </button>
                   </div>
                 </div>
+
+                <UserSecurityPanel
+                  key={account.id}
+                  account={account}
+                  token={token}
+                  disabled={
+                    loading ||
+                    working ||
+                    uncertainAction
+                  }
+                  onUnauthorized={onUnauthorized}
+                  onBusyChange={setSecurityWorking}
+                  onUncertain={() => {
+                    setUncertainAction(true)
+                  }}
+                  onSuccess={message => {
+                    navigate(userPath, {
+                      replace: true,
+                      state: {
+                        notice: message,
+                      },
+                    })
+                  }}
+                />
 
                 {uncertainAction && (
                   <div className="error-message" role="alert">

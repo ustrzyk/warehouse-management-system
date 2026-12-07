@@ -5,6 +5,7 @@ export type UserAccount = {
   fullName: string
   isActive: boolean
   roles: string[]
+  mustChangePassword: boolean
 }
 
 export const USER_ROLES = [

@@ -1,0 +1,407 @@
+import {
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react'
+
+import {
+  readUserApiError,
+  type UserAccount,
+} from './usersApi'
+
+import './UserSecurityPanel.css'
+
+type SecurityAction =
+  | 'reset-password'
+  | 'unlock'
+  | 'revoke-sessions'
+
+type Props = {
+  account: UserAccount
+  token: string
+  disabled: boolean
+  onUnauthorized: () => void
+  onBusyChange: (busy: boolean) => void
+  onUncertain: () => void
+  onSuccess: (message: string) => void
+}
+
+export default function UserSecurityPanel({
+  account,
+  token,
+  disabled,
+  onUnauthorized,
+  onBusyChange,
+  onUncertain,
+  onSuccess,
+}: Props) {
+  const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+
+  const [working, setWorking] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const mutationInProgress = useRef(false)
+
+  const requirements = [
+    {
+      label: 'Od 12 do 128 znaków',
+      met: password.length >= 12 &&
+        password.length <= 128,
+    },
+    {
+      label: 'Wielka litera',
+      met: /[A-Z]/.test(password),
+    },
+    {
+      label: 'Mała litera',
+      met: /[a-z]/.test(password),
+    },
+    {
+      label: 'Cyfra',
+      met: /[0-9]/.test(password),
+    },
+    {
+      label: 'Znak specjalny',
+      met: /[^a-zA-Z0-9]/.test(password),
+    },
+    {
+      label: 'Hasła są identyczne',
+      met: password.length > 0 &&
+        password === confirmation,
+    },
+  ]
+
+  const passwordValid = requirements.every(
+    item => item.met,
+  )
+
+  const busy = disabled || working
+
+  function clearPasswords() {
+    setPassword('')
+    setConfirmation('')
+    setShowPassword(false)
+  }
+
+  async function executeAction(
+    action: SecurityAction,
+    body: object | undefined,
+    question: string,
+    successMessage: string,
+  ) {
+    if (
+      disabled ||
+      working ||
+      mutationInProgress.current
+    ) {
+      return
+    }
+
+    if (!window.confirm(question)) {
+      return
+    }
+
+    mutationInProgress.current = true
+    setWorking(true)
+    onBusyChange(true)
+    setError(null)
+
+    try {
+      const response = await fetch(
+        `/api/users/${encodeURIComponent(account.id)}/${action}`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            ...(body
+              ? { 'Content-Type': 'application/json' }
+              : {}),
+          },
+          body: body
+            ? JSON.stringify(body)
+            : undefined,
+        },
+      )
+
+      if (response.status === 401) {
+        clearPasswords()
+        onUnauthorized()
+        return
+      }
+
+      if (response.status >= 500) {
+        clearPasswords()
+        onUncertain()
+
+        setError(
+          'Nie można jednoznacznie ustalić wyniku operacji. ' +
+          'Odśwież dane użytkownika przed ponowną próbą.',
+        )
+
+        return
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          await readUserApiError(
+            response,
+            'Nie udało się wykonać operacji',
+          ),
+        )
+      }
+
+      if (response.status !== 204) {
+        clearPasswords()
+        onUncertain()
+
+        setError(
+          'Serwer zwrócił nieoczekiwaną odpowiedź. ' +
+          'Sprawdź aktualny stan konta.',
+        )
+
+        return
+      }
+
+      clearPasswords()
+      onSuccess(successMessage)
+    } catch (err) {
+      if (err instanceof TypeError) {
+        clearPasswords()
+        onUncertain()
+
+        setError(
+          'Utracono połączenie z serwerem. ' +
+          'Operacja mogła zostać wykonana. ' +
+          'Odśwież dane konta.',
+        )
+
+        return
+      }
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Wystąpił błąd operacji bezpieczeństwa.',
+      )
+    } finally {
+      mutationInProgress.current = false
+      setWorking(false)
+      onBusyChange(false)
+    }
+  }
+
+  function resetPassword(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault()
+
+    if (!passwordValid || busy) return
+
+    void executeAction(
+      'reset-password',
+      {
+        newPassword: password,
+        confirmPassword: confirmation,
+      },
+      `Ustawić nowe hasło tymczasowe dla ${account.email}? ` +
+      'Dotychczasowe sesje zostaną unieważnione.',
+      'Hasło tymczasowe zostało ustawione. ' +
+      'Użytkownik musi zmienić je po zalogowaniu.',
+    )
+  }
+
+  function unlockAccount() {
+    void executeAction(
+      'unlock',
+      undefined,
+      `Odblokować konto ${account.email}?`,
+      'Blokada logowania została usunięta.',
+    )
+  }
+
+  function revokeSessions() {
+    void executeAction(
+      'revoke-sessions',
+      undefined,
+      `Unieważnić wszystkie sesje ${account.email}?`,
+      'Dotychczasowe sesje zostały unieważnione.',
+    )
+  }
+
+  return (
+    <div className="receipt-editor user-security-panel">
+      <h3>Bezpieczeństwo konta</h3>
+
+      <p className="receipt-hint">
+        Zarządzanie hasłem, blokadą logowania
+        oraz sesjami użytkownika.
+      </p>
+
+      <div className="user-security-status">
+        <span>Status hasła</span>
+
+        <strong className={
+          account.mustChangePassword
+            ? 'user-security-warning'
+            : ''
+        }>
+          {account.mustChangePassword
+            ? 'Wymagana zmiana hasła'
+            : 'Brak obowiązku zmiany'}
+        </strong>
+      </div>
+
+      {error && (
+        <div className="error-message" role="alert">
+          {error}
+        </div>
+      )}
+
+      <form
+        className="user-security-section"
+        onSubmit={resetPassword}
+      >
+        <h4>Ustaw hasło tymczasowe</h4>
+
+        <p className="receipt-hint">
+          Użytkownik będzie musiał zmienić hasło
+          przed rozpoczęciem pracy w systemie.
+          Dotychczasowe sesje przestaną działać.
+        </p>
+
+        <div className="receipt-fields-grid">
+          <div className="receipt-field">
+            <label htmlFor="user-new-password">
+              Nowe hasło
+            </label>
+
+            <input
+              id="user-new-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={password}
+              minLength={12}
+              maxLength={128}
+              required
+              disabled={busy}
+              onChange={event =>
+                setPassword(event.target.value)
+              }
+            />
+          </div>
+
+          <div className="receipt-field">
+            <label htmlFor="user-confirm-password">
+              Potwierdź hasło
+            </label>
+
+            <input
+              id="user-confirm-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={confirmation}
+              maxLength={128}
+              required
+              disabled={busy}
+              onChange={event =>
+                setConfirmation(event.target.value)
+              }
+            />
+          </div>
+        </div>
+
+        <label className="user-security-checkbox">
+          <input
+            type="checkbox"
+            checked={showPassword}
+            disabled={busy}
+            onChange={event =>
+              setShowPassword(event.target.checked)
+            }
+          />
+
+          Pokaż hasło
+        </label>
+
+        <ul className="user-password-requirements">
+          {requirements.map(requirement => (
+            <li
+              key={requirement.label}
+              className={
+                requirement.met
+                  ? 'requirement-met'
+                  : 'requirement-pending'
+              }
+            >
+              <span aria-hidden="true">
+                {requirement.met ? '✓' : '○'}
+              </span>
+
+              {' '}{requirement.label}
+            </li>
+          ))}
+        </ul>
+
+        <div className="receipt-actions">
+          <button
+            type="submit"
+            className="button-primary"
+            disabled={busy || !passwordValid}
+          >
+            {working
+              ? 'Wykonywanie operacji...'
+              : 'Ustaw hasło tymczasowe'}
+          </button>
+
+          <button
+            type="button"
+            className="button-secondary"
+            disabled={busy}
+            onClick={clearPasswords}
+          >
+            Wyczyść
+          </button>
+        </div>
+      </form>
+
+      <div className="user-security-section">
+        <h4>Odblokowanie konta</h4>
+
+        <p className="receipt-hint">
+          Usuwa blokadę po nieudanych próbach logowania.
+          Nie aktywuje zdezaktywowanego konta
+          i nie zmienia hasła.
+        </p>
+
+        <button
+          type="button"
+          className="button-secondary"
+          disabled={busy}
+          onClick={unlockAccount}
+        >
+          Odblokuj konto
+        </button>
+      </div>
+
+      <div className="user-security-section">
+        <h4>Aktywne sesje użytkownika</h4>
+
+        <p className="receipt-hint">
+          Unieważnia wcześniej wydane tokeny JWT.
+          Użytkownik będzie musiał ponownie się zalogować.
+        </p>
+
+        <button
+          type="button"
+          className="button-secondary"
+          disabled={busy}
+          onClick={revokeSessions}
+        >
+          Unieważnij wszystkie sesje
+        </button>
+      </div>
+    </div>
+  )
+}

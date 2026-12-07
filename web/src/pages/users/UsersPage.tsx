@@ -170,6 +170,7 @@ export default function UsersPage({
                   <th>E-mail</th>
                   <th>Rola</th>
                   <th>Status</th>
+                  <th>Status hasła</th>
                   <th>Akcje</th>
                 </tr>
               </thead>
@@ -204,6 +205,18 @@ export default function UsersPage({
                         {account.isActive
                           ? 'Aktywne'
                           : 'Nieaktywne'}
+                      </span>
+                    </td>
+
+                    <td>
+                      <span className={
+                        account.mustChangePassword
+                          ? 'receipt-status receipt-status-draft'
+                          : 'receipt-status receipt-status-received'
+                      }>
+                        {account.mustChangePassword
+                          ? 'Wymagana zmiana'
+                          : 'Brak obowiązku'}
                       </span>
                     </td>
 
