@@ -409,6 +409,49 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    [Fact]
+    public async Task Create_ValidPick_AddsLogisticUnitAuditEvent()
+    {
+        var (_, pallet, palletItem) = ConfigureValidPicking(
+            requested: 10m,
+            picked: 0m,
+            available: 20m);
+
+        ConfigureSaving();
+
+        var result = await _service.CreateAsync(
+            OrderId,
+            ValidRequest(2m),
+            TestUserId,
+            CancellationToken.None);
+
+        Assert.NotNull(result);
+
+        var audit = Assert.Single(pallet.Events);
+
+        Assert.Equal(
+            LogisticUnitEventType.Picked,
+            audit.EventType);
+
+        Assert.Equal(TestUserId, audit.PerformedByUserId);
+        Assert.Equal(pallet.Id, audit.LogisticUnitId);
+        Assert.Equal(pallet.Code, audit.LogisticUnitCode);
+
+        Assert.Equal(
+            result!.PickedAtUtc,
+            audit.OccurredAtUtc);
+
+        Assert.Equal("A-01", audit.FromLocationCode);
+        Assert.Null(audit.ToStorageLocationId);
+
+        Assert.NotNull(audit.Note);
+        Assert.Contains("SKU-001", audit.Note);
+
+        Assert.Equal(18m, palletItem.Quantity);
+
+        VerifySavedOnce();
+    }
+
     private (
         WarehouseOrder Order,
         LogisticUnit Pallet,

@@ -221,6 +221,23 @@ public class PickingService : IPickingService
         // Zmniejsz ilosc pozostala na palecie.
         palletItem.Quantity -= request.Quantity;
 
+        // Rejestruje pobranie w historii cyklu zycia palety.
+        pallet.Events.Add(new LogisticUnitEvent
+        {
+            LogisticUnitId = pallet.Id,
+            LogisticUnitCode = pallet.Code,
+
+            EventType = LogisticUnitEventType.Picked,
+            OccurredAtUtc = operation.PickedAtUtc,
+            PerformedByUserId = pickedByUserId,
+
+            FromStorageLocationId = location.Id,
+            FromLocationCode = location.Code,
+
+            Note = FormattableString.Invariant(
+                $"Order: {order.Number}; Product: {operation.ProductCode}; Quantity: {operation.Quantity}")
+        });
+
         // Sprawdz, czy po tym pobraniu wszystkie pozycje
         // zamowienia beda w pelni skompletowane.
         var allItemsPicked = progress.Count > 0 &&
