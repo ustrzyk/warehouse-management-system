@@ -40,6 +40,7 @@ import PickingReportPage from './pages/reports/PickingReportPage'
 import PickingOperationsReportPage from './pages/reports/PickingOperationsReportPage'
 import PickingWorkersReportPage from './pages/reports/PickingWorkersReportPage'
 import LogisticUnitMovementsReportPage from './pages/reports/LogisticUnitMovementsReportPage'
+import LogisticUnitEventsReportPage from './pages/reports/LogisticUnitEventsReportPage'
 import GoodsReceiptsPage from './pages/receipts/GoodsReceiptsPage'
 import GoodsReceiptCreatePage from './pages/receipts/GoodsReceiptCreatePage'
 import GoodsReceiptDetailsRoute from './pages/receipts/GoodsReceiptDetailsRoute'
@@ -95,6 +96,7 @@ type PageId =
   | 'pickingOperationsReport'
   | 'pickingWorkersReport'
   | 'movementsReport'
+  | 'auditReport'
   | 'users'
 type MenuItem = {
   id: PageId
@@ -125,6 +127,7 @@ const pagePaths: Record<PageId, string> = {
   pickingOperationsReport: '/reports/picking-operations',
   pickingWorkersReport: '/reports/picking-workers',
   movementsReport: '/reports/logistic-unit-movements',
+  auditReport: '/reports/logistic-unit-events',
   users: '/users',
 }
 
@@ -196,6 +199,12 @@ const navigation: MenuGroup[] = [
         icon: '⇄',
         logisticsOnly: true,
       },
+      {
+        id: 'auditReport',
+        label: 'Raport audytowy',
+        icon: '≡',
+        managerOnly: true,
+      },
     ],
   },
   { title: 'SYSTEM', items: [
@@ -222,6 +231,7 @@ const pageTitles: Record<PageId, string> = {
   pickingOperationsReport: 'Raport operacji kompletacji',
   pickingWorkersReport: 'Raport aktywności komisjonerów',
   movementsReport: 'Historia ruchów magazynowych',
+  auditReport: 'Raport audytu magazynowego',
   users: 'Użytkownicy',
 }
 
@@ -1094,6 +1104,20 @@ function App() {
               element={
                 canOperateLogistics ? (
                   <LogisticUnitMovementsReportPage
+                    token={session.token}
+                    onUnauthorized={handleUnauthorized}
+                  />
+                ) : (
+                  <Navigate to="/" replace />
+                )
+              }
+            />
+
+            <Route
+              path="/reports/logistic-unit-events"
+              element={
+                canManageOrders ? (
+                  <LogisticUnitEventsReportPage
                     token={session.token}
                     onUnauthorized={handleUnauthorized}
                   />
