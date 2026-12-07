@@ -129,22 +129,26 @@ public class SqlServerGoodsReceiptIntegrationTests
             Assert.All(events, x =>
                 Assert.Equal(TestUserId, x.PerformedByUserId));
 
-            Assert.Single(events.Where(x =>
-                x.EventType == LogisticUnitEventType.Created));
+            Assert.Single(
+                events,
+                x => x.EventType == LogisticUnitEventType.Created);
 
-            var received = Assert.Single(events.Where(x =>
-                x.EventType == LogisticUnitEventType.Received));
+            var received = Assert.Single(
+                events,
+                x => x.EventType == LogisticUnitEventType.Received);
 
             Assert.Equal(receiptId, received.GoodsReceiptId);
 
-            var storedEvent = Assert.Single(events.Where(x =>
-                x.EventType == LogisticUnitEventType.Stored));
+            var storedEvent = Assert.Single(
+                events,
+                x => x.EventType == LogisticUnitEventType.Stored);
 
             Assert.Null(storedEvent.FromStorageLocationId);
             Assert.Equal("A-01", storedEvent.ToLocationCode);
 
-            var movedEvent = Assert.Single(events.Where(x =>
-                x.EventType == LogisticUnitEventType.Moved));
+            var movedEvent = Assert.Single(
+                events,
+                x => x.EventType == LogisticUnitEventType.Moved);
 
             Assert.Equal("A-01", movedEvent.FromLocationCode);
             Assert.Equal("A-02", movedEvent.ToLocationCode);
