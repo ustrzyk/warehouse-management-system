@@ -54,4 +54,9 @@ public interface ILogisticUnitService
             int id,
             LogisticUnitEventListQuery query,
             CancellationToken cancellationToken);
+
+    Task<PagedResult<LogisticUnitEventDto>>
+        GetEventReportPageAsync(
+            LogisticUnitEventReportQuery query,
+            CancellationToken cancellationToken);
 }

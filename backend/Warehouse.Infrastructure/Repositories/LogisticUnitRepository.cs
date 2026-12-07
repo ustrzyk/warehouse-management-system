@@ -370,21 +370,89 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         return (result, totalCount);
     }
 
-    public async Task<(
+    public Task<(
         IReadOnlyList<LogisticUnitEventDto> Items,
         int TotalCount)>
         GetEventsPageAsync(
-        int logisticUnitId,
-        LogisticUnitEventListQuery filter,
-        CancellationToken cancellationToken)
+            int logisticUnitId,
+            LogisticUnitEventListQuery filter,
+            CancellationToken cancellationToken)
+    {
+        var query = _context.LogisticUnitEvents
+            .AsNoTracking()
+            .Where(x =>
+                x.LogisticUnitId == logisticUnitId);
+
+        return BuildEventPageAsync(
+            query,
+            filter,
+            cancellationToken);
+    }
+
+    public Task<(
+        IReadOnlyList<LogisticUnitEventDto> Items,
+        int TotalCount)>
+        GetEventReportPageAsync(
+            LogisticUnitEventReportQuery filter,
+            CancellationToken cancellationToken)
     {
         IQueryable<LogisticUnitEvent> query =
             _context.LogisticUnitEvents
-                .AsNoTracking()
-                .Where(x =>
-                    x.LogisticUnitId == logisticUnitId);
+                .AsNoTracking();
 
-        // Filtrowanie rodzaju zdarzenia.
+        if (filter.LogisticUnitId.HasValue)
+        {
+            var logisticUnitId =
+                filter.LogisticUnitId.Value;
+
+            query = query.Where(x =>
+                x.LogisticUnitId == logisticUnitId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var search = filter.Search.Trim();
+
+            query = query.Where(x =>
+                x.LogisticUnitCode.Contains(search) ||
+
+                (x.FromLocationCode != null &&
+                 x.FromLocationCode.Contains(search)) ||
+
+                (x.ToLocationCode != null &&
+                 x.ToLocationCode.Contains(search)) ||
+
+                (x.GoodsReceiptNumber != null &&
+                 x.GoodsReceiptNumber.Contains(search)) ||
+
+                (x.Note != null &&
+                 x.Note.Contains(search)) ||
+
+                _context.Users.Any(u =>
+                    u.Id == x.PerformedByUserId &&
+                    (
+                        (u.UserName != null &&
+                         u.UserName.Contains(search)) ||
+
+                        (u.FullName != null &&
+                         u.FullName.Contains(search))
+                    )));
+        }
+
+        return BuildEventPageAsync(
+            query,
+            filter,
+            cancellationToken);
+    }
+
+    private async Task<(
+        IReadOnlyList<LogisticUnitEventDto> Items,
+        int TotalCount)>
+        BuildEventPageAsync(
+            IQueryable<LogisticUnitEvent> query,
+            LogisticUnitEventListQuery filter,
+            CancellationToken cancellationToken)
+    {
         if (filter.EventType.HasValue)
         {
             var eventType = filter.EventType.Value;
@@ -393,7 +461,6 @@ public class LogisticUnitRepository : ILogisticUnitRepository
                 x.EventType == eventType);
         }
 
-        // Filtrowanie pracownika.
         if (!string.IsNullOrWhiteSpace(filter.UserId))
         {
             var userId = filter.UserId.Trim();
@@ -402,7 +469,6 @@ public class LogisticUnitRepository : ILogisticUnitRepository
                 x.PerformedByUserId == userId);
         }
 
-        // Filtrowanie daty początkowej.
         if (filter.FromUtc.HasValue)
         {
             var fromUtc =
@@ -412,7 +478,6 @@ public class LogisticUnitRepository : ILogisticUnitRepository
                 x.OccurredAtUtc >= fromUtc);
         }
 
-        // Filtrowanie daty końcowej.
         if (filter.ToUtc.HasValue)
         {
             var toUtc =
@@ -425,7 +490,6 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         var totalCount = await query.CountAsync(
             cancellationToken);
 
-        // Najnowsze zdarzenia na początku listy.
         var events = await query
             .OrderByDescending(x => x.OccurredAtUtc)
             .ThenByDescending(x => x.Id)
@@ -438,8 +502,6 @@ public class LogisticUnitRepository : ILogisticUnitRepository
             .Distinct()
             .ToList();
 
-        // Jedno zapytanie o wszystkich użytkowników
-        // znajdujących się na aktualnej stronie.
         var users = await _context.Users
             .AsNoTracking()
             .Where(x => userIds.Contains(x.Id))

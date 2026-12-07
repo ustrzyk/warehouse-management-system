@@ -763,6 +763,175 @@ public class LogisticUnitServiceTests
         Assert.Equal("A-01", audit.ToLocationCode);
     }
 
+    [Fact]
+    public async Task GetEventReport_Empty_ReturnsEmptyPage()
+    {
+        var query = new LogisticUnitEventReportQuery
+        {
+            Page = 1,
+            PageSize = 20
+        };
+
+        _repository
+            .Setup(x => x.GetEventReportPageAsync(
+                query,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((
+                (IReadOnlyList<LogisticUnitEventDto>)
+                    Array.Empty<LogisticUnitEventDto>(),
+                0));
+
+        var result = await _service
+            .GetEventReportPageAsync(
+                query,
+                CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Empty(result.Items);
+        Assert.Equal(0, result.TotalCount);
+        Assert.Equal(1, result.Page);
+        Assert.Equal(20, result.PageSize);
+
+        VerifyNoSave();
+    }
+
+    [Fact]
+    public async Task GetEventReport_ExistingEvents_ReturnsPage()
+    {
+        var query = new LogisticUnitEventReportQuery
+        {
+            Page = 1,
+            PageSize = 10
+        };
+
+        var events = new List<LogisticUnitEventDto>
+        {
+            new(
+                Id: 1,
+                LogisticUnitId: 10,
+                LogisticUnitCode: "LE-010",
+                EventType: "Picked",
+                OccurredAtUtc: DateTime.UtcNow,
+                PerformedByUserId: "worker-001",
+                PerformedByUserName: "worker@test.local",
+                PerformedByFullName: "Test Worker",
+                FromStorageLocationId: 20,
+                FromLocationCode: "A-01",
+                ToStorageLocationId: null,
+                ToLocationCode: null,
+                GoodsReceiptId: null,
+                GoodsReceiptNumber: null,
+                Note: "Picking test"),
+
+            new(
+                Id: 2,
+                LogisticUnitId: 11,
+                LogisticUnitCode: "LE-011",
+                EventType: "Stored",
+                OccurredAtUtc: DateTime.UtcNow,
+                PerformedByUserId: "worker-002",
+                PerformedByUserName: "worker2@test.local",
+                PerformedByFullName: "Second Worker",
+                FromStorageLocationId: null,
+                FromLocationCode: null,
+                ToStorageLocationId: 30,
+                ToLocationCode: "B-01",
+                GoodsReceiptId: null,
+                GoodsReceiptNumber: null,
+                Note: null)
+        };
+
+        _repository
+            .Setup(x => x.GetEventReportPageAsync(
+                query,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((
+                (IReadOnlyList<LogisticUnitEventDto>)events,
+                2));
+
+        var result = await _service
+            .GetEventReportPageAsync(
+                query,
+                CancellationToken.None);
+
+        Assert.Equal(2, result.TotalCount);
+        Assert.Equal(2, result.Items.Count);
+
+        Assert.Equal(
+            "LE-010",
+            result.Items[0].LogisticUnitCode);
+
+        Assert.Equal(
+            "Picked",
+            result.Items[0].EventType);
+
+        Assert.Equal(
+            "Test Worker",
+            result.Items[0].PerformedByFullName);
+
+        Assert.Equal(
+            "LE-011",
+            result.Items[1].LogisticUnitCode);
+
+        VerifyNoSave();
+    }
+
+    [Fact]
+    public async Task GetEventReport_WithFilters_PassesQueryToRepository()
+    {
+        var query = new LogisticUnitEventReportQuery
+        {
+            Page = 2,
+            PageSize = 10,
+            LogisticUnitId = 10,
+            Search = "LE-010",
+            EventType = LogisticUnitEventType.Picked,
+            UserId = "worker-001",
+
+            FromUtc = new DateTimeOffset(
+                2026, 12, 1, 0, 0, 0,
+                TimeSpan.Zero),
+
+            ToUtc = new DateTimeOffset(
+                2026, 12, 8, 0, 0, 0,
+                TimeSpan.Zero)
+        };
+
+        _repository
+            .Setup(x => x.GetEventReportPageAsync(
+                query,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((
+                (IReadOnlyList<LogisticUnitEventDto>)
+                    Array.Empty<LogisticUnitEventDto>(),
+                10));
+
+        var result = await _service
+            .GetEventReportPageAsync(
+                query,
+                CancellationToken.None);
+
+        Assert.Equal(2, result.Page);
+        Assert.Equal(10, result.PageSize);
+        Assert.Equal(10, result.TotalCount);
+
+        _repository.Verify(
+            x => x.GetEventReportPageAsync(
+                It.Is<LogisticUnitEventReportQuery>(q =>
+                    q.LogisticUnitId == 10 &&
+                    q.Search == "LE-010" &&
+                    q.EventType == LogisticUnitEventType.Picked &&
+                    q.UserId == "worker-001" &&
+                    q.FromUtc == query.FromUtc &&
+                    q.ToUtc == query.ToUtc &&
+                    q.Page == 2 &&
+                    q.PageSize == 10),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        VerifyNoSave();
+    }
+
     // ---------- Test helpers ----------
 
     private static LogisticUnit TestUnit(

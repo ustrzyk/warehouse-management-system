@@ -86,4 +86,11 @@ public interface ILogisticUnitRepository
             int logisticUnitId,
             LogisticUnitEventListQuery query,
             CancellationToken cancellationToken);
+
+    Task<(
+        IReadOnlyList<LogisticUnitEventDto> Items,
+        int TotalCount)>
+        GetEventReportPageAsync(
+            LogisticUnitEventReportQuery query,
+            CancellationToken cancellationToken);
 }

@@ -425,6 +425,23 @@ public class LogisticUnitService : ILogisticUnitService
             query.PageSize);
     }
 
+    public async Task<PagedResult<LogisticUnitEventDto>>
+        GetEventReportPageAsync(
+            LogisticUnitEventReportQuery query,
+            CancellationToken cancellationToken)
+    {
+        var (items, totalCount) =
+            await _repository.GetEventReportPageAsync(
+                query,
+                cancellationToken);
+
+        return new PagedResult<LogisticUnitEventDto>(
+            items,
+            totalCount,
+            query.Page,
+            query.PageSize);
+    }
+
     private static LogisticUnitMovementDto MapMovementToDto(
         LogisticUnitMovement movement)
     {

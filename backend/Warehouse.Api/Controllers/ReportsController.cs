@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Warehouse.Application.DTOs.Common;
 using Warehouse.Application.DTOs.Picking;
 using Warehouse.Application.DTOs.LogisticUnitMovements;
+using Warehouse.Application.DTOs.LogisticUnitEvents;
 using Warehouse.Application.Interfaces.Services;
 using Warehouse.Infrastructure.Identity;
 
@@ -15,7 +16,8 @@ public sealed class ReportsController : ControllerBase
 {
     private readonly IPickingService _pickingService;
 
-    private readonly ILogisticUnitService _logisticUnitService;
+    private readonly ILogisticUnitService
+        _logisticUnitService;
 
     public ReportsController(
         IPickingService pickingService,
@@ -68,6 +70,23 @@ public sealed class ReportsController : ControllerBase
         var result =
             await _logisticUnitService
                 .GetMovementReportPageAsync(
+                    query,
+                    cancellationToken);
+
+        return Ok(result);
+    }
+
+    [Authorize(Roles = WarehouseRoles.OrderManagers)]
+    [HttpGet("logistic-unit-events")]
+    public async Task<ActionResult<
+        PagedResult<LogisticUnitEventDto>>>
+        GetLogisticUnitEvents(
+            [FromQuery] LogisticUnitEventReportQuery query,
+            CancellationToken cancellationToken)
+    {
+        var result =
+            await _logisticUnitService
+                .GetEventReportPageAsync(
                     query,
                     cancellationToken);
 
