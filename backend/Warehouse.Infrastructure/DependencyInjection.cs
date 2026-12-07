@@ -122,6 +122,10 @@ public static class DependencyInjection
             IUserSecurityAuditService,
             UserSecurityAuditService>();
 
+        services.AddScoped<
+            IUserAuditEventRepository,
+            UserAuditEventRepository>();
+
         return services;
     }
 }

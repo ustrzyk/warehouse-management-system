@@ -195,6 +195,10 @@ builder.Services.AddScoped<
     IStockAvailabilityService,
     StockAvailabilityService>();
 
+builder.Services.AddScoped<
+    IUserAuditReportService,
+    UserAuditReportService>();
+
 var app = builder.Build();
 
 // Użytkownicy i role są odczytywani z istniejącej
