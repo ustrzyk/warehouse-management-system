@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Warehouse.Api.Authentication;
 using Warehouse.Application.DTOs.Authentication;
+using Warehouse.Application.Interfaces.Services;
+using Warehouse.Domain.Entities;
+using Warehouse.Domain.Enums;
 using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
@@ -13,15 +16,23 @@ namespace Warehouse.Api.Controllers;
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly JwtTokenService _jwtTokenService;
+    private readonly UserManager<ApplicationUser>
+        _userManager;
+
+    private readonly JwtTokenService
+        _jwtTokenService;
+
+    private readonly IUserSecurityAuditService
+        _securityAudit;
 
     public AuthController(
         UserManager<ApplicationUser> userManager,
-        JwtTokenService jwtTokenService)
+        JwtTokenService jwtTokenService,
+        IUserSecurityAuditService securityAudit)
     {
         _userManager = userManager;
         _jwtTokenService = jwtTokenService;
+        _securityAudit = securityAudit;
     }
 
     [AllowAnonymous]
@@ -32,24 +43,87 @@ public class AuthController : ControllerBase
         var user = await _userManager.FindByEmailAsync(
             request.Email.Trim());
 
-        if (user is null || !user.IsActive)
-            return Unauthorized();
-
-        if (await _userManager.IsLockedOutAsync(user))
-            return Unauthorized();
-
-        var validPassword = await _userManager.CheckPasswordAsync(
-            user, request.Password);
-
-        if (!validPassword)
+        // Nieistniejące konto.
+        if (user is null)
         {
-            await _userManager.AccessFailedAsync(user);
+            await RecordSecurityEventAsync(
+                UserAuditEventType.LoginFailed,
+                null,
+                note: "Unknown account.");
+
             return Unauthorized();
         }
 
-        await _userManager.ResetAccessFailedCountAsync(user);
+        // Konto nieaktywne.
+        if (!user.IsActive)
+        {
+            await RecordSecurityEventAsync(
+                UserAuditEventType.LoginBlocked,
+                user,
+                note: "Account inactive.");
 
-        var response = await _jwtTokenService.CreateAsync(user);
+            return Unauthorized();
+        }
+
+        // Konto zablokowane przez Identity.
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            await RecordSecurityEventAsync(
+                UserAuditEventType.LoginBlocked,
+                user,
+                note: "Account locked.");
+
+            return Unauthorized();
+        }
+
+        var validPassword =
+            await _userManager.CheckPasswordAsync(
+                user,
+                request.Password);
+
+        if (!validPassword)
+        {
+            var failedResult =
+                await _userManager.AccessFailedAsync(user);
+
+            await RecordSecurityEventAsync(
+                UserAuditEventType.LoginFailed,
+                user,
+                note: "Invalid credentials.");
+
+            if (failedResult.Succeeded &&
+                await _userManager.IsLockedOutAsync(user))
+            {
+                await RecordSecurityEventAsync(
+                    UserAuditEventType.AccountLocked,
+                    user,
+                    note: "Automatic login lockout.");
+            }
+
+            return Unauthorized();
+        }
+
+        var resetResult =
+            await _userManager
+                .ResetAccessFailedCountAsync(user);
+
+        if (!resetResult.Succeeded)
+        {
+            return StatusCode(
+                500,
+                "Unable to update login state.");
+        }
+
+        var response =
+            await _jwtTokenService.CreateAsync(user);
+
+        await RecordSecurityEventAsync(
+            UserAuditEventType.LoginSucceeded,
+            user,
+            actorVerified: true,
+            note: user.MustChangePassword
+                ? "Login successful. Password change required."
+                : "Login successful.");
 
         return Ok(response);
     }
@@ -65,12 +139,14 @@ public class AuthController : ControllerBase
         if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
-        var user = await _userManager.FindByIdAsync(userId);
+        var user =
+            await _userManager.FindByIdAsync(userId);
 
         if (user is null || !user.IsActive)
             return Unauthorized();
 
-        var roles = await _userManager.GetRolesAsync(user);
+        var roles =
+            await _userManager.GetRolesAsync(user);
 
         return Ok(new
         {
@@ -94,13 +170,20 @@ public class AuthController : ControllerBase
         if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
-        var user = await _userManager.FindByIdAsync(userId);
+        var user =
+            await _userManager.FindByIdAsync(userId);
 
         if (user is null || !user.IsActive)
             return Unauthorized();
 
         if (request.CurrentPassword == request.NewPassword)
         {
+            await RecordSecurityEventAsync(
+                UserAuditEventType.PasswordChangeFailed,
+                user,
+                actorVerified: true,
+                note: "New password matches current password.");
+
             return BadRequest(new
             {
                 Errors = new[]
@@ -114,18 +197,24 @@ public class AuthController : ControllerBase
         var previousMustChangePassword =
             user.MustChangePassword;
 
-        // Identity zapisze flagę razem z nowym hasłem.
         user.MustChangePassword = false;
 
-        var result = await _userManager.ChangePasswordAsync(
-            user,
-            request.CurrentPassword,
-            request.NewPassword);
+        var result =
+            await _userManager.ChangePasswordAsync(
+                user,
+                request.CurrentPassword,
+                request.NewPassword);
 
         if (!result.Succeeded)
         {
             user.MustChangePassword =
                 previousMustChangePassword;
+
+            await RecordSecurityEventAsync(
+                UserAuditEventType.PasswordChangeFailed,
+                user,
+                actorVerified: true,
+                note: "Password change rejected by Identity.");
 
             return BadRequest(new
             {
@@ -135,6 +224,53 @@ public class AuthController : ControllerBase
             });
         }
 
+        await RecordSecurityEventAsync(
+            UserAuditEventType.PasswordChanged,
+            user,
+            actorVerified: true,
+            note: previousMustChangePassword
+                ? "Temporary password replaced. Sessions revoked."
+                : "Password changed. Sessions revoked.");
+
         return NoContent();
+    }
+
+    private Task RecordSecurityEventAsync(
+        UserAuditEventType eventType,
+        ApplicationUser? user,
+        bool actorVerified = false,
+        string? note = null)
+    {
+        var auditEvent = new UserAuditEvent
+        {
+            EventType = eventType,
+
+            OccurredAtUtc = DateTime.UtcNow,
+
+            PerformedByUserId =
+                actorVerified && user is not null
+                    ? user.Id
+                    : string.Empty,
+
+            PerformedByEmail =
+                actorVerified
+                    ? user?.Email
+                    : null,
+
+            TargetUserId =
+                user?.Id ?? string.Empty,
+
+            TargetUserEmail =
+                user?.Email ?? string.Empty,
+
+            TargetUserFullName =
+                user?.FullName ?? string.Empty,
+
+            PreviousValue = null,
+            NewValue = null,
+            Note = note
+        };
+
+        return _securityAudit.RecordAsync(auditEvent);
     }
 }

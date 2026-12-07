@@ -19,6 +19,8 @@ using Warehouse.Application.DTOs.Authentication;
 using Warehouse.Application.DTOs.Products;
 using Warehouse.Application.Exceptions;
 using Warehouse.Application.Interfaces.Services;
+using Warehouse.Domain.Entities;
+using Warehouse.Domain.Enums;
 using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Tests.Integration;
@@ -39,6 +41,8 @@ public class ApiSecurityIntegrationTests : IDisposable
     };
 
     private readonly Mock<IProductService> _productService = new();
+    private readonly Mock<IUserSecurityAuditService>
+        _securityAudit = new();
     private readonly Mock<UserManager<ApplicationUser>> _userManager;
 
     private readonly TestApiFactory _factory;
@@ -109,9 +113,20 @@ public class ApiSecurityIntegrationTests : IDisposable
                     ? _user
                     : null);
 
+        _securityAudit
+            .Setup(x => x.RecordAsync(
+                It.IsAny<UserAuditEvent>()))
+            .Returns(Task.CompletedTask);
+
+        _userManager
+            .Setup(x => x.AccessFailedAsync(
+                It.IsAny<ApplicationUser>()))
+            .ReturnsAsync(IdentityResult.Success);
+
         _factory = new TestApiFactory(
             _userManager.Object,
-            _productService.Object);
+            _productService.Object,
+            _securityAudit.Object);
 
         _client = _factory.CreateClient(
             new WebApplicationFactoryClientOptions
@@ -830,6 +845,238 @@ public class ApiSecurityIntegrationTests : IDisposable
             response.StatusCode);
     }
 
+    [Fact]
+    public async Task Login_Success_RecordsAuditEvent()
+    {
+        await LoginAsAsync(
+            WarehouseRoles.WarehouseWorker);
+
+        _securityAudit.Verify(
+            x => x.RecordAsync(
+                It.Is<UserAuditEvent>(e =>
+                    e.EventType ==
+                        UserAuditEventType.LoginSucceeded &&
+                    e.TargetUserId == _user.Id &&
+                    e.PerformedByUserId == _user.Id)),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Login_InvalidPassword_RecordsAuditEvent()
+    {
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/login",
+            new
+            {
+                Email = TestEmail,
+                Password = "InvalidPassword-123!"
+            });
+
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            response.StatusCode);
+
+        _securityAudit.Verify(
+            x => x.RecordAsync(
+                It.Is<UserAuditEvent>(e =>
+                    e.EventType ==
+                        UserAuditEventType.LoginFailed &&
+                    e.TargetUserId == _user.Id &&
+                    e.PerformedByUserId == string.Empty &&
+                    e.PerformedByEmail == null)),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Login_UnknownAccount_RecordsAuditEvent()
+    {
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/login",
+            new
+            {
+                Email = "unknown@example.test",
+                Password = TestPassword
+            });
+
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            response.StatusCode);
+
+        _securityAudit.Verify(
+            x => x.RecordAsync(
+                It.Is<UserAuditEvent>(e =>
+                    e.EventType ==
+                        UserAuditEventType.LoginFailed &&
+                    e.TargetUserId == string.Empty &&
+                    e.TargetUserEmail == string.Empty)),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Login_InactiveAccount_RecordsBlockedEvent()
+    {
+        _user.IsActive = false;
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/login",
+            new
+            {
+                Email = TestEmail,
+                Password = TestPassword
+            });
+
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            response.StatusCode);
+
+        _securityAudit.Verify(
+            x => x.RecordAsync(
+                It.Is<UserAuditEvent>(e =>
+                    e.EventType ==
+                        UserAuditEventType.LoginBlocked &&
+                    e.TargetUserId == _user.Id)),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Login_LockedAccount_RecordsBlockedEvent()
+    {
+        _userManager
+            .Setup(x => x.IsLockedOutAsync(_user))
+            .ReturnsAsync(true);
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/login",
+            new
+            {
+                Email = TestEmail,
+                Password = TestPassword
+            });
+
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            response.StatusCode);
+
+        _securityAudit.Verify(
+            x => x.RecordAsync(
+                It.Is<UserAuditEvent>(e =>
+                    e.EventType ==
+                        UserAuditEventType.LoginBlocked &&
+                    e.Note == "Account locked.")),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Login_FailedAttempt_RecordsAutomaticLockout()
+    {
+        _userManager
+            .SetupSequence(x => x.IsLockedOutAsync(_user))
+            .ReturnsAsync(false)
+            .ReturnsAsync(true);
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/login",
+            new
+            {
+                Email = TestEmail,
+                Password = "InvalidPassword-123!"
+            });
+
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            response.StatusCode);
+
+        _securityAudit.Verify(
+            x => x.RecordAsync(
+                It.Is<UserAuditEvent>(e =>
+                    e.EventType ==
+                        UserAuditEventType.AccountLocked &&
+                    e.TargetUserId == _user.Id)),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task ChangePassword_Success_RecordsAuditEvent()
+    {
+        await LoginAsAsync(
+            WarehouseRoles.WarehouseWorker);
+
+        const string newPassword = "NewIntegration-456!";
+
+        _userManager
+            .Setup(x => x.ChangePasswordAsync(
+                _user,
+                TestPassword,
+                newPassword))
+            .ReturnsAsync(IdentityResult.Success);
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/change-password",
+            new
+            {
+                CurrentPassword = TestPassword,
+                NewPassword = newPassword,
+                ConfirmPassword = newPassword
+            });
+
+        Assert.Equal(
+            HttpStatusCode.NoContent,
+            response.StatusCode);
+
+        _securityAudit.Verify(
+            x => x.RecordAsync(
+                It.Is<UserAuditEvent>(e =>
+                    e.EventType ==
+                        UserAuditEventType.PasswordChanged &&
+                    e.TargetUserId == _user.Id &&
+                    e.PreviousValue == null &&
+                    e.NewValue == null)),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task ChangePassword_Failure_RecordsAuditEvent()
+    {
+        await LoginAsAsync(
+            WarehouseRoles.Manager);
+
+        const string newPassword = "NewIntegration-456!";
+
+        _userManager
+            .Setup(x => x.ChangePasswordAsync(
+                _user,
+                It.IsAny<string>(),
+                newPassword))
+            .ReturnsAsync(
+                IdentityResult.Failed(
+                    new IdentityError
+                    {
+                        Code = "PasswordMismatch",
+                        Description = "Incorrect password."
+                    }));
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/change-password",
+            new
+            {
+                CurrentPassword = "InvalidPassword-123!",
+                NewPassword = newPassword,
+                ConfirmPassword = newPassword
+            });
+
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+
+        _securityAudit.Verify(
+            x => x.RecordAsync(
+                It.Is<UserAuditEvent>(e =>
+                    e.EventType ==
+                        UserAuditEventType.PasswordChangeFailed &&
+                    e.TargetUserId == _user.Id)),
+            Times.Once);
+    }
+
     // ---------- Helpers ----------
 
     private async Task<LoginResponse> LoginAsAsync(string role)
@@ -911,13 +1158,16 @@ public class ApiSecurityIntegrationTests : IDisposable
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IProductService _productService;
+        private readonly IUserSecurityAuditService _securityAudit;
 
         public TestApiFactory(
             UserManager<ApplicationUser> userManager,
-            IProductService productService)
+            IProductService productService,
+            IUserSecurityAuditService securityAudit)
         {
             _userManager = userManager;
             _productService = productService;
+            _securityAudit = securityAudit;
         }
 
         // IMPORTANT:
@@ -961,6 +1211,11 @@ public class ApiSecurityIntegrationTests : IDisposable
 
                 services.RemoveAll<IProductService>();
                 services.AddSingleton(_productService);
+
+                services.RemoveAll<IUserSecurityAuditService>();
+
+                services.AddSingleton<IUserSecurityAuditService>(
+                    _securityAudit);
             });
         }
     }

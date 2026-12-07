@@ -2,8 +2,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Warehouse.Application.Interfaces.Repositories;
+using Warehouse.Application.Interfaces.Services;
 using Warehouse.Infrastructure.Persistence;
 using Warehouse.Infrastructure.Repositories;
+using Warehouse.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Warehouse.Infrastructure.Identity;
 
@@ -115,6 +117,10 @@ public static class DependencyInjection
         services.AddScoped<
             IStockAvailabilityRepository,
             StockAvailabilityRepository>();
+
+        services.AddScoped<
+            IUserSecurityAuditService,
+            UserSecurityAuditService>();
 
         return services;
     }
