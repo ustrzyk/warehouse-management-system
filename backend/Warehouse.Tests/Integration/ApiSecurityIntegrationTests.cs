@@ -391,6 +391,291 @@ public class ApiSecurityIntegrationTests : IDisposable
             response.StatusCode);
     }
 
+    [Fact]
+    public async Task ChangePassword_WithoutToken_Returns401()
+    {
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/change-password",
+            new
+            {
+                CurrentPassword = TestPassword,
+                NewPassword = "NewIntegration-456!",
+                ConfirmPassword = "NewIntegration-456!"
+            });
+
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            response.StatusCode);
+
+        _userManager.Verify(
+            x => x.ChangePasswordAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<string>(),
+                It.IsAny<string>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(WarehouseRoles.Administrator)]
+    [InlineData(WarehouseRoles.Manager)]
+    [InlineData(WarehouseRoles.WarehouseWorker)]
+    public async Task AuthenticatedUser_CanChangeOwnPassword(
+        string role)
+    {
+        await LoginAsAsync(role);
+
+        const string newPassword = "NewIntegration-456!";
+
+        _userManager
+            .Setup(x => x.ChangePasswordAsync(
+                _user,
+                TestPassword,
+                newPassword))
+            .ReturnsAsync(IdentityResult.Success);
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/change-password",
+            new
+            {
+                CurrentPassword = TestPassword,
+                NewPassword = newPassword,
+                ConfirmPassword = newPassword
+            });
+
+        Assert.Equal(
+            HttpStatusCode.NoContent,
+            response.StatusCode);
+
+        _userManager.Verify(
+            x => x.ChangePasswordAsync(
+                _user,
+                TestPassword,
+                newPassword),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task ChangePassword_InvalidCurrentPassword_Returns400()
+    {
+        await LoginAsAsync(WarehouseRoles.Manager);
+
+        const string wrongPassword = "WrongPassword-123!";
+        const string newPassword = "NewIntegration-456!";
+
+        _userManager
+            .Setup(x => x.ChangePasswordAsync(
+                _user,
+                wrongPassword,
+                newPassword))
+            .ReturnsAsync(
+                IdentityResult.Failed(
+                    new IdentityError
+                    {
+                        Code = "PasswordMismatch",
+                        Description = "Incorrect password."
+                    }));
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/change-password",
+            new
+            {
+                CurrentPassword = wrongPassword,
+                NewPassword = newPassword,
+                ConfirmPassword = newPassword
+            });
+
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ChangePassword_MismatchedConfirmation_Returns400()
+    {
+        await LoginAsAsync(
+            WarehouseRoles.WarehouseWorker);
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/change-password",
+            new
+            {
+                CurrentPassword = TestPassword,
+                NewPassword = "NewIntegration-456!",
+                ConfirmPassword = "DifferentPassword-789!"
+            });
+
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+
+        _userManager.Verify(
+            x => x.ChangePasswordAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<string>(),
+                It.IsAny<string>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task ChangePassword_SamePassword_Returns400()
+    {
+        await LoginAsAsync(
+            WarehouseRoles.WarehouseWorker);
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/change-password",
+            new
+            {
+                CurrentPassword = TestPassword,
+                NewPassword = TestPassword,
+                ConfirmPassword = TestPassword
+            });
+
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+
+        _userManager.Verify(
+            x => x.ChangePasswordAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<string>(),
+                It.IsAny<string>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task ChangePassword_TooShortPassword_Returns400()
+    {
+        await LoginAsAsync(WarehouseRoles.Manager);
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/change-password",
+            new
+            {
+                CurrentPassword = TestPassword,
+                NewPassword = "Short1!",
+                ConfirmPassword = "Short1!"
+            });
+
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+
+        _userManager.Verify(
+            x => x.ChangePasswordAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<string>(),
+                It.IsAny<string>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(WarehouseRoles.Manager)]
+    [InlineData(WarehouseRoles.WarehouseWorker)]
+    public async Task NonAdministrator_CannotResetPassword(
+        string role)
+    {
+        await LoginAsAsync(role);
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/users/another-user/reset-password",
+            new
+            {
+                NewPassword = "NewIntegration-456!",
+                ConfirmPassword = "NewIntegration-456!"
+            });
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            response.StatusCode);
+
+        _userManager.Verify(
+            x => x.ResetPasswordAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<string>(),
+                It.IsAny<string>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(WarehouseRoles.Manager)]
+    [InlineData(WarehouseRoles.WarehouseWorker)]
+    public async Task NonAdministrator_CannotUnlockAccount(
+        string role)
+    {
+        await LoginAsAsync(role);
+
+        var response = await _client.PostAsync(
+            "/api/users/another-user/unlock",
+            null);
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(WarehouseRoles.Manager)]
+    [InlineData(WarehouseRoles.WarehouseWorker)]
+    public async Task NonAdministrator_CannotRevokeSessions(
+        string role)
+    {
+        await LoginAsAsync(role);
+
+        var response = await _client.PostAsync(
+            "/api/users/another-user/revoke-sessions",
+            null);
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            response.StatusCode);
+
+        _userManager.Verify(
+            x => x.UpdateSecurityStampAsync(
+                It.IsAny<ApplicationUser>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task ChangePassword_RevokesPreviouslyIssuedJwt()
+    {
+        await LoginAsAsync(
+            WarehouseRoles.WarehouseWorker);
+
+        const string newPassword = "NewIntegration-456!";
+
+        _userManager
+            .Setup(x => x.ChangePasswordAsync(
+                _user,
+                TestPassword,
+                newPassword))
+            .Callback(() =>
+            {
+                _securityStamp = "test-security-stamp-2";
+            })
+            .ReturnsAsync(IdentityResult.Success);
+
+        var changeResponse = await _client.PostAsJsonAsync(
+            "/api/auth/change-password",
+            new
+            {
+                CurrentPassword = TestPassword,
+                NewPassword = newPassword,
+                ConfirmPassword = newPassword
+            });
+
+        Assert.Equal(
+            HttpStatusCode.NoContent,
+            changeResponse.StatusCode);
+
+        var oldTokenResponse = await _client.GetAsync(
+            "/api/auth/me");
+
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            oldTokenResponse.StatusCode);
+    }
+
     // ---------- Helpers ----------
 
     private async Task<LoginResponse> LoginAsAsync(string role)
