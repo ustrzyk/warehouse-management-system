@@ -12,6 +12,7 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router'
+import ChangePasswordPage from './pages/auth/ChangePasswordPage'
 import ProductsPage from './pages/products/ProductsPage'
 import ProductDetailsPage from './pages/products/ProductDetailsPage'
 import ProductFormRoute from './pages/products/ProductFormRoute'
@@ -63,6 +64,7 @@ type LoginResponse = {
   expiresAtUtc: string
   fullName: string
   roles: string[]
+  mustChangePassword: boolean
 }
 
 type CurrentUser = {
@@ -70,6 +72,7 @@ type CurrentUser = {
   email: string
   fullName: string
   roles: string[]
+  mustChangePassword: boolean
 }
 
 type Session = {
@@ -97,6 +100,7 @@ type PageId =
   | 'pickingWorkersReport'
   | 'movementsReport'
   | 'auditReport'
+  | 'changePassword'
   | 'users'
 type MenuItem = {
   id: PageId
@@ -128,6 +132,7 @@ const pagePaths: Record<PageId, string> = {
   pickingWorkersReport: '/reports/picking-workers',
   movementsReport: '/reports/logistic-unit-movements',
   auditReport: '/reports/logistic-unit-events',
+  changePassword: '/account/change-password',
   users: '/users',
 }
 
@@ -209,6 +214,7 @@ const navigation: MenuGroup[] = [
   },
   { title: 'SYSTEM', items: [
     { id: 'users', label: 'Użytkownicy', icon: '♙', adminOnly: true },
+    { id: 'changePassword', label: 'Zmień hasło', icon: '⚿' },
   ] },
 ]
 
@@ -232,6 +238,7 @@ const pageTitles: Record<PageId, string> = {
   pickingWorkersReport: 'Raport aktywności komisjonerów',
   movementsReport: 'Historia ruchów magazynowych',
   auditReport: 'Raport audytu magazynowego',
+  changePassword: 'Zmiana hasła',
   users: 'Użytkownicy',
 }
 
@@ -345,11 +352,14 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [loginNotice, setLoginNotice] =
+    useState<string | null>(null)
 
   const handleLogout = useCallback(() => {
     setSession(null)
     setPassword('')
     setError(null)
+    setLoginNotice(null)
     navigate('/', { replace: true })
     setMobileMenuOpen(false)
   }, [navigate])
@@ -357,9 +367,24 @@ function App() {
   const handleUnauthorized = useCallback(() => {
     setSession(null)
     setPassword('')
+    setLoginNotice(null)
     navigate('/', { replace: true })
     setMobileMenuOpen(false)
     setError('Sesja wygasła. Zaloguj się ponownie.')
+  }, [navigate])
+
+  const handlePasswordChanged = useCallback(() => {
+    setSession(null)
+    setPassword('')
+    setError(null)
+    setMobileMenuOpen(false)
+
+    setLoginNotice(
+      'Hasło zostało zmienione. ' +
+      'Zaloguj się ponownie, używając nowego hasła.',
+    )
+
+    navigate('/', { replace: true })
   }, [navigate])
 
   useEffect(() => {
@@ -408,6 +433,7 @@ function App() {
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
+    setLoginNotice(null)
     setIsLoading(true)
     try {
       const response = await fetch('/api/auth/login', {
@@ -424,6 +450,11 @@ function App() {
       })
       if (!meResponse.ok) throw new Error('Nie udało się zweryfikować użytkownika.')
       const user = (await meResponse.json()) as CurrentUser
+      if (typeof user.mustChangePassword !== 'boolean') {
+        throw new Error(
+          'Serwer nie zwrócił informacji o statusie hasła.',
+        )
+      }
       setSession({
         token: login.accessToken,
         user,
@@ -459,6 +490,11 @@ function App() {
                 value={password} onChange={event => setPassword(event.target.value)}
                 disabled={isLoading} placeholder="Wprowadź hasło" />
             </div>
+              {loginNotice && (
+                <div className="receipt-success" role="status">
+                  {loginNotice}
+                </div>
+              )}
             {error && <div className="error-message" role="alert">{error}</div>}
             <button type="submit" className="button-primary login-submit"
               disabled={isLoading}>{isLoading ? 'Logowanie...' : 'Zaloguj się'}</button>
@@ -470,6 +506,23 @@ function App() {
   }
 
   const user = session.user
+
+  if (user.mustChangePassword) {
+    return (
+      <div className="login-page">
+        <ChangePasswordPage
+          key={session.token}
+          token={session.token}
+          fullName={user.fullName}
+          required={true}
+          onUnauthorized={handleUnauthorized}
+          onSuccess={handlePasswordChanged}
+          onCancel={handleLogout}
+        />
+      </div>
+    )
+  }
+
   const isAdministrator = user.roles.includes('Administrator')
   const canEditStructure = isAdministrator || user.roles.includes('Manager')
   const canOperateLogistics =
@@ -1185,6 +1238,21 @@ function App() {
                 ) : (
                   <Navigate to="/" replace />
                 )
+              }
+            />
+
+            <Route
+              path="/account/change-password"
+              element={
+                <ChangePasswordPage
+                  key={session.token}
+                  token={session.token}
+                  fullName={user.fullName}
+                  required={false}
+                  onUnauthorized={handleUnauthorized}
+                  onSuccess={handlePasswordChanged}
+                  onCancel={() => navigate('/')}
+                />
               }
             />
 
