@@ -1,11 +1,15 @@
 ﻿
+using System.Data;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Warehouse.Application.DTOs.Common;
 using Warehouse.Application.DTOs.Users;
+using Warehouse.Domain.Entities;
+using Warehouse.Domain.Enums;
 using Warehouse.Infrastructure.Identity;
 using Warehouse.Infrastructure.Persistence;
 
@@ -74,7 +78,8 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<UserDto>> GetById(string id)
+    public async Task<ActionResult<UserDto>> GetById(
+        string id)
     {
         var user = await _userManager.FindByIdAsync(id);
 
@@ -85,355 +90,463 @@ public class UsersController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<UserDto>> Create(
+    public Task<IActionResult> Create(
         [FromBody] CreateUserRequest request)
     {
-        var role = request.Role.Trim();
-
-        if (!IsSupportedRole(role))
-            return BadRequest("Invalid warehouse role.");
-
-        if (!await _roleManager.RoleExistsAsync(role))
-            return StatusCode(500, "Required role is missing.");
-
-        var email = request.Email.Trim();
-
-        if (await _userManager.FindByEmailAsync(email) is not null)
-            return Conflict("User with this email already exists.");
-
-        var user = new ApplicationUser
+        return ExecuteInTransactionAsync(async () =>
         {
-            UserName = email,
-            Email = email,
-            EmailConfirmed = false,
-            FullName = request.FullName.Trim(),
-            IsActive = true,
-            LockoutEnabled = true,
-            MustChangePassword = true
-        };
+            var role = request.Role.Trim();
 
-        var createResult = await _userManager.CreateAsync(
-            user, request.Password);
+            if (!IsSupportedRole(role))
+                return BadRequest("Invalid warehouse role.");
 
-        if (!createResult.Succeeded)
-        {
-            return BadRequest(new
+            if (!await _roleManager.RoleExistsAsync(role))
+                return StatusCode(500, "Required role is missing.");
+
+            var email = request.Email.Trim();
+
+            if (await _userManager.FindByEmailAsync(email)
+                is not null)
             {
-                Errors = createResult.Errors
-                    .Select(x => x.Description)
-                    .ToArray()
-            });
-        }
+                return Conflict(
+                    "User with this email already exists.");
+            }
 
-        var roleResult = await _userManager.AddToRoleAsync(
-            user, role);
-
-        if (!roleResult.Succeeded)
-        {
-            var deleteResult = await _userManager.DeleteAsync(user);
-
-            return StatusCode(500, new
+            var user = new ApplicationUser
             {
-                Message = deleteResult.Succeeded
-                    ? "Role assignment failed. Account rolled back."
-                    : "Role assignment failed. Manual cleanup required."
-            });
-        }
+                UserName = email,
+                Email = email,
+                EmailConfirmed = false,
+                FullName = request.FullName.Trim(),
+                IsActive = true,
+                LockoutEnabled = true,
+                MustChangePassword = true
+            };
 
-        return CreatedAtAction(
-            nameof(GetById),
-            new { id = user.Id },
-            await ToDtoAsync(user));
+            var createResult = await _userManager.CreateAsync(
+                user,
+                request.Password);
+
+            if (!createResult.Succeeded)
+                return IdentityErrorResult(createResult);
+
+            var roleResult = await _userManager.AddToRoleAsync(
+                user,
+                role);
+
+            if (!roleResult.Succeeded)
+            {
+                return StatusCode(
+                    500,
+                    "Role assignment failed.");
+            }
+
+            AddAuditEvent(
+                UserAuditEventType.UserCreated,
+                user,
+                newValue: role,
+                note: "Created account with temporary password.");
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = user.Id },
+                await ToDtoAsync(user));
+        });
     }
 
     [HttpPut("{id}/role")]
-    public async Task<ActionResult<UserDto>> ChangeRole(
+    public Task<IActionResult> ChangeRole(
         string id,
         [FromBody] ChangeUserRoleRequest request)
     {
-        var role = request.Role.Trim();
-
-        if (!IsSupportedRole(role))
-            return BadRequest("Invalid warehouse role.");
-
-        if (!await _roleManager.RoleExistsAsync(role))
-            return StatusCode(500, "Required role is missing.");
-
-        var user = await _userManager.FindByIdAsync(id);
-
-        if (user is null)
-            return NotFound();
-
-        var currentRoles = await _userManager.GetRolesAsync(user);
-
-        if (currentRoles.Count == 1 &&
-            currentRoles[0] == role)
+        return ExecuteInTransactionAsync(async () =>
         {
-            return Ok(await ToDtoAsync(user));
-        }
+            var role = request.Role.Trim();
 
-        // Do not allow an administrator to change their own role.
-        if (IsCurrentUser(user))
-        {
-            return Conflict(
-                "You cannot change your own administrator role.");
-        }
+            if (!IsSupportedRole(role))
+                return BadRequest("Invalid warehouse role.");
 
-        var isAdministrator = currentRoles.Contains(
-            WarehouseRoles.Administrator);
+            if (!await _roleManager.RoleExistsAsync(role))
+                return StatusCode(500, "Required role is missing.");
 
-        if (isAdministrator &&
-            role != WarehouseRoles.Administrator)
-        {
-            if (IsBootstrapAdministrator(user))
+            var user = await _userManager.FindByIdAsync(id);
+
+            if (user is null)
+                return NotFound();
+
+            var currentRoles =
+                await _userManager.GetRolesAsync(user);
+
+            if (currentRoles.Count == 1 &&
+                currentRoles[0] == role)
             {
-                return Conflict(
-                    "Bootstrap administrator role is protected.");
+                return Ok(await ToDtoAsync(user));
             }
 
-            if (user.IsActive && await IsLastActiveAdminAsync())
-            {
-                return Conflict(
-                    "Cannot remove the last active administrator.");
-            }
-        }
-
-        // All Identity changes use the same SQL transaction.
-        await using var transaction =
-            await _db.Database.BeginTransactionAsync();
-
-        // Revoke previously issued JWT tokens before role changes.
-        var stampResult =
-            await _userManager.UpdateSecurityStampAsync(user);
-
-        if (!stampResult.Succeeded)
-            return StatusCode(500, "Token revocation failed.");
-
-        if (currentRoles.Count > 0)
-        {
-            var removeResult =
-                await _userManager.RemoveFromRolesAsync(
-                    user, currentRoles);
-
-            if (!removeResult.Succeeded)
-                return StatusCode(500, "Removing old role failed.");
-        }
-
-        var addResult = await _userManager.AddToRoleAsync(
-            user, role);
-
-        if (!addResult.Succeeded)
-            return StatusCode(500, "Assigning new role failed.");
-
-        await transaction.CommitAsync();
-
-        return Ok(await ToDtoAsync(user));
-    }
-
-    [HttpPut("{id}/active")]
-    public async Task<ActionResult<UserDto>> SetActive(
-        string id,
-        [FromBody] SetUserActiveRequest request)
-    {
-        if (request.IsActive is null)
-            return BadRequest("isActive is required.");
-
-        var user = await _userManager.FindByIdAsync(id);
-
-        if (user is null)
-            return NotFound();
-
-        var newStatus = request.IsActive.Value;
-
-        if (user.IsActive == newStatus)
-            return Ok(await ToDtoAsync(user));
-
-        if (!newStatus)
-        {
             if (IsCurrentUser(user))
             {
                 return Conflict(
-                    "You cannot deactivate your own account.");
+                    "You cannot change your own administrator role.");
+            }
+
+            var isAdministrator = currentRoles.Contains(
+                WarehouseRoles.Administrator);
+
+            if (isAdministrator &&
+                role != WarehouseRoles.Administrator)
+            {
+                if (IsBootstrapAdministrator(user))
+                {
+                    return Conflict(
+                        "Bootstrap administrator role is protected.");
+                }
+
+                if (user.IsActive &&
+                    await IsLastActiveAdminAsync())
+                {
+                    return Conflict(
+                        "Cannot remove the last active administrator.");
+                }
+            }
+
+            var stampResult = await _userManager
+                .UpdateSecurityStampAsync(user);
+
+            if (!stampResult.Succeeded)
+            {
+                return StatusCode(
+                    500,
+                    "Token revocation failed.");
+            }
+
+            if (currentRoles.Count > 0)
+            {
+                var removeResult = await _userManager
+                    .RemoveFromRolesAsync(
+                        user,
+                        currentRoles);
+
+                if (!removeResult.Succeeded)
+                {
+                    return StatusCode(
+                        500,
+                        "Removing old role failed.");
+                }
+            }
+
+            var addResult = await _userManager
+                .AddToRoleAsync(user, role);
+
+            if (!addResult.Succeeded)
+            {
+                return StatusCode(
+                    500,
+                    "Assigning new role failed.");
+            }
+
+            AddAuditEvent(
+                UserAuditEventType.RoleChanged,
+                user,
+                previousValue: string.Join(
+                    ", ", currentRoles),
+                newValue: role,
+                note: "User role changed. Sessions revoked.");
+
+            return Ok(await ToDtoAsync(user));
+        });
+    }
+
+    [HttpPut("{id}/active")]
+    public Task<IActionResult> SetActive(
+        string id,
+        [FromBody] SetUserActiveRequest request)
+    {
+        return ExecuteInTransactionAsync(async () =>
+        {
+            if (request.IsActive is null)
+                return BadRequest("isActive is required.");
+
+            var user = await _userManager.FindByIdAsync(id);
+
+            if (user is null)
+                return NotFound();
+
+            var newStatus = request.IsActive.Value;
+
+            if (user.IsActive == newStatus)
+                return Ok(await ToDtoAsync(user));
+
+            if (!newStatus)
+            {
+                if (IsCurrentUser(user))
+                {
+                    return Conflict(
+                        "You cannot deactivate your own account.");
+                }
+
+                if (IsBootstrapAdministrator(user))
+                {
+                    return Conflict(
+                        "Bootstrap administrator cannot be deactivated.");
+                }
+
+                if (await _userManager.IsInRoleAsync(
+                    user, WarehouseRoles.Administrator))
+                {
+                    if (await IsLastActiveAdminAsync())
+                    {
+                        return Conflict(
+                            "Cannot deactivate the last active administrator.");
+                    }
+                }
+            }
+
+            var previousStatus = user.IsActive;
+
+            var stampResult = await _userManager
+                .UpdateSecurityStampAsync(user);
+
+            if (!stampResult.Succeeded)
+            {
+                return StatusCode(
+                    500,
+                    "Token revocation failed.");
+            }
+
+            user.IsActive = newStatus;
+
+            var updateResult =
+                await _userManager.UpdateAsync(user);
+
+            if (!updateResult.Succeeded)
+            {
+                return StatusCode(
+                    500,
+                    "Updating account failed.");
+            }
+
+            AddAuditEvent(
+                newStatus
+                    ? UserAuditEventType.AccountActivated
+                    : UserAuditEventType.AccountDeactivated,
+                user,
+                previousValue: previousStatus
+                    ? "Active"
+                    : "Inactive",
+                newValue: newStatus
+                    ? "Active"
+                    : "Inactive",
+                note: "Account status changed. Sessions revoked.");
+
+            return Ok(await ToDtoAsync(user));
+        });
+    }
+
+    [HttpPost("{id}/reset-password")]
+    public Task<IActionResult> ResetPassword(
+        string id,
+        [FromBody] ResetUserPasswordRequest request)
+    {
+        return ExecuteInTransactionAsync(async () =>
+        {
+            var user = await _userManager.FindByIdAsync(id);
+
+            if (user is null)
+                return NotFound();
+
+            if (IsCurrentUser(user))
+            {
+                return Conflict(
+                    "Use the change-password endpoint " +
+                    "to change your own password.");
             }
 
             if (IsBootstrapAdministrator(user))
             {
                 return Conflict(
-                    "Bootstrap administrator cannot be deactivated.");
+                    "Bootstrap administrator password " +
+                    "cannot be reset by another account.");
             }
 
-            if (await _userManager.IsInRoleAsync(
-                user, WarehouseRoles.Administrator))
-            {
-                if (await IsLastActiveAdminAsync())
-                {
-                    return Conflict(
-                        "Cannot deactivate the last active administrator.");
-                }
-            }
-        }
+            var token = await _userManager
+                .GeneratePasswordResetTokenAsync(user);
 
-        await using var transaction =
-            await _db.Database.BeginTransactionAsync();
+            user.MustChangePassword = true;
 
-        // Revoke tokens on both deactivation and reactivation.
-        var stampResult =
-            await _userManager.UpdateSecurityStampAsync(user);
+            var result = await _userManager.ResetPasswordAsync(
+                user,
+                token,
+                request.NewPassword);
 
-        if (!stampResult.Succeeded)
-            return StatusCode(500, "Token revocation failed.");
+            if (!result.Succeeded)
+                return IdentityErrorResult(result);
 
-        user.IsActive = newStatus;
+            AddAuditEvent(
+                UserAuditEventType.PasswordReset,
+                user,
+                note: "Temporary password assigned. " +
+                      "Password change required. Sessions revoked.");
 
-        var updateResult = await _userManager.UpdateAsync(user);
-
-        if (!updateResult.Succeeded)
-            return StatusCode(500, "Updating account failed.");
-
-        await transaction.CommitAsync();
-
-        return Ok(await ToDtoAsync(user));
-    }
-
-    [HttpPost("{id}/reset-password")]
-    public async Task<IActionResult> ResetPassword(
-        string id,
-        [FromBody] ResetUserPasswordRequest request)
-    {
-        var user = await _userManager.FindByIdAsync(id);
-
-        if (user is null)
-            return NotFound();
-
-        if (IsCurrentUser(user))
-        {
-            return Conflict(
-                "Use the change-password endpoint " +
-                "to change your own password.");
-        }
-
-        if (IsBootstrapAdministrator(user))
-        {
-            return Conflict(
-                "Bootstrap administrator password " +
-                "cannot be reset by another account.");
-        }
-
-        var token = await _userManager
-            .GeneratePasswordResetTokenAsync(user);
-
-        var previousMustChangePassword =
-            user.MustChangePassword;
-
-        // Identity zapisze flagę razem z nowym hasłem.
-        user.MustChangePassword = true;
-
-        var result = await _userManager.ResetPasswordAsync(
-            user,
-            token,
-            request.NewPassword);
-
-        if (!result.Succeeded)
-        {
-            user.MustChangePassword =
-                previousMustChangePassword;
-
-            return BadRequest(new
-            {
-                Errors = result.Errors
-                    .Select(x => x.Description)
-                    .ToArray()
-            });
-        }
-
-        return NoContent();
+            return NoContent();
+        });
     }
 
     [HttpPost("{id}/unlock")]
-    public async Task<IActionResult> UnlockUser(string id)
+    public Task<IActionResult> UnlockUser(string id)
     {
-        var user = await _userManager.FindByIdAsync(id);
+        return ExecuteInTransactionAsync(async () =>
+        {
+            var user = await _userManager.FindByIdAsync(id);
 
-        if (user is null)
-            return NotFound();
+            if (user is null)
+                return NotFound();
 
+            var resetResult = await _userManager
+                .ResetAccessFailedCountAsync(user);
+
+            if (!resetResult.Succeeded)
+                return IdentityErrorResult(resetResult);
+
+            var unlockResult = await _userManager
+                .SetLockoutEndDateAsync(user, null);
+
+            if (!unlockResult.Succeeded)
+                return IdentityErrorResult(unlockResult);
+
+            AddAuditEvent(
+                UserAuditEventType.AccountUnlocked,
+                user,
+                note: "Login lockout and failed attempts cleared.");
+
+            return NoContent();
+        });
+    }
+
+    [HttpPost("{id}/revoke-sessions")]
+    public Task<IActionResult> RevokeSessions(string id)
+    {
+        return ExecuteInTransactionAsync(async () =>
+        {
+            var user = await _userManager.FindByIdAsync(id);
+
+            if (user is null)
+                return NotFound();
+
+            if (IsCurrentUser(user))
+            {
+                return Conflict(
+                    "Cannot revoke your own sessions " +
+                    "using administrator operations.");
+            }
+
+            if (IsBootstrapAdministrator(user))
+            {
+                return Conflict(
+                    "Bootstrap administrator is protected.");
+            }
+
+            var result = await _userManager
+                .UpdateSecurityStampAsync(user);
+
+            if (!result.Succeeded)
+                return IdentityErrorResult(result);
+
+            AddAuditEvent(
+                UserAuditEventType.SessionsRevoked,
+                user,
+                note: "Previously issued sessions revoked.");
+
+            return NoContent();
+        });
+    }
+
+    private async Task<IActionResult> ExecuteInTransactionAsync(
+        Func<Task<IActionResult>> operation)
+    {
         var strategy = _db.Database
             .CreateExecutionStrategy();
 
         return await strategy.ExecuteAsync<IActionResult>(
             async () =>
             {
+                // Usuwam stan poprzedniej próby.
+                _db.ChangeTracker.Clear();
+
                 await using var transaction =
-                    await _db.Database.BeginTransactionAsync();
+                    await _db.Database.BeginTransactionAsync(
+                        IsolationLevel.Serializable);
 
-                var resetResult = await _userManager
-                    .ResetAccessFailedCountAsync(user);
+                var result = await operation();
 
-                if (!resetResult.Succeeded)
+                if (result is not IStatusCodeActionResult
+                    statusResult ||
+                    statusResult.StatusCode is not
+                        (>= 200 and < 300))
                 {
-                    return BadRequest(new
-                    {
-                        Errors = resetResult.Errors
-                            .Select(x => x.Description)
-                            .ToArray()
-                    });
+                    await transaction.RollbackAsync();
+
+                    _db.ChangeTracker.Clear();
+
+                    return result;
                 }
 
-                var unlockResult = await _userManager
-                    .SetLockoutEndDateAsync(user, null);
-
-                if (!unlockResult.Succeeded)
-                {
-                    return BadRequest(new
-                    {
-                        Errors = unlockResult.Errors
-                            .Select(x => x.Description)
-                            .ToArray()
-                    });
-                }
+                // Zapisuję również oczekujące zdarzenia audytowe.
+                await _db.SaveChangesAsync();
 
                 await transaction.CommitAsync();
 
-                return NoContent();
+                return result;
             });
     }
 
-    [HttpPost("{id}/revoke-sessions")]
-    public async Task<IActionResult> RevokeSessions(
-        string id)
+    private void AddAuditEvent(
+        UserAuditEventType eventType,
+        ApplicationUser targetUser,
+        string? previousValue = null,
+        string? newValue = null,
+        string? note = null)
     {
-        var user = await _userManager.FindByIdAsync(id);
+        var actorId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
 
-        if (user is null)
-            return NotFound();
-
-        if (IsCurrentUser(user))
+        if (string.IsNullOrWhiteSpace(actorId))
         {
-            return Conflict(
-                "Cannot revoke your own sessions " +
-                "using administrator operations.");
+            throw new InvalidOperationException(
+                "Authenticated user ID is missing.");
         }
 
-        if (IsBootstrapAdministrator(user))
+        _db.UserAuditEvents.Add(new UserAuditEvent
         {
-            return Conflict(
-                "Bootstrap administrator is protected.");
-        }
+            EventType = eventType,
+            OccurredAtUtc = DateTime.UtcNow,
 
-        var result = await _userManager
-            .UpdateSecurityStampAsync(user);
+            PerformedByUserId = actorId,
 
-        if (!result.Succeeded)
+            PerformedByEmail = User.FindFirstValue(
+                ClaimTypes.Email),
+
+            TargetUserId = targetUser.Id,
+
+            TargetUserEmail =
+                targetUser.Email ?? string.Empty,
+
+            TargetUserFullName = targetUser.FullName,
+
+            PreviousValue = previousValue,
+            NewValue = newValue,
+            Note = note
+        });
+    }
+
+    private IActionResult IdentityErrorResult(
+        IdentityResult result)
+    {
+        return BadRequest(new
         {
-            return BadRequest(new
-            {
-                Errors = result.Errors
-                    .Select(x => x.Description)
-                    .ToArray()
-            });
-        }
-
-        return NoContent();
+            Errors = result.Errors
+                .Select(x => x.Description)
+                .ToArray()
+        });
     }
 
     private async Task<UserDto> ToDtoAsync(

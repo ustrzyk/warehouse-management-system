@@ -73,6 +73,10 @@ public class WarehouseDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Shipment> Shipments
         => Set<Shipment>();
 
+    // Rejestr operacji administracyjnych.
+    public DbSet<UserAuditEvent> UserAuditEvents
+        => Set<UserAuditEvent>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
