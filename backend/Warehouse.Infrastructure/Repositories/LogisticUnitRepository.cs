@@ -7,6 +7,7 @@ using Warehouse.Application.Interfaces.Repositories;
 using Warehouse.Domain.Entities;
 using Warehouse.Infrastructure.Persistence;
 using Warehouse.Application.DTOs.LogisticUnitMovements;
+using Warehouse.Application.DTOs.LogisticUnitEvents;
 
 
 namespace Warehouse.Infrastructure.Repositories;
@@ -367,5 +368,123 @@ public class LogisticUnitRepository : ILogisticUnitRepository
             .ToList();
 
         return (result, totalCount);
+    }
+
+    public async Task<(
+        IReadOnlyList<LogisticUnitEventDto> Items,
+        int TotalCount)>
+        GetEventsPageAsync(
+        int logisticUnitId,
+        LogisticUnitEventListQuery filter,
+        CancellationToken cancellationToken)
+    {
+        IQueryable<LogisticUnitEvent> query =
+            _context.LogisticUnitEvents
+                .AsNoTracking()
+                .Where(x =>
+                    x.LogisticUnitId == logisticUnitId);
+
+        // Filtrowanie rodzaju zdarzenia.
+        if (filter.EventType.HasValue)
+        {
+            var eventType = filter.EventType.Value;
+
+            query = query.Where(x =>
+                x.EventType == eventType);
+        }
+
+        // Filtrowanie pracownika.
+        if (!string.IsNullOrWhiteSpace(filter.UserId))
+        {
+            var userId = filter.UserId.Trim();
+
+            query = query.Where(x =>
+                x.PerformedByUserId == userId);
+        }
+
+        // Filtrowanie daty początkowej.
+        if (filter.FromUtc.HasValue)
+        {
+            var fromUtc =
+                filter.FromUtc.Value.UtcDateTime;
+
+            query = query.Where(x =>
+                x.OccurredAtUtc >= fromUtc);
+        }
+
+        // Filtrowanie daty końcowej.
+        if (filter.ToUtc.HasValue)
+        {
+            var toUtc =
+                filter.ToUtc.Value.UtcDateTime;
+
+            query = query.Where(x =>
+                x.OccurredAtUtc < toUtc);
+        }
+
+        var totalCount = await query.CountAsync(
+            cancellationToken);
+
+        // Najnowsze zdarzenia na początku listy.
+        var events = await query
+            .OrderByDescending(x => x.OccurredAtUtc)
+            .ThenByDescending(x => x.Id)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .ToListAsync(cancellationToken);
+
+        var userIds = events
+            .Select(x => x.PerformedByUserId)
+            .Distinct()
+            .ToList();
+
+        // Jedno zapytanie o wszystkich użytkowników
+        // znajdujących się na aktualnej stronie.
+        var users = await _context.Users
+            .AsNoTracking()
+            .Where(x => userIds.Contains(x.Id))
+            .Select(x => new
+            {
+                x.Id,
+                x.UserName,
+                x.FullName
+            })
+            .ToDictionaryAsync(
+                x => x.Id,
+                cancellationToken);
+
+        var items = events.Select(x =>
+        {
+            users.TryGetValue(
+                x.PerformedByUserId,
+                out var user);
+
+            return new LogisticUnitEventDto(
+                x.Id,
+                x.LogisticUnitId,
+                x.LogisticUnitCode,
+                x.EventType.ToString(),
+
+                DateTime.SpecifyKind(
+                    x.OccurredAtUtc,
+                    DateTimeKind.Utc),
+
+                x.PerformedByUserId,
+                user?.UserName,
+                user?.FullName,
+
+                x.FromStorageLocationId,
+                x.FromLocationCode,
+
+                x.ToStorageLocationId,
+                x.ToLocationCode,
+
+                x.GoodsReceiptId,
+                x.GoodsReceiptNumber,
+
+                x.Note);
+        }).ToList();
+
+        return (items, totalCount);
     }
 }

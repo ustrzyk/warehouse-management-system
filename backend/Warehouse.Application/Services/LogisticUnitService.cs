@@ -7,6 +7,7 @@ using Warehouse.Application.Interfaces.Services;
 using Warehouse.Domain.Entities;
 using Warehouse.Domain.Enums;
 using Warehouse.Application.DTOs.LogisticUnitMovements;
+using Warehouse.Application.DTOs.LogisticUnitEvents;
 
 
 namespace Warehouse.Application.Services;
@@ -396,6 +397,32 @@ public class LogisticUnitService : ILogisticUnitService
                 totalCount,
                 query.Page,
                 query.PageSize);
+    }
+
+    public async Task<PagedResult<LogisticUnitEventDto>?>
+        GetEventsPageAsync(
+            int id,
+            LogisticUnitEventListQuery query,
+            CancellationToken cancellationToken)
+    {
+        var unit = await _repository.GetByIdAsync(
+            id,
+            cancellationToken);
+
+        if (unit is null)
+            return null;
+
+        var (items, totalCount) =
+            await _repository.GetEventsPageAsync(
+                id,
+                query,
+                cancellationToken);
+
+        return new PagedResult<LogisticUnitEventDto>(
+            items,
+            totalCount,
+            query.Page,
+            query.PageSize);
     }
 
     private static LogisticUnitMovementDto MapMovementToDto(

@@ -2,6 +2,7 @@
 using Warehouse.Application.DTOs.Common;
 using Warehouse.Application.DTOs.LogisticUnits;
 using Warehouse.Application.DTOs.LogisticUnitMovements;
+using Warehouse.Application.DTOs.LogisticUnitEvents;
 
 
 namespace Warehouse.Application.Interfaces.Services;
@@ -46,5 +47,11 @@ public interface ILogisticUnitService
     Task<PagedResult<LogisticUnitMovementReportItemDto>>
         GetMovementReportPageAsync(
             LogisticUnitMovementReportQuery query,
+            CancellationToken cancellationToken);
+
+    Task<PagedResult<LogisticUnitEventDto>?>
+        GetEventsPageAsync(
+            int id,
+            LogisticUnitEventListQuery query,
             CancellationToken cancellationToken);
 }

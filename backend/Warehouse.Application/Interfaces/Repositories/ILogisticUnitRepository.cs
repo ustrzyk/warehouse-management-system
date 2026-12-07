@@ -2,6 +2,7 @@
 using Warehouse.Application.DTOs.LogisticUnits;
 using Warehouse.Domain.Entities;
 using Warehouse.Application.DTOs.LogisticUnitMovements;
+using Warehouse.Application.DTOs.LogisticUnitEvents;
 
 
 namespace Warehouse.Application.Interfaces.Repositories;
@@ -76,5 +77,13 @@ public interface ILogisticUnitRepository
         int TotalCount)>
         GetMovementReportPageAsync(
             LogisticUnitMovementReportQuery query,
+            CancellationToken cancellationToken);
+
+    Task<(
+        IReadOnlyList<LogisticUnitEventDto> Items,
+        int TotalCount)>
+        GetEventsPageAsync(
+            int logisticUnitId,
+            LogisticUnitEventListQuery query,
             CancellationToken cancellationToken);
 }

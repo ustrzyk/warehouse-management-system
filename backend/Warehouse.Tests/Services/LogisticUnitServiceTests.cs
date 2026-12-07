@@ -3,6 +3,7 @@ using Moq;
 using Xunit;
 using Warehouse.Application.DTOs.LogisticUnits;
 using Warehouse.Application.DTOs.LogisticUnitMovements;
+using Warehouse.Application.DTOs.LogisticUnitEvents;
 using Warehouse.Application.Exceptions;
 using Warehouse.Application.Interfaces.Repositories;
 using Warehouse.Application.Services;
@@ -613,6 +614,153 @@ public class LogisticUnitServiceTests
         Assert.Equal("A-01", result.FromLocationCode);
         Assert.Equal("B-01", result.ToLocationCode);
         Assert.Equal(movement.MovedAtUtc, result.MovedAtUtc);
+    }
+
+    // ---------- Audit events history ----------
+
+    [Fact]
+    public async Task GetEvents_MissingUnit_ReturnsNull()
+    {
+        var query = new LogisticUnitEventListQuery();
+
+        _repository
+            .Setup(x => x.GetByIdAsync(
+                999,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((LogisticUnit?)null);
+
+        var result = await _service.GetEventsPageAsync(
+            999,
+            query,
+            CancellationToken.None);
+
+        Assert.Null(result);
+
+        _repository.Verify(
+            x => x.GetEventsPageAsync(
+                It.IsAny<int>(),
+                It.IsAny<LogisticUnitEventListQuery>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task GetEvents_EmptyHistory_ReturnsEmptyPage()
+    {
+        const int unitId = 10;
+
+        var query = new LogisticUnitEventListQuery
+        {
+            Page = 1,
+            PageSize = 20
+        };
+
+        var unit = new LogisticUnit
+        {
+            Id = unitId,
+            Code = "LE-010"
+        };
+
+        _repository
+            .Setup(x => x.GetByIdAsync(
+                unitId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(unit);
+
+        _repository
+            .Setup(x => x.GetEventsPageAsync(
+                unitId,
+                query,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((
+                (IReadOnlyList<LogisticUnitEventDto>)
+                    Array.Empty<LogisticUnitEventDto>(),
+                0));
+
+        var result = await _service.GetEventsPageAsync(
+            unitId,
+            query,
+            CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Empty(result!.Items);
+        Assert.Equal(0, result.TotalCount);
+        Assert.Equal(1, result.Page);
+        Assert.Equal(20, result.PageSize);
+    }
+
+    [Fact]
+    public async Task GetEvents_ExistingHistory_ReturnsPage()
+    {
+        const int unitId = 10;
+
+        var query = new LogisticUnitEventListQuery
+        {
+            Page = 2,
+            PageSize = 10,
+            EventType = LogisticUnitEventType.Stored
+        };
+
+        var unit = new LogisticUnit
+        {
+            Id = unitId,
+            Code = "LE-010"
+        };
+
+        var events = new List<LogisticUnitEventDto>
+        {
+            new(
+                Id: 1,
+                LogisticUnitId: unitId,
+                LogisticUnitCode: "LE-010",
+                EventType: "Stored",
+                OccurredAtUtc: DateTime.UtcNow,
+                PerformedByUserId: "worker-001",
+                PerformedByUserName: "worker@test.local",
+                PerformedByFullName: "Test Worker",
+                FromStorageLocationId: null,
+                FromLocationCode: null,
+                ToStorageLocationId: 20,
+                ToLocationCode: "A-01",
+                GoodsReceiptId: null,
+                GoodsReceiptNumber: null,
+                Note: null)
+        };
+
+        _repository
+            .Setup(x => x.GetByIdAsync(
+                unitId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(unit);
+
+        _repository
+            .Setup(x => x.GetEventsPageAsync(
+                unitId,
+                query,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((
+                (IReadOnlyList<LogisticUnitEventDto>)events,
+                11));
+
+        var result = await _service.GetEventsPageAsync(
+            unitId,
+            query,
+            CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Single(result!.Items);
+
+        Assert.Equal(11, result.TotalCount);
+        Assert.Equal(2, result.Page);
+        Assert.Equal(10, result.PageSize);
+
+        var audit = result.Items[0];
+
+        Assert.Equal("Stored", audit.EventType);
+        Assert.Equal("LE-010", audit.LogisticUnitCode);
+        Assert.Equal("worker-001", audit.PerformedByUserId);
+        Assert.Equal("Test Worker", audit.PerformedByFullName);
+        Assert.Equal("A-01", audit.ToLocationCode);
     }
 
     // ---------- Test helpers ----------

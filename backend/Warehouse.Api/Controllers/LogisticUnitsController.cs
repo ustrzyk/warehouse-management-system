@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Warehouse.Application.DTOs.Common;
 using Warehouse.Application.DTOs.LogisticUnits;
 using Warehouse.Application.DTOs.LogisticUnitMovements;
+using Warehouse.Application.DTOs.LogisticUnitEvents;
 using Warehouse.Application.Interfaces.Services;
 using Warehouse.Infrastructure.Identity;
 
@@ -153,6 +154,29 @@ public class LogisticUnitsController : ControllerBase
 
         var result = await _service.GetMovementByIdAsync(
             id, movementId, cancellationToken);
+
+        return result is null
+            ? NotFound()
+            : Ok(result);
+    }
+
+    [Authorize(
+        Roles = WarehouseRoles.Administrator + "," +
+                WarehouseRoles.Manager)]
+    [HttpGet("{id:int}/events")]
+    public async Task<ActionResult<
+        PagedResult<LogisticUnitEventDto>>> GetEvents(
+        int id,
+        [FromQuery] LogisticUnitEventListQuery query,
+        CancellationToken cancellationToken)
+    {
+        if (id <= 0)
+            return BadRequest("Invalid logistic unit ID.");
+
+        var result = await _service.GetEventsPageAsync(
+            id,
+            query,
+            cancellationToken);
 
         return result is null
             ? NotFound()
