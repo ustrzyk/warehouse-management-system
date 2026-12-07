@@ -676,6 +676,160 @@ public class ApiSecurityIntegrationTests : IDisposable
             oldTokenResponse.StatusCode);
     }
 
+    [Fact]
+    public async Task Login_ReturnsMustChangePassword()
+    {
+        _user.MustChangePassword = true;
+
+        var login = await LoginAsAsync(
+            WarehouseRoles.WarehouseWorker);
+
+        Assert.True(login.MustChangePassword);
+    }
+
+    [Theory]
+    [InlineData(WarehouseRoles.Administrator)]
+    [InlineData(WarehouseRoles.Manager)]
+    [InlineData(WarehouseRoles.WarehouseWorker)]
+    public async Task MustChangePassword_BlocksProducts(
+        string role)
+    {
+        _user.MustChangePassword = true;
+
+        await LoginAsAsync(role);
+
+        var response = await _client.GetAsync(
+            $"/api/products/{ProductId}");
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            response.StatusCode);
+
+        var json =
+            await response.Content.ReadAsStringAsync();
+
+        Assert.Contains(
+            "PASSWORD_CHANGE_REQUIRED",
+            json);
+
+        _productService.Verify(
+            x => x.GetByIdAsync(
+                It.IsAny<int>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task MustChangePassword_AllowsMe()
+    {
+        _user.MustChangePassword = true;
+
+        await LoginAsAsync(
+            WarehouseRoles.WarehouseWorker);
+
+        var response = await _client.GetAsync(
+            "/api/auth/me");
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            response.StatusCode);
+    }
+
+    [Fact]
+    public async Task MustChangePassword_AllowsPasswordChange()
+    {
+        _user.MustChangePassword = true;
+
+        await LoginAsAsync(
+            WarehouseRoles.WarehouseWorker);
+
+        const string newPassword = "NewIntegration-456!";
+
+        _userManager
+            .Setup(x => x.ChangePasswordAsync(
+                _user,
+                TestPassword,
+                newPassword))
+            .ReturnsAsync(IdentityResult.Success);
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/change-password",
+            new
+            {
+                CurrentPassword = TestPassword,
+                NewPassword = newPassword,
+                ConfirmPassword = newPassword
+            });
+
+        Assert.Equal(
+            HttpStatusCode.NoContent,
+            response.StatusCode);
+
+        Assert.False(_user.MustChangePassword);
+    }
+
+    [Fact]
+    public async Task FailedPasswordChange_PreservesRequirement()
+    {
+        _user.MustChangePassword = true;
+
+        await LoginAsAsync(
+            WarehouseRoles.WarehouseWorker);
+
+        const string newPassword = "NewIntegration-456!";
+
+        _userManager
+            .Setup(x => x.ChangePasswordAsync(
+                _user,
+                It.IsAny<string>(),
+                newPassword))
+            .ReturnsAsync(
+                IdentityResult.Failed(
+                    new IdentityError
+                    {
+                        Code = "PasswordMismatch",
+                        Description = "Incorrect password."
+                    }));
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/change-password",
+            new
+            {
+                CurrentPassword = "IncorrectPassword!",
+                NewPassword = newPassword,
+                ConfirmPassword = newPassword
+            });
+
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+
+        Assert.True(_user.MustChangePassword);
+
+        var productsResponse = await _client.GetAsync(
+            $"/api/products/{ProductId}");
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            productsResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task ExistingJwt_UsesCurrentPasswordRequirement()
+    {
+        await LoginAsAsync(
+            WarehouseRoles.Manager);
+
+        _user.MustChangePassword = true;
+
+        var response = await _client.GetAsync(
+            $"/api/products/{ProductId}");
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            response.StatusCode);
+    }
+
     // ---------- Helpers ----------
 
     private async Task<LoginResponse> LoginAsAsync(string role)

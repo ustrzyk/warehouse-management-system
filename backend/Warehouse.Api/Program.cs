@@ -111,7 +111,13 @@ builder.Services
                 {
                     context.Fail(
                         "Token revoked. Please sign in again.");
+
+                    return;
                 }
+
+                context.HttpContext.Items[
+                    typeof(PasswordChangeRequiredMiddleware)] =
+                        user.MustChangePassword;
             }
         };
     });
@@ -207,6 +213,9 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
+
+app.UseMiddleware<PasswordChangeRequiredMiddleware>();
+
 app.UseAuthorization();
 
 app.MapControllers();

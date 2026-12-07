@@ -84,6 +84,7 @@ public sealed class JwtTokenService
             "Bearer",
             expires,
             user.FullName,
-            roles.ToArray());
+            roles.ToArray(),
+            user.MustChangePassword);
     }
 }

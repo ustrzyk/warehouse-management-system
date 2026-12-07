@@ -108,7 +108,8 @@ public class UsersController : ControllerBase
             EmailConfirmed = false,
             FullName = request.FullName.Trim(),
             IsActive = true,
-            LockoutEnabled = true
+            LockoutEnabled = true,
+            MustChangePassword = true
         };
 
         var createResult = await _userManager.CreateAsync(
@@ -304,7 +305,6 @@ public class UsersController : ControllerBase
         if (user is null)
             return NotFound();
 
-        // Własne hasło zmieniamy przez AuthController.
         if (IsCurrentUser(user))
         {
             return Conflict(
@@ -312,7 +312,6 @@ public class UsersController : ControllerBase
                 "to change your own password.");
         }
 
-        // Główne konto administratora jest chronione.
         if (IsBootstrapAdministrator(user))
         {
             return Conflict(
@@ -323,6 +322,12 @@ public class UsersController : ControllerBase
         var token = await _userManager
             .GeneratePasswordResetTokenAsync(user);
 
+        var previousMustChangePassword =
+            user.MustChangePassword;
+
+        // Identity zapisze flagę razem z nowym hasłem.
+        user.MustChangePassword = true;
+
         var result = await _userManager.ResetPasswordAsync(
             user,
             token,
@@ -330,6 +335,9 @@ public class UsersController : ControllerBase
 
         if (!result.Succeeded)
         {
+            user.MustChangePassword =
+                previousMustChangePassword;
+
             return BadRequest(new
             {
                 Errors = result.Errors
@@ -438,7 +446,8 @@ public class UsersController : ControllerBase
             user.Email ?? string.Empty,
             user.FullName,
             user.IsActive,
-            roles.ToArray());
+            roles.ToArray(),
+            user.MustChangePassword);
     }
 
     private bool IsCurrentUser(ApplicationUser user)

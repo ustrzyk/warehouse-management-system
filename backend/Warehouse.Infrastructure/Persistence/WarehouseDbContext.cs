@@ -77,7 +77,6 @@ public class WarehouseDbContext : IdentityDbContext<ApplicationUser>
     {
         base.OnModelCreating(modelBuilder);
 
-        // Dodatkowo konfiguruję właściwości użytkownika.
         modelBuilder.Entity<ApplicationUser>(builder =>
         {
             builder.Property(x => x.FullName)
@@ -86,6 +85,10 @@ public class WarehouseDbContext : IdentityDbContext<ApplicationUser>
 
             builder.Property(x => x.IsActive)
                 .HasDefaultValue(true)
+                .IsRequired();
+
+            builder.Property(x => x.MustChangePassword)
+                .HasDefaultValue(false)
                 .IsRequired();
         });
 

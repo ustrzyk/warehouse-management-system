@@ -55,6 +55,7 @@ public class AuthController : ControllerBase
     }
 
     [Authorize]
+    [AllowPasswordChangeRequired]
     [HttpGet("me")]
     public async Task<IActionResult> Me()
     {
@@ -76,11 +77,13 @@ public class AuthController : ControllerBase
             user.Id,
             user.Email,
             user.FullName,
+            user.MustChangePassword,
             Roles = roles
         });
     }
 
     [Authorize]
+    [AllowPasswordChangeRequired]
     [HttpPost("change-password")]
     public async Task<IActionResult> ChangePassword(
         [FromBody] ChangePasswordRequest request)
@@ -108,6 +111,12 @@ public class AuthController : ControllerBase
             });
         }
 
+        var previousMustChangePassword =
+            user.MustChangePassword;
+
+        // Identity zapisze flagę razem z nowym hasłem.
+        user.MustChangePassword = false;
+
         var result = await _userManager.ChangePasswordAsync(
             user,
             request.CurrentPassword,
@@ -115,6 +124,9 @@ public class AuthController : ControllerBase
 
         if (!result.Succeeded)
         {
+            user.MustChangePassword =
+                previousMustChangePassword;
+
             return BadRequest(new
             {
                 Errors = result.Errors
