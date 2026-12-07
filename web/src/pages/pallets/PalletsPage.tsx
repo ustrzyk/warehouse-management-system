@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import PalletMovementsPanel from './PalletMovementsPanel.tsx'
+import PalletEventsPanel from './PalletEventsPanel'
 import './PalletsPage.css'
 import './PalletWorkflow.css'
 
@@ -62,6 +63,7 @@ type ApiProblem = { detail?: string }
 type Props = {
   token: string
   canCreatePallets: boolean
+  canViewPalletAudit?: boolean
   onUnauthorized: () => void
   view?: 'list' | 'create' | 'details'
 }
@@ -115,6 +117,7 @@ async function apiError(
 export default function PalletsPage({
   token,
   canCreatePallets,
+  canViewPalletAudit = false,
   onUnauthorized,
   view = 'list',
 }: Props) {
@@ -1060,6 +1063,17 @@ export default function PalletsPage({
                   refreshDetails()
                 }}
               />
+
+              {canViewPalletAudit && (
+                <PalletEventsPanel
+                  key={`audit-${selectedPallet.id}`}
+                  token={token}
+                  palletId={selectedPallet.id}
+                  palletCode={selectedPallet.code}
+                  reloadVersion={detailsReload}
+                  onUnauthorized={onUnauthorized}
+                />
+              )}
             </>
           )}
         </section>

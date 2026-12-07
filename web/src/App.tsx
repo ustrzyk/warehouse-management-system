@@ -905,6 +905,7 @@ function App() {
                 <PalletDetailsRoute
                   token={session.token}
                   canCreatePallets={canOperateLogistics}
+                  canViewPalletAudit={canManageOrders}
                   onUnauthorized={handleUnauthorized}
                 />
               }

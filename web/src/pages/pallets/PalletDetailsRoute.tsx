@@ -4,6 +4,7 @@ import PalletsPage from './PalletsPage'
 type Props = {
   token: string
   canCreatePallets: boolean
+  canViewPalletAudit: boolean
   onUnauthorized: () => void
 }
 
