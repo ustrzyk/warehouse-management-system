@@ -18,6 +18,16 @@ public class ShipmentService : IShipmentService
         _repository = repository;
     }
 
+    private static void ValidateActor(string userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId) ||
+            userId.Length > 450)
+        {
+            throw new InvalidShipmentException(
+                "Brak prawidłowego identyfikatora użytkownika.");
+        }
+    }
+
     public async Task<PagedResult<ShipmentDto>> GetPageAsync(
         ShipmentListQuery query,
         CancellationToken cancellationToken)
@@ -55,12 +65,15 @@ public class ShipmentService : IShipmentService
 
     public async Task<ShipmentDto> CreateAsync(
         CreateShipmentRequest request,
+        string performedByUserId,
         CancellationToken cancellationToken)
     {
+        ValidateActor(performedByUserId);
+
         if (string.IsNullOrWhiteSpace(request.CarrierName))
         {
             throw new InvalidShipmentException(
-                "Przewoznik nie moze byc pusty.");
+                "Przewoźnik nie może być pusty.");
         }
 
         var order = await _repository.GetOrderByIdAsync(
@@ -69,20 +82,20 @@ public class ShipmentService : IShipmentService
         if (order is null)
         {
             throw new InvalidShipmentException(
-                "Zamowienie nie istnieje.");
+                "Zamówienie nie istnieje.");
         }
 
         if (order.Status != WarehouseOrderStatus.Completed)
         {
             throw new InvalidShipmentException(
-                "Wysylke mozna utworzyc tylko dla zamowienia Completed.");
+                "Wysyłkę można utworzyć tylko dla zamówienia Completed.");
         }
 
         if (await _repository.ExistsForOrderAsync(
             order.Id, cancellationToken))
         {
             throw new ShipmentConflictException(
-                "Wysylka dla tego zamowienia juz istnieje.");
+                "Wysyłka dla tego zamówienia już istnieje.");
         }
 
         var shipment = new Shipment
@@ -91,20 +104,25 @@ public class ShipmentService : IShipmentService
             WarehouseOrderId = order.Id,
 
             CarrierName = request.CarrierName.Trim(),
+
             TrackingNumber = string.IsNullOrWhiteSpace(
                 request.TrackingNumber)
                 ? null
                 : request.TrackingNumber.Trim(),
 
             Status = ShipmentStatus.Prepared,
+
             CreatedAtUtc = DateTime.UtcNow,
+            CreatedByUserId = performedByUserId,
+
             Revision = 0
         };
 
         await _repository.AddAsync(
             shipment, cancellationToken);
 
-        await _repository.SaveChangesAsync(cancellationToken);
+        await _repository.SaveChangesAsync(
+            cancellationToken);
 
         var created = await _repository.GetByIdAsync(
             shipment.Id, cancellationToken);
@@ -117,8 +135,11 @@ public class ShipmentService : IShipmentService
 
     public async Task<ShipmentDto?> DispatchAsync(
         int id,
+        string performedByUserId,
         CancellationToken cancellationToken)
     {
+        ValidateActor(performedByUserId);
+
         var shipment = await _repository.GetTrackedByIdAsync(
             id, cancellationToken);
 
@@ -128,7 +149,7 @@ public class ShipmentService : IShipmentService
         if (shipment.Status != ShipmentStatus.Prepared)
         {
             throw new ShipmentConflictException(
-                "Wysylka zostala juz potwierdzona.");
+                "Wysyłka została już potwierdzona.");
         }
 
         var order = shipment.WarehouseOrder;
@@ -136,24 +157,25 @@ public class ShipmentService : IShipmentService
         if (order.Status != WarehouseOrderStatus.Completed)
         {
             throw new ShipmentConflictException(
-                "Zamowienie nie ma statusu Completed.");
+                "Zamówienie nie ma statusu Completed.");
         }
 
         var now = DateTime.UtcNow;
 
-        // Potwierdzenie wysylki.
+        // Potwierdzenie wysyłki i zapis użytkownika.
         shipment.Status = ShipmentStatus.Shipped;
         shipment.ShippedAtUtc = now;
+        shipment.ShippedByUserId = performedByUserId;
         shipment.Revision++;
 
-        // Aktualizacja dokumentu zamowienia.
+        // Aktualizacja zamówienia.
         order.Status = WarehouseOrderStatus.Shipped;
         order.ShippedAtUtc = now;
         order.Revision++;
 
         // Jeden atomowy zapis.
-        // Nie zmieniamy ilosci na paletach.
-        await _repository.SaveChangesAsync(cancellationToken);
+        await _repository.SaveChangesAsync(
+            cancellationToken);
 
         return MapToDto(shipment);
     }
@@ -170,6 +192,8 @@ public class ShipmentService : IShipmentService
             shipment.Status.ToString(),
             shipment.CreatedAtUtc,
             shipment.ShippedAtUtc,
-            shipment.Revision);
+            shipment.Revision,
+            shipment.CreatedByUserId,
+            shipment.ShippedByUserId);
     }
 }

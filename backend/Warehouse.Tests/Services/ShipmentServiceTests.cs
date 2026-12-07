@@ -14,6 +14,7 @@ public class ShipmentServiceTests
 {
     private const int OrderId = 5;
     private const int ShipmentId = 20;
+    private const string TestUserId = "test-manager-001";
 
     private readonly Mock<IShipmentRepository> _repository = new();
     private readonly ShipmentService _service;
@@ -143,7 +144,9 @@ public class ShipmentServiceTests
 
         await Assert.ThrowsAsync<InvalidShipmentException>(
             () => _service.CreateAsync(
-                request, CancellationToken.None));
+                request,
+                TestUserId,
+                CancellationToken.None));
 
         _repository.Verify(
             x => x.GetOrderByIdAsync(
@@ -164,7 +167,9 @@ public class ShipmentServiceTests
 
         await Assert.ThrowsAsync<InvalidShipmentException>(
             () => _service.CreateAsync(
-                ValidRequest(), CancellationToken.None));
+                ValidRequest(),
+                TestUserId,
+                CancellationToken.None));
 
         VerifyNoSave();
     }
@@ -185,7 +190,9 @@ public class ShipmentServiceTests
 
         await Assert.ThrowsAsync<InvalidShipmentException>(
             () => _service.CreateAsync(
-                ValidRequest(), CancellationToken.None));
+                ValidRequest(),
+                TestUserId,
+                CancellationToken.None));
 
         _repository.Verify(
             x => x.ExistsForOrderAsync(
@@ -213,7 +220,9 @@ public class ShipmentServiceTests
 
         await Assert.ThrowsAsync<ShipmentConflictException>(
             () => _service.CreateAsync(
-                ValidRequest(), CancellationToken.None));
+                ValidRequest(),
+                TestUserId,
+                CancellationToken.None));
 
         _repository.Verify(
             x => x.AddAsync(
@@ -237,7 +246,9 @@ public class ShipmentServiceTests
         };
 
         var result = await _service.CreateAsync(
-            request, CancellationToken.None);
+            request,
+            TestUserId,
+            CancellationToken.None);
 
         Assert.Equal(ShipmentId, result.Id);
         Assert.Equal("SHP-00000005", result.Number);
@@ -248,6 +259,8 @@ public class ShipmentServiceTests
         Assert.Equal("Prepared", result.Status);
         Assert.Equal(0, result.Revision);
         Assert.Null(result.ShippedAtUtc);
+        Assert.Equal(TestUserId, result.CreatedByUserId);
+        Assert.Null(result.ShippedByUserId);
 
         _repository.Verify(
             x => x.AddAsync(
@@ -272,7 +285,9 @@ public class ShipmentServiceTests
         request.TrackingNumber = "   ";
 
         var result = await _service.CreateAsync(
-            request, CancellationToken.None);
+            request,
+            TestUserId,
+            CancellationToken.None);
 
         Assert.Null(result.TrackingNumber);
         Assert.Equal("Prepared", result.Status);
@@ -291,7 +306,9 @@ public class ShipmentServiceTests
             .ReturnsAsync((Shipment?)null);
 
         var result = await _service.DispatchAsync(
-            ShipmentId, CancellationToken.None);
+            ShipmentId,
+            TestUserId,
+            CancellationToken.None);
 
         Assert.Null(result);
         VerifyNoSave();
@@ -310,7 +327,9 @@ public class ShipmentServiceTests
 
         await Assert.ThrowsAsync<ShipmentConflictException>(
             () => _service.DispatchAsync(
-                ShipmentId, CancellationToken.None));
+                ShipmentId,
+                TestUserId,
+                CancellationToken.None));
 
         Assert.Equal(2, shipment.Revision);
         VerifyNoSave();
@@ -329,7 +348,9 @@ public class ShipmentServiceTests
 
         await Assert.ThrowsAsync<ShipmentConflictException>(
             () => _service.DispatchAsync(
-                ShipmentId, CancellationToken.None));
+                ShipmentId,
+                TestUserId,
+                CancellationToken.None));
 
         Assert.Equal(ShipmentStatus.Prepared, shipment.Status);
         Assert.Null(shipment.ShippedAtUtc);
@@ -357,7 +378,9 @@ public class ShipmentServiceTests
         var before = DateTime.UtcNow;
 
         var result = await _service.DispatchAsync(
-            ShipmentId, CancellationToken.None);
+            ShipmentId,
+            TestUserId,
+            CancellationToken.None);
 
         var after = DateTime.UtcNow;
 
@@ -385,6 +408,74 @@ public class ShipmentServiceTests
         Assert.Equal(3, shipment.Revision);
         Assert.Equal(4, order.Revision);
         Assert.Equal(3, result.Revision);
+        Assert.Equal(TestUserId, shipment.ShippedByUserId);
+        Assert.Equal(TestUserId, result.ShippedByUserId);
+
+        VerifySavedOnce();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public async Task Create_MissingActor_ThrowsException(
+        string userId)
+    {
+        await Assert.ThrowsAsync<InvalidShipmentException>(
+            () => _service.CreateAsync(
+                ValidRequest(),
+                userId,
+                CancellationToken.None));
+
+        VerifyNoSave();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public async Task Dispatch_MissingActor_ThrowsException(
+        string userId)
+    {
+        await Assert.ThrowsAsync<InvalidShipmentException>(
+            () => _service.DispatchAsync(
+                ShipmentId,
+                userId,
+                CancellationToken.None));
+
+        VerifyNoSave();
+    }
+
+    [Fact]
+    public async Task Dispatch_DifferentUser_PreservesCreator()
+    {
+        var shipment = TestShipment();
+
+        shipment.CreatedByUserId = "creator-001";
+
+        _repository
+            .Setup(x => x.GetTrackedByIdAsync(
+                ShipmentId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(shipment);
+
+        _repository
+            .Setup(x => x.SaveChangesAsync(
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var result = await _service.DispatchAsync(
+            ShipmentId,
+            TestUserId,
+            CancellationToken.None);
+
+        Assert.NotNull(result);
+
+        Assert.Equal(
+            "creator-001",
+            result!.CreatedByUserId);
+
+        Assert.Equal(
+            TestUserId,
+            result.ShippedByUserId);
 
         VerifySavedOnce();
     }
@@ -414,6 +505,7 @@ public class ShipmentServiceTests
             {
                 shipment.Id = ShipmentId;
                 shipment.WarehouseOrder = order;
+                shipment.CreatedByUserId ??= TestUserId;
                 createdShipment = shipment;
             })
             .Returns(Task.CompletedTask);

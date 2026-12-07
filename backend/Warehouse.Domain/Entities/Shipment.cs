@@ -10,6 +10,7 @@ public class Shipment
     public string Number { get; set; } = string.Empty;
 
     public int WarehouseOrderId { get; set; }
+
     public WarehouseOrder WarehouseOrder { get; set; } = null!;
 
     public string CarrierName { get; set; } = string.Empty;
@@ -22,9 +23,14 @@ public class Shipment
     public DateTime CreatedAtUtc { get; set; }
         = DateTime.UtcNow;
 
+    public string? CreatedByUserId { get; set; }
+
     public DateTime? ShippedAtUtc { get; set; }
+
+    public string? ShippedByUserId { get; set; }
 
     public int Revision { get; set; }
 
-    public byte[] RowVersion { get; set; } = Array.Empty<byte>();
+    public byte[] RowVersion { get; set; }
+        = Array.Empty<byte>();
 }

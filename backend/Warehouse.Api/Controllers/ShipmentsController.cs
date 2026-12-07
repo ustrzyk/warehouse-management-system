@@ -1,4 +1,5 @@
 ﻿
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Warehouse.Application.DTOs.Common;
@@ -71,8 +72,16 @@ public class ShipmentsController : ControllerBase
         [FromBody] CreateShipmentRequest request,
         CancellationToken cancellationToken)
     {
+        var userId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized();
+
         var shipment = await _service.CreateAsync(
-            request, cancellationToken);
+            request,
+            userId,
+            cancellationToken);
 
         return CreatedAtAction(
             nameof(GetById),
@@ -91,8 +100,16 @@ public class ShipmentsController : ControllerBase
         if (id <= 0)
             return BadRequest("Invalid shipment ID.");
 
+        var userId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized();
+
         var shipment = await _service.DispatchAsync(
-            id, cancellationToken);
+            id,
+            userId,
+            cancellationToken);
 
         return shipment is null
             ? NotFound()

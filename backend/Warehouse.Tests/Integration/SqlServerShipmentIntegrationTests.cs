@@ -16,6 +16,9 @@ namespace Warehouse.Tests.Integration;
 [Trait("Category", "SqlServer")]
 public class SqlServerShipmentIntegrationTests
 {
+    private const string TestUserId =
+        "integration-manager-001";
+
     private static readonly CancellationToken Cancellation =
         CancellationToken.None;
 
@@ -40,6 +43,7 @@ public class SqlServerShipmentIntegrationTests
 
                 var result = await service.CreateAsync(
                     Request(orderId, "  DHL  ", "  TRACK-123  "),
+                    TestUserId,
                     Cancellation);
 
                 shipmentId = result.Id;
@@ -67,6 +71,8 @@ public class SqlServerShipmentIntegrationTests
             Assert.Equal(ShipmentStatus.Prepared, saved!.Status);
             Assert.Equal("DHL", saved.CarrierName);
             Assert.Equal("TRACK-123", saved.TrackingNumber);
+            Assert.Equal(TestUserId, saved.CreatedByUserId);
+            Assert.Null(saved.ShippedByUserId);
             Assert.NotEmpty(saved.RowVersion);
 
             Assert.True(await repository.ExistsForOrderAsync(
@@ -78,6 +84,8 @@ public class SqlServerShipmentIntegrationTests
             Assert.NotNull(byOrder);
             Assert.Equal(shipmentId, byOrder!.Id);
             Assert.Equal("ORD-SHIP-001", byOrder.WarehouseOrder.Number);
+            Assert.Equal(TestUserId, byOrder.CreatedByUserId);
+            Assert.Null(byOrder.ShippedByUserId);
         });
     }
 
@@ -97,6 +105,7 @@ public class SqlServerShipmentIntegrationTests
             {
                 var result = await CreateService(context).CreateAsync(
                     Request(orderId, "DPD", "   "),
+                    TestUserId,
                     Cancellation);
 
                 Assert.Equal("DPD", result.CarrierName);
@@ -131,6 +140,7 @@ public class SqlServerShipmentIntegrationTests
                 await Assert.ThrowsAsync<InvalidShipmentException>(
                     () => CreateService(context).CreateAsync(
                         Request(orderId, "   "),
+                        TestUserId,
                         Cancellation));
             }
 
@@ -164,6 +174,7 @@ public class SqlServerShipmentIntegrationTests
                 await Assert.ThrowsAsync<InvalidShipmentException>(
                     () => CreateService(context).CreateAsync(
                         Request(orderId, "DHL"),
+                        TestUserId,
                         Cancellation));
             }
 
@@ -204,6 +215,7 @@ public class SqlServerShipmentIntegrationTests
                 await Assert.ThrowsAsync<ShipmentConflictException>(
                     () => CreateService(context).CreateAsync(
                         Request(orderId, "DPD"),
+                        TestUserId,
                         Cancellation));
             }
 
@@ -286,12 +298,16 @@ public class SqlServerShipmentIntegrationTests
             await using (var context = new WarehouseDbContext(options))
             {
                 var result = await CreateService(context).DispatchAsync(
-                    shipmentId, Cancellation);
+                    shipmentId,
+                    TestUserId,
+                    Cancellation);
 
                 Assert.NotNull(result);
                 Assert.Equal("Shipped", result!.Status);
                 Assert.NotNull(result.ShippedAtUtc);
                 Assert.Equal(1, result.Revision);
+                Assert.Equal(TestUserId, result.CreatedByUserId);
+                Assert.Equal(TestUserId, result.ShippedByUserId);
             }
 
             await using var verification =
@@ -311,6 +327,8 @@ public class SqlServerShipmentIntegrationTests
 
             Assert.Equal(ShipmentStatus.Shipped, shipment.Status);
             Assert.Equal(WarehouseOrderStatus.Shipped, order.Status);
+            Assert.Equal(TestUserId, shipment.CreatedByUserId);
+            Assert.Equal(TestUserId, shipment.ShippedByUserId);
 
             Assert.NotNull(shipment.ShippedAtUtc);
             Assert.Equal(
@@ -348,7 +366,9 @@ public class SqlServerShipmentIntegrationTests
             await using (var first = new WarehouseDbContext(options))
             {
                 var result = await CreateService(first).DispatchAsync(
-                    shipmentId, Cancellation);
+                    shipmentId,
+                    TestUserId,
+                    Cancellation);
 
                 Assert.NotNull(result);
             }
@@ -357,7 +377,9 @@ public class SqlServerShipmentIntegrationTests
             {
                 await Assert.ThrowsAsync<ShipmentConflictException>(
                     () => CreateService(second).DispatchAsync(
-                        shipmentId, Cancellation));
+                        shipmentId,
+                        TestUserId,
+                        Cancellation));
             }
 
             await using var verification =
@@ -412,7 +434,9 @@ public class SqlServerShipmentIntegrationTests
             {
                 await Assert.ThrowsAsync<ShipmentConflictException>(
                     () => CreateService(dispatchContext).DispatchAsync(
-                        shipmentId, Cancellation));
+                        shipmentId,
+                        TestUserId,
+                        Cancellation));
             }
 
             await using var verification =
@@ -480,7 +504,9 @@ public class SqlServerShipmentIntegrationTests
             // First operation succeeds.
 
             var first = await serviceA.DispatchAsync(
-                shipmentId, Cancellation);
+                shipmentId,
+                TestUserId,
+                Cancellation);
 
             Assert.NotNull(first);
             Assert.Equal("Shipped", first!.Status);
@@ -490,7 +516,9 @@ public class SqlServerShipmentIntegrationTests
             await Assert.ThrowsAsync<
                 ConcurrentShipmentModificationException>(
                 () => serviceB.DispatchAsync(
-                    shipmentId, Cancellation));
+                    shipmentId,
+                    TestUserId,
+                    Cancellation));
 
             await using var verification =
                 new WarehouseDbContext(options);
@@ -565,7 +593,9 @@ public class SqlServerShipmentIntegrationTests
             await Assert.ThrowsAsync<
                 ConcurrentShipmentModificationException>(
                 () => CreateService(staleContext).DispatchAsync(
-                    shipmentId, Cancellation));
+                    shipmentId,
+                    TestUserId,
+                    Cancellation));
 
             // Neither shipment status nor its revision
             // may be partially saved.
@@ -719,6 +749,7 @@ public class SqlServerShipmentIntegrationTests
 
         var result = await CreateService(context).CreateAsync(
             Request(orderId, "DHL", "TRACK-123"),
+            TestUserId,
             Cancellation);
 
         return result.Id;

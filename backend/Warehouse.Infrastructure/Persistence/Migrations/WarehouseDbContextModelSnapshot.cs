@@ -654,6 +654,10 @@ namespace Warehouse.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<string>("CreatedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -671,6 +675,10 @@ namespace Warehouse.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("ShippedAtUtc")
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<string>("ShippedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -685,8 +693,12 @@ namespace Warehouse.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedByUserId");
+
                     b.HasIndex("Number")
                         .IsUnique();
+
+                    b.HasIndex("ShippedByUserId");
 
                     b.HasIndex("WarehouseOrderId")
                         .IsUnique();

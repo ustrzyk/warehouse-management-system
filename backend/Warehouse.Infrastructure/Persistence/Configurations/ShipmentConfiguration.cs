@@ -5,9 +5,11 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Infrastructure.Persistence.Configurations;
 
-public class ShipmentConfiguration : IEntityTypeConfiguration<Shipment>
+public class ShipmentConfiguration
+    : IEntityTypeConfiguration<Shipment>
 {
-    public void Configure(EntityTypeBuilder<Shipment> builder)
+    public void Configure(
+        EntityTypeBuilder<Shipment> builder)
     {
         builder.ToTable("Shipments");
 
@@ -20,7 +22,6 @@ public class ShipmentConfiguration : IEntityTypeConfiguration<Shipment>
         builder.HasIndex(x => x.Number)
             .IsUnique();
 
-        // Jedna wysylka na jedno zamowienie.
         builder.HasIndex(x => x.WarehouseOrderId)
             .IsUnique();
 
@@ -40,8 +41,18 @@ public class ShipmentConfiguration : IEntityTypeConfiguration<Shipment>
             .HasColumnType("datetime2(3)")
             .IsRequired();
 
+        builder.Property(x => x.CreatedByUserId)
+            .HasMaxLength(450);
+
         builder.Property(x => x.ShippedAtUtc)
             .HasColumnType("datetime2(3)");
+
+        builder.Property(x => x.ShippedByUserId)
+            .HasMaxLength(450);
+
+        builder.HasIndex(x => x.CreatedByUserId);
+
+        builder.HasIndex(x => x.ShippedByUserId);
 
         builder.Property(x => x.Revision)
             .IsRequired();

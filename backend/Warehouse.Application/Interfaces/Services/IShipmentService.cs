@@ -20,9 +20,11 @@ public interface IShipmentService
 
     Task<ShipmentDto> CreateAsync(
         CreateShipmentRequest request,
+        string performedByUserId,
         CancellationToken cancellationToken);
 
     Task<ShipmentDto?> DispatchAsync(
         int id,
+        string performedByUserId,
         CancellationToken cancellationToken);
 }
