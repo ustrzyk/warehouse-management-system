@@ -79,4 +79,50 @@ public class AuthController : ControllerBase
             Roles = roles
         });
     }
+
+    [Authorize]
+    [HttpPost("change-password")]
+    public async Task<IActionResult> ChangePassword(
+        [FromBody] ChangePasswordRequest request)
+    {
+        var userId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized();
+
+        var user = await _userManager.FindByIdAsync(userId);
+
+        if (user is null || !user.IsActive)
+            return Unauthorized();
+
+        if (request.CurrentPassword == request.NewPassword)
+        {
+            return BadRequest(new
+            {
+                Errors = new[]
+                {
+                    "New password must be different " +
+                    "from the current password."
+                }
+            });
+        }
+
+        var result = await _userManager.ChangePasswordAsync(
+            user,
+            request.CurrentPassword,
+            request.NewPassword);
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(new
+            {
+                Errors = result.Errors
+                    .Select(x => x.Description)
+                    .ToArray()
+            });
+        }
+
+        return NoContent();
+    }
 }

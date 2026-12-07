@@ -294,6 +294,140 @@ public class UsersController : ControllerBase
         return Ok(await ToDtoAsync(user));
     }
 
+    [HttpPost("{id}/reset-password")]
+    public async Task<IActionResult> ResetPassword(
+        string id,
+        [FromBody] ResetUserPasswordRequest request)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+
+        if (user is null)
+            return NotFound();
+
+        // Własne hasło zmieniamy przez AuthController.
+        if (IsCurrentUser(user))
+        {
+            return Conflict(
+                "Use the change-password endpoint " +
+                "to change your own password.");
+        }
+
+        // Główne konto administratora jest chronione.
+        if (IsBootstrapAdministrator(user))
+        {
+            return Conflict(
+                "Bootstrap administrator password " +
+                "cannot be reset by another account.");
+        }
+
+        var token = await _userManager
+            .GeneratePasswordResetTokenAsync(user);
+
+        var result = await _userManager.ResetPasswordAsync(
+            user,
+            token,
+            request.NewPassword);
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(new
+            {
+                Errors = result.Errors
+                    .Select(x => x.Description)
+                    .ToArray()
+            });
+        }
+
+        return NoContent();
+    }
+
+    [HttpPost("{id}/unlock")]
+    public async Task<IActionResult> UnlockUser(string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+
+        if (user is null)
+            return NotFound();
+
+        var strategy = _db.Database
+            .CreateExecutionStrategy();
+
+        return await strategy.ExecuteAsync<IActionResult>(
+            async () =>
+            {
+                await using var transaction =
+                    await _db.Database.BeginTransactionAsync();
+
+                var resetResult = await _userManager
+                    .ResetAccessFailedCountAsync(user);
+
+                if (!resetResult.Succeeded)
+                {
+                    return BadRequest(new
+                    {
+                        Errors = resetResult.Errors
+                            .Select(x => x.Description)
+                            .ToArray()
+                    });
+                }
+
+                var unlockResult = await _userManager
+                    .SetLockoutEndDateAsync(user, null);
+
+                if (!unlockResult.Succeeded)
+                {
+                    return BadRequest(new
+                    {
+                        Errors = unlockResult.Errors
+                            .Select(x => x.Description)
+                            .ToArray()
+                    });
+                }
+
+                await transaction.CommitAsync();
+
+                return NoContent();
+            });
+    }
+
+    [HttpPost("{id}/revoke-sessions")]
+    public async Task<IActionResult> RevokeSessions(
+        string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+
+        if (user is null)
+            return NotFound();
+
+        if (IsCurrentUser(user))
+        {
+            return Conflict(
+                "Cannot revoke your own sessions " +
+                "using administrator operations.");
+        }
+
+        if (IsBootstrapAdministrator(user))
+        {
+            return Conflict(
+                "Bootstrap administrator is protected.");
+        }
+
+        var result = await _userManager
+            .UpdateSecurityStampAsync(user);
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(new
+            {
+                Errors = result.Errors
+                    .Select(x => x.Description)
+                    .ToArray()
+            });
+        }
+
+        return NoContent();
+    }
+
     private async Task<UserDto> ToDtoAsync(
         ApplicationUser user)
     {

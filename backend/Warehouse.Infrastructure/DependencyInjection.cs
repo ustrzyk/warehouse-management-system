@@ -52,7 +52,8 @@ public static class DependencyInjection
             options.Lockout.MaxFailedAccessAttempts = 5;
         })
         .AddRoles<IdentityRole>()
-        .AddEntityFrameworkStores<WarehouseDbContext>();
+        .AddEntityFrameworkStores<WarehouseDbContext>()
+        .AddDefaultTokenProviders();
 
         // Rejestruję repozytoria warstwy infrastruktury.
         services.AddScoped<
