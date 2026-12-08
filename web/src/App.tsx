@@ -42,6 +42,7 @@ import PickingOperationsReportPage from './pages/reports/PickingOperationsReport
 import PickingWorkersReportPage from './pages/reports/PickingWorkersReportPage'
 import LogisticUnitMovementsReportPage from './pages/reports/LogisticUnitMovementsReportPage'
 import LogisticUnitEventsReportPage from './pages/reports/LogisticUnitEventsReportPage'
+import UserAuditReportPage from './pages/reports/UserAuditReportPage'
 import GoodsReceiptsPage from './pages/receipts/GoodsReceiptsPage'
 import GoodsReceiptCreatePage from './pages/receipts/GoodsReceiptCreatePage'
 import GoodsReceiptDetailsRoute from './pages/receipts/GoodsReceiptDetailsRoute'
@@ -100,6 +101,7 @@ type PageId =
   | 'pickingWorkersReport'
   | 'movementsReport'
   | 'auditReport'
+  | 'userAuditReport'
   | 'changePassword'
   | 'users'
 type MenuItem = {
@@ -132,6 +134,7 @@ const pagePaths: Record<PageId, string> = {
   pickingWorkersReport: '/reports/picking-workers',
   movementsReport: '/reports/logistic-unit-movements',
   auditReport: '/reports/logistic-unit-events',
+  userAuditReport: '/reports/user-audit-events',
   changePassword: '/account/change-password',
   users: '/users',
 }
@@ -210,6 +213,12 @@ const navigation: MenuGroup[] = [
         icon: '≡',
         managerOnly: true,
       },
+      {
+        id: 'userAuditReport',
+        label: 'Raport bezpieczeństwa',
+        icon: '⚿',
+        adminOnly: true,
+      },
     ],
   },
   { title: 'SYSTEM', items: [
@@ -238,6 +247,7 @@ const pageTitles: Record<PageId, string> = {
   pickingWorkersReport: 'Raport aktywności komisjonerów',
   movementsReport: 'Historia ruchów magazynowych',
   auditReport: 'Raport audytu magazynowego',
+  userAuditReport: 'Raport bezpieczeństwa',
   changePassword: 'Zmiana hasła',
   users: 'Użytkownicy',
 }
@@ -1253,6 +1263,20 @@ function App() {
                   onSuccess={handlePasswordChanged}
                   onCancel={() => navigate('/')}
                 />
+              }
+            />
+
+            <Route
+              path="/reports/user-audit-events"
+              element={
+                isAdministrator ? (
+                  <UserAuditReportPage
+                    token={session.token}
+                    onUnauthorized={handleUnauthorized}
+                  />
+                ) : (
+                  <Navigate to="/" replace />
+                )
               }
             />
 
