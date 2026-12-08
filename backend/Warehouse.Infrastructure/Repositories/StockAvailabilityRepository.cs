@@ -100,7 +100,7 @@ public class StockAvailabilityRepository
                 group.Key.UnitSymbol,
                 Quantity = group.Sum(x => x.Quantity)
             })
-            .ToListAsync(cancellationToken);
+            .ToListAsync(CancellationToken.None);
 
         // 4. Pobrania liczymy z historii kompletacji.
         // To ta sama zasada, której używa
@@ -121,7 +121,7 @@ public class StockAvailabilityRepository
                     .Where(p => p.WarehouseOrderItemId == x.Id)
                     .Sum(p => (decimal?)p.Quantity) ?? 0m
             })
-            .ToListAsync(cancellationToken);
+            .ToListAsync(CancellationToken.None);
 
         // 5. Łączymy wyniki po WarehouseId + ProductId.
         // Nie przypisujemy rezerwacji do konkretnej palety.

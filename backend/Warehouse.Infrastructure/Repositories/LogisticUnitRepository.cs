@@ -488,14 +488,14 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         }
 
         var totalCount = await query.CountAsync(
-            cancellationToken);
+            CancellationToken.None);
 
         var events = await query
             .OrderByDescending(x => x.OccurredAtUtc)
             .ThenByDescending(x => x.Id)
             .Skip((filter.Page - 1) * filter.PageSize)
             .Take(filter.PageSize)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(CancellationToken.None);
 
         var userIds = events
             .Select(x => x.PerformedByUserId)
@@ -513,7 +513,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
             })
             .ToDictionaryAsync(
                 x => x.Id,
-                cancellationToken);
+                CancellationToken.None);
 
         var items = events.Select(x =>
         {

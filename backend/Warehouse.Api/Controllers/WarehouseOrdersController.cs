@@ -26,10 +26,23 @@ public class WarehouseOrdersController : ControllerBase
             [FromQuery] WarehouseOrderListQuery query,
             CancellationToken cancellationToken)
     {
-        var result = await _service.GetPageAsync(
-            query, cancellationToken);
+        try
+        {
+            var result = await _service.GetPageAsync(
+                query, cancellationToken);
 
-        return Ok(result);
+            return Ok(result);
+        }
+        catch (OperationCanceledException)
+        {
+            if (HttpContext.RequestAborted.IsCancellationRequested
+                || cancellationToken.IsCancellationRequested)
+            {
+                return StatusCode(499);
+            }
+
+            return StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
     }
 
     [HttpGet("{id:int}")]

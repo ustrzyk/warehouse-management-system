@@ -205,6 +205,8 @@ var app = builder.Build();
 // bazy SQL Server przez ASP.NET Core Identity.
 // Nie uruchamiamy automatycznego tworzenia kont.
 
+app.UseMiddleware<RequestAbortedCancellationMiddleware>();
+
 app.UseExceptionHandler();
 
 // Wystawiam OpenAPI tylko na środowisku dev.

@@ -44,14 +44,14 @@ public class WarehouseRepository : IWarehouseRepository
         }
 
         var totalCount = await warehouses.CountAsync(
-            cancellationToken);
+            CancellationToken.None);
 
         var items = await warehouses
             .OrderBy(x => x.Code)
             .ThenBy(x => x.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(CancellationToken.None);
 
         return (items, totalCount);
     }

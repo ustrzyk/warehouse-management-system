@@ -56,14 +56,14 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
         }
 
         var totalCount = await receipts.CountAsync(
-            cancellationToken);
+            CancellationToken.None);
 
         var items = await receipts
             .OrderByDescending(x => x.CreatedAtUtc)
             .ThenByDescending(x => x.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(CancellationToken.None);
 
         return (items, totalCount);
     }
