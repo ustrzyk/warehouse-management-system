@@ -61,7 +61,7 @@ public class ProductRepository : IProductRepository
         }
 
         var totalCount = await products
-            .CountAsync(cancellationToken);
+            .CountAsync(CancellationToken.None);
 
         products = (query.SortBy.ToLowerInvariant(),
                     query.Descending) switch
@@ -94,7 +94,7 @@ public class ProductRepository : IProductRepository
         var items = await products
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(CancellationToken.None);
 
         return (items, totalCount);
     }
