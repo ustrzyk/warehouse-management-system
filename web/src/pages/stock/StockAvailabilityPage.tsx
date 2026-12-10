@@ -31,7 +31,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 5
 
 function formatQuantity(quantity: number) {
   return quantity.toLocaleString('pl-PL', {

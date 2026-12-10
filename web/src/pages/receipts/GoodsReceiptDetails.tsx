@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import ScreenTabs from '../shared/ScreenTabs'
+import PageNavigation from '../shared/PageNavigation'
+import { useScreenView } from '../shared/useScreenView'
+import { usePagination } from '../shared/usePagination'
 import {
   fetchAllPages, formatDate, readApiError, receiptStatus,
   SessionExpiredError,
@@ -26,6 +30,8 @@ export default function GoodsReceiptDetails({
 }: Props) {
   const [receipt, setReceipt] = useState<GoodsReceipt | null>(null)
   const [items, setItems] = useState<GoodsReceiptItem[]>([])
+  const [view, setView] = useScreenView()
+  const itemPage = usePagination(items)
   const [detailsLoading, setDetailsLoading] = useState(true)
   const [detailsError, setDetailsError] = useState<string | null>(null)
   const [refresh, setRefresh] = useState(0)
@@ -230,6 +236,7 @@ export default function GoodsReceiptDetails({
         throw new Error(await readApiError(response, 'Nie udało się dodać pozycji'))
       }
       setSuccess('Pozycja została dodana do przyjęcia.')
+      setView('items')
       setQuantity('1')
       setRefresh(current => current + 1)
     } catch (err) {
@@ -274,6 +281,7 @@ export default function GoodsReceiptDetails({
       }
       const confirmedReceipt = (await response.json()) as GoodsReceipt
       setReceipt(confirmedReceipt)
+      setView('data')
       setSuccess(`Przyjęcie zatwierdzone. Utworzono paletę ${formatReceiptPalletCode(confirmedReceipt.id)}.`)
       setRefresh(current => current + 1)
     } catch (err) {
@@ -327,6 +335,12 @@ export default function GoodsReceiptDetails({
 
       {!detailsLoading && !detailsError && receipt && (
         <>
+          <ScreenTabs active={view} disabled={working} tabs={[
+            { id: 'data', label: 'Dane i zatwierdzenie' },
+            { id: 'items', label: `Pozycje (${items.length})` },
+            ...(canAdd ? [{ id: 'add', label: 'Dodaj pozycję' }] : []),
+          ]} />
+          {view === 'data' && (
           <div className="receipt-summary-grid">
             <div className="receipt-summary-card"><span>Numer dokumentu</span><strong>{receipt.number}</strong></div>
             <div className="receipt-summary-card"><span>Status</span><strong>{receiptStatus(receipt.status)}</strong></div>
@@ -335,6 +349,8 @@ export default function GoodsReceiptDetails({
             <div className="receipt-summary-card"><span>Utworzono</span><strong>{formatDate(receipt.createdAtUtc)}</strong></div>
             <div className="receipt-summary-card"><span>Data przyjęcia</span><strong>{formatDate(receipt.receivedAtUtc)}</strong></div>
           </div>
+          )}
+          {view === 'items' && <>
           <div className="receipt-items-header">
             <h3>Pozycje dokumentu</h3>
             <p>Liczba pozycji: {items.length}</p>
@@ -345,7 +361,7 @@ export default function GoodsReceiptDetails({
             <div className="table-scroll">
               <table className="data-table">
                 <thead><tr><th>Kod produktu</th><th>Nazwa</th><th>Partia</th><th>Ilość</th></tr></thead>
-                <tbody>{items.map(item => (
+                <tbody>{itemPage.rows.map(item => (
                   <tr key={item.id}>
                     <td><strong>{item.productCode}</strong></td>
                     <td>{item.productName}</td>
@@ -356,8 +372,10 @@ export default function GoodsReceiptDetails({
               </table>
             </div>
           )}
+          <PageNavigation page={itemPage.page} pages={itemPage.pages} onPage={itemPage.setPage} />
+          </>}
 
-          {canAdd && (
+          {view === 'add' && canAdd && (
             <form className="receipt-editor receipt-item-form"
               onSubmit={event => void handleAddItem(event)}>
               <h3>Dodaj produkt do przyjęcia</h3>
@@ -405,7 +423,7 @@ export default function GoodsReceiptDetails({
             </form>
           )}
 
-          {receipt.status === 'Draft' && (
+          {view === 'data' && receipt.status === 'Draft' && (
             <div className="receipt-confirm-section">
               <div>
                 <h3>Zatwierdzenie przyjęcia</h3>
@@ -420,7 +438,7 @@ export default function GoodsReceiptDetails({
               )}
             </div>
           )}
-          {receipt.status === 'Received' && (
+          {view === 'data' && receipt.status === 'Received' && (
             <div className="receipt-completed">
               <strong>Przyjęcie zatwierdzone.</strong>
               <p>Utworzona paleta: <strong>{formatReceiptPalletCode(receipt.id)}</strong>. Znajdziesz ją w „Paletach LE”, skąd można ją odłożyć na lokalizację.</p>

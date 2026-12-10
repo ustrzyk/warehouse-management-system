@@ -1,3 +1,5 @@
+import ReportNavigation from './ReportNavigation'
+import { useScreenView } from '../shared/useScreenView'
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -60,7 +62,7 @@ type Snapshot = {
 
 const MAX_ROWS = 5000
 const PAGE_SIZE = 100
-const PREVIEW_SIZE = 25
+const PREVIEW_SIZE = 5
 
 const emptyFilters: Filters = {
   logisticUnitId: '',
@@ -354,6 +356,7 @@ export default function LogisticUnitEventsReportPage({
   token,
   onUnauthorized,
 }: Props) {
+  const [view, setView] = useScreenView('filters')
   const [form, setForm] =
     useState<Filters>({ ...emptyFilters })
 
@@ -490,6 +493,7 @@ export default function LogisticUnitEventsReportPage({
     setLoading(true)
     setSnapshot(null)
 
+    setView('results')
     setFilters({
       ...form,
       search: form.search.trim(),
@@ -587,29 +591,9 @@ export default function LogisticUnitEventsReportPage({
           </button>
         </div>
 
-        <div className="wms-document-report-links">
-          <Link
-            className="button-secondary"
-            to="/pallets"
-          >
-            Palety LE
-          </Link>
+        <ReportNavigation active={view} />
 
-          <Link
-            className="button-secondary"
-            to="/reports/logistic-unit-movements"
-          >
-            Ruchy magazynowe
-          </Link>
-
-          <Link
-            className="button-secondary"
-            to="/reports/picking-workers"
-          >
-            Aktywność komisjonerów
-          </Link>
-        </div>
-
+        {view === 'filters' && <>
         <p className="wms-report-info">
           Raport zawiera zdarzenia od momentu włączenia audytu.
         </p>
@@ -751,6 +735,7 @@ export default function LogisticUnitEventsReportPage({
             </button>
           </div>
         </form>
+        </>}
 
         {filterError && (
           <div className="error-message" role="alert">
@@ -770,6 +755,7 @@ export default function LogisticUnitEventsReportPage({
           </div>
         )}
 
+        {view === 'results' && <>
         <div
           className="wms-report-summary"
           aria-live="polite"
@@ -957,6 +943,7 @@ export default function LogisticUnitEventsReportPage({
           </>
         )}
 
+      </>}
       </section>
     </div>
   )

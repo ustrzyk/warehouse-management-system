@@ -1,3 +1,5 @@
+import ReportNavigation from './ReportNavigation'
+import { useScreenView } from '../shared/useScreenView'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import {
@@ -56,7 +58,7 @@ type Snapshot = {
 
 const MAX_ROWS = 5000
 const PAGE_SIZE = 100
-const PREVIEW_SIZE = 25
+const PREVIEW_SIZE = 5
 
 const emptyFilters: Filters = {
   warehouseId: '',
@@ -333,6 +335,7 @@ export default function LogisticUnitMovementsReportPage({
   token,
   onUnauthorized,
 }: Props) {
+  const [view, setView] = useScreenView('filters')
   const [warehouses, setWarehouses] =
     useState<Warehouse[]>([])
 
@@ -510,6 +513,7 @@ export default function LogisticUnitMovementsReportPage({
     setLoading(true)
     setSnapshot(null)
 
+    setView('results')
     setFilters({
       ...form,
       search: form.search.trim(),
@@ -594,29 +598,9 @@ export default function LogisticUnitMovementsReportPage({
           </button>
         </div>
 
-        <div className="wms-document-report-links">
-          <Link
-            className="button-secondary"
-            to="/pallets"
-          >
-            Palety LE
-          </Link>
+        <ReportNavigation active={view} />
 
-          <Link
-            className="button-secondary"
-            to="/reports/stock"
-          >
-            Raport dostępności
-          </Link>
-
-          <Link
-            className="button-secondary"
-            to="/reports/picking-operations"
-          >
-            Operacje kompletacji
-          </Link>
-        </div>
-
+        {view === 'filters' && <>
         <p className="wms-report-info">
           Pierwsze odłożenie palety po przyjęciu nie jest
           liczone jako przesunięcie.
@@ -748,6 +732,7 @@ export default function LogisticUnitMovementsReportPage({
             </button>
           </div>
         </form>
+        </>}
 
         {filterError && (
           <div className="error-message" role="alert">
@@ -767,6 +752,7 @@ export default function LogisticUnitMovementsReportPage({
           </div>
         )}
 
+        {view === 'results' && <>
         <div
           className="wms-report-summary"
           aria-live="polite"
@@ -941,6 +927,7 @@ export default function LogisticUnitMovementsReportPage({
           </>
         )}
 
+      </>}
       </section>
     </div>
   )

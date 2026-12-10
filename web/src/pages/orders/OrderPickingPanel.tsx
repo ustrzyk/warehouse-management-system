@@ -1,5 +1,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import PageNavigation from '../shared/PageNavigation'
+import { useScreenView } from '../shared/useScreenView'
+import { usePagination } from '../shared/usePagination'
 import {
   fetchAllPages,
   formatDate,
@@ -59,6 +62,7 @@ type Props = {
   refreshKey: number
   onUnauthorized: () => void
   onChanged: () => void
+  onBusyChange: (busy: boolean) => void
 }
 
 function formatQty(value: number) {
@@ -76,8 +80,11 @@ export default function OrderPickingPanel({
   refreshKey,
   onUnauthorized,
   onChanged,
+  onBusyChange,
 }: Props) {
   const [picks, setPicks] = useState<Pick[]>([])
+  const [view, setView] = useScreenView('progress')
+  const linePage = usePagination(items)
   const [historyLoading, setHistoryLoading] = useState(true)
   const [historyReady, setHistoryReady] = useState(false)
   const [reload, setReload] = useState(0)
@@ -179,6 +186,7 @@ export default function OrderPickingPanel({
   const sortedHistory = [...picks].sort((a, b) =>
     b.pickedAtUtc.localeCompare(a.pickedAtUtc),
   )
+  const historyPage = usePagination(sortedHistory)
 
   async function searchPallet(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -321,6 +329,7 @@ export default function OrderPickingPanel({
     pendingRequest.current = { key, requestId }
 
     setWorking(true)
+    onBusyChange(true)
     setError(null)
     setSuccess(null)
 
@@ -365,6 +374,7 @@ export default function OrderPickingPanel({
       const saved = await response.json() as Pick
 
       pendingRequest.current = null
+      setView('history')
       setSuccess(
         `Zapisano pobranie ${formatQty(saved.quantity)} szt. ` +
         `z palety ${saved.logisticUnitCode}.`,
@@ -389,15 +399,16 @@ export default function OrderPickingPanel({
         : 'Błąd podczas potwierdzania kompletacji.')
     } finally {
       setWorking(false)
+      onBusyChange(false)
     }
   }
 
   return (
+    view !== 'data' &&
     <section className="receipt-editor">
       <div className="panel-heading">
         <div>
-          <h3>Kompletacja zamówienia</h3>
-          <p>Wybierz pozycję zamówienia oraz paletę źródłową.</p>
+          <h3>{view === 'pick' ? 'Pobranie towaru' : view === 'history' ? 'Historia pobrań' : 'Postęp kompletacji'}</h3>
         </div>
 
         <button
@@ -422,15 +433,15 @@ export default function OrderPickingPanel({
         </div>
       )}
 
-      <div className="receipt-items-header">
+      {view === 'progress' && <div className="receipt-items-header">
         <h3>Postęp pozycji</h3>
-      </div>
+      </div>}
 
       {historyLoading && (
         <p className="receipt-muted">Pobieranie historii...</p>
       )}
 
-      {historyReady && (
+      {view === 'progress' && historyReady && (
         <div className="table-scroll">
           <table className="data-table">
             <thead>
@@ -443,7 +454,7 @@ export default function OrderPickingPanel({
               </tr>
             </thead>
             <tbody>
-              {items.map(line => (
+              {linePage.rows.map(line => (
                 <tr key={line.id}>
                   <td><strong>{line.productCode}</strong></td>
                   <td>{line.batchNumber ?? 'Dowolna'}</td>
@@ -460,8 +471,11 @@ export default function OrderPickingPanel({
           </table>
         </div>
       )}
+      {view === 'progress' && historyReady && (
+        <PageNavigation page={linePage.page} pages={linePage.pages} onPage={linePage.setPage} />
+      )}
 
-      {status === 'Released' && canPick && historyReady && (
+      {view === 'pick' && status === 'Released' && canPick && historyReady && (
         <>
           <div className="receipt-items-header">
             <h3>Potwierdź pobranie</h3>
@@ -618,19 +632,20 @@ export default function OrderPickingPanel({
         </>
       )}
 
-      {status === 'Released' && !canPick && (
+      {view === 'pick' && status === 'Released' && !canPick && (
         <p className="receipt-hint">
           Nie masz uprawnień do potwierdzania pobrań.
         </p>
       )}
 
-      {status === 'Completed' && (
+      {view === 'progress' && status === 'Completed' && (
         <div className="receipt-completed">
           <strong>Zamówienie skompletowane.</strong>
           <p>Wszystkie wymagane pobrania zostały zapisane.</p>
         </div>
       )}
 
+      {view === 'history' && <>
       <div className="receipt-items-header">
         <h3>Historia kompletacji</h3>
         <p>Liczba zapisanych pobrań: {picks.length}</p>
@@ -656,7 +671,7 @@ export default function OrderPickingPanel({
               </tr>
             </thead>
             <tbody>
-              {sortedHistory.map(pick => (
+              {historyPage.rows.map(pick => (
                 <tr key={pick.id}>
                   <td>{formatDate(pick.pickedAtUtc)}</td>
                   <td><strong>{pick.logisticUnitCode}</strong></td>
@@ -670,6 +685,10 @@ export default function OrderPickingPanel({
           </table>
         </div>
       )}
+      {historyReady && (
+        <PageNavigation page={historyPage.page} pages={historyPage.pages} onPage={historyPage.setPage} />
+      )}
+      </>}
     </section>
   )
 }

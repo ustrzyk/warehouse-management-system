@@ -5,6 +5,7 @@ import {
   type FormEvent,
 } from 'react'
 import {
+  Link,
   Navigate,
   NavLink,
   Route,
@@ -16,6 +17,7 @@ import ChangePasswordPage from './pages/auth/ChangePasswordPage'
 import ProductsPage from './pages/products/ProductsPage'
 import ProductDetailsPage from './pages/products/ProductDetailsPage'
 import ProductFormRoute from './pages/products/ProductFormRoute'
+import UnitDetailsPage from './pages/units/UnitDetailsPage'
 import ProductCategoriesPage from './pages/categories/ProductCategoriesPage'
 import ProductCategoryFormPage from './pages/categories/ProductCategoryFormPage'
 import ProductCategoryDetailsPage from './pages/categories/ProductCategoryDetailsPage'
@@ -58,6 +60,7 @@ import UserCreatePage from './pages/users/UserCreatePage'
 import UserDetailsPage from './pages/users/UserDetailsPage'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import './App.css'
+import './ScreenLayout.css'
 
 type LoginResponse = {
   accessToken: string
@@ -94,6 +97,7 @@ type PageId =
   | 'orders'
   | 'shipments'
   | 'reports'
+  | 'stockReport'
   | 'receiptsReport'
   | 'shipmentsReport'
   | 'pickingReport'
@@ -126,7 +130,8 @@ const pagePaths: Record<PageId, string> = {
   receipts: '/receipts',
   orders: '/orders',
   shipments: '/shipments',
-  reports: '/reports/stock',
+  reports: '/reports',
+  stockReport: '/reports/stock',
   receiptsReport: '/reports/receipts',
   shipmentsReport: '/reports/shipments',
   pickingReport: '/reports/picking',
@@ -171,7 +176,7 @@ const navigation: MenuGroup[] = [
     title: 'RAPORTY',
     items: [
       {
-        id: 'reports',
+        id: 'stockReport',
         label: 'Dostępność magazynowa',
         icon: '▤',
       },
@@ -239,7 +244,8 @@ const pageTitles: Record<PageId, string> = {
   receipts: 'Przyjęcia towaru',
   orders: 'Zamówienia i kompletacja',
   shipments: 'Wysyłki',
-  reports: 'Raport dostępności magazynowej',
+  reports: 'Raporty',
+  stockReport: 'Raport dostępności magazynowej',
   receiptsReport: 'Raport przyjęć towaru',
   shipmentsReport: 'Raport wysyłek',
   pickingReport: 'Raport kompletacji zamówień',
@@ -257,7 +263,9 @@ function App() {
   const { pathname } = useLocation()
 
   const activePage =
-    (Object.keys(pagePaths) as PageId[]).find(page => {
+    (Object.keys(pagePaths) as PageId[])
+      .sort((a, b) => pagePaths[b].length - pagePaths[a].length)
+      .find(page => {
       const path = pagePaths[page]
 
       return path === '/'
@@ -557,7 +565,9 @@ function App() {
           {navigation.map(group => (
             <div className="nav-group" key={group.title}>
               <div className="nav-group-label">{group.title}</div>
-              {group.items
+              {(group.title === 'RAPORTY'
+                ? [{ id: 'reports' as const, label: 'Raporty', icon: '▤' }]
+                : group.items)
                 .filter(item =>
                   (!item.adminOnly || isAdministrator) &&
                   (!item.managerOnly || canManageOrders) &&
@@ -615,6 +625,33 @@ function App() {
         </header>
         <main className="page-content">
           <Routes>
+            <Route path="/units/:id" element={
+              <UnitDetailsPage token={session.token} canEditUnits={canEditStructure}
+                onUnauthorized={handleUnauthorized} />
+            } />
+            <Route
+              path="/reports"
+              element={
+                <section className="panel">
+                  <div className="panel-heading"><h2>Raporty</h2></div>
+                  <div className="report-catalog">
+                    {navigation.find(group => group.title === 'RAPORTY')?.items
+                      .filter(item =>
+                        (!item.adminOnly || isAdministrator) &&
+                        (!item.managerOnly || canManageOrders) &&
+                        (!item.logisticsOnly || canOperateLogistics)
+                      )
+                      .map(item => (
+                        <Link key={item.id} to={pagePaths[item.id]}>
+                          <span aria-hidden="true">{item.icon}</span>
+                          <strong>{item.label}</strong>
+                          <span aria-hidden="true">→</span>
+                        </Link>
+                      ))}
+                  </div>
+                </section>
+              }
+            />
             <Route
               path="/"
               element={

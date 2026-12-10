@@ -1,3 +1,5 @@
+import ReportNavigation from './ReportNavigation'
+import { useScreenView } from '../shared/useScreenView'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import {
@@ -54,7 +56,7 @@ type Snapshot = {
 
 const MAX_ROWS = 5000
 const PAGE_SIZE = 100
-const PREVIEW_SIZE = 25
+const PREVIEW_SIZE = 5
 
 const emptyFilters: Filters = {
   warehouseId: '',
@@ -301,6 +303,7 @@ export default function PickingOperationsReportPage({
   token,
   onUnauthorized,
 }: Props) {
+  const [view, setView] = useScreenView('filters')
   const [warehouses, setWarehouses] =
     useState<Warehouse[]>([])
 
@@ -459,6 +462,7 @@ export default function PickingOperationsReportPage({
     setLoading(true)
     setSnapshot(null)
 
+    setView('results')
     setFilters({
       ...form,
       search: form.search.trim(),
@@ -523,36 +527,9 @@ export default function PickingOperationsReportPage({
           </button>
         </div>
 
-        <div className="wms-document-report-links">
-          <Link
-            className="button-secondary"
-            to="/reports/stock"
-          >
-            Raport dostępności
-          </Link>
+        <ReportNavigation active={view} />
 
-          <Link
-            className="button-secondary"
-            to="/reports/receipts"
-          >
-            Raport przyjęć
-          </Link>
-
-          <Link
-            className="button-secondary"
-            to="/reports/shipments"
-          >
-            Raport wysyłek
-          </Link>
-
-          <Link
-            className="button-secondary"
-            to="/reports/picking"
-          >
-            Raport kompletacji
-          </Link>
-        </div>
-
+        {view === 'filters' && <>
         <p className="wms-report-info">
           Jeden wiersz to jedno pobranie produktu z palety.
         </p>
@@ -680,6 +657,7 @@ export default function PickingOperationsReportPage({
             </button>
           </div>
         </form>
+        </>}
 
         {error && (
           <div className="error-message" role="alert">
@@ -693,6 +671,7 @@ export default function PickingOperationsReportPage({
           </div>
         )}
 
+        {view === 'results' && <>
         <div className="wms-report-summary" aria-live="polite">
           <div>
             <span>Operacje pobrania</span>
@@ -847,6 +826,7 @@ export default function PickingOperationsReportPage({
           </>
         )}
 
+      </>}
       </section>
     </div>
   )

@@ -42,7 +42,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 1
 
 const EMPTY_FILTERS: Filters = {
   eventType: '',

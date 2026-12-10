@@ -1,6 +1,10 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
+import ScreenTabs from '../shared/ScreenTabs'
+import PageNavigation from '../shared/PageNavigation'
+import { useScreenView } from '../shared/useScreenView'
+import { usePagination } from '../shared/usePagination'
 import {
   fetchAllPages,
   formatDate,
@@ -37,6 +41,8 @@ export default function OrdersDetails({
 }: Props) {
   const [order, setOrder] = useState<Order | null>(null)
   const [items, setItems] = useState<OrderItem[]>([])
+  const [view, setView] = useScreenView()
+  const itemPage = usePagination(items)
   const [loading, setLoading] = useState(true)
   const [working, setWorking] = useState(false)
   const [reload, setReload] = useState(0)
@@ -263,6 +269,7 @@ export default function OrdersDetails({
       }
 
       setSuccess('Produkt został dodany do zamówienia.')
+      setView('items')
       setQuantity('1')
       setReload(value => value + 1)
     } catch (err) {
@@ -323,6 +330,7 @@ export default function OrdersDetails({
       const updated = (await response.json()) as Order
 
       setOrder(updated)
+      setView('data')
       setSuccess(
         `Zamówienie ${updated.number} zostało zwolnione do kompletacji.`,
       )
@@ -357,6 +365,12 @@ export default function OrdersDetails({
 
       {!loading && order && (
         <>
+          <ScreenTabs active={view} disabled={working} tabs={[
+            { id: 'data', label: 'Dane i realizacja' },
+            { id: 'items', label: `Pozycje (${items.length})` },
+            ...(canAdd ? [{ id: 'add', label: 'Dodaj pozycję' }] : []),
+          ]} />
+          {view === 'data' && (
           <div className="receipt-summary-grid">
             <div className="receipt-summary-card">
               <span>Numer</span><strong>{order.number}</strong>
@@ -377,7 +391,9 @@ export default function OrdersDetails({
               <span>Pozycji</span><strong>{items.length}</strong>
             </div>
           </div>
+          )}
 
+          {view === 'items' && <>
           <div className="receipt-items-header">
             <h3>Produkty w zamówieniu</h3>
           </div>
@@ -398,7 +414,7 @@ export default function OrdersDetails({
                   </tr>
                 </thead>
                 <tbody>
-                  {items.map(item => (
+                  {itemPage.rows.map(item => (
                     <tr key={item.id}>
                       <td><strong>{item.productCode}</strong></td>
                       <td>{item.productName}</td>
@@ -414,8 +430,10 @@ export default function OrdersDetails({
               </table>
             </div>
           )}
+          <PageNavigation page={itemPage.page} pages={itemPage.pages} onPage={itemPage.setPage} />
+          </>}
 
-          {canAdd && (
+          {view === 'add' && canAdd && (
             <form className="receipt-editor" onSubmit={event => void addItem(event)}>
               <h3>Dodaj produkt do zamówienia</h3>
 
@@ -472,7 +490,7 @@ export default function OrdersDetails({
             </form>
           )}
 
-          {order.status === 'Draft' && (
+          {view === 'data' && order.status === 'Draft' && (
             <div className="receipt-confirm-section">
               <div>
                 <h3>Zwolnienie do kompletacji</h3>
@@ -497,7 +515,7 @@ export default function OrdersDetails({
             </div>
           )}
 
-          {order.status === 'Released' && (
+          {view === 'data' && order.status === 'Released' && (
             <div className="receipt-completed">
               <strong>Zamówienie przekazane do kompletacji.</strong>
               <p>
@@ -506,7 +524,7 @@ export default function OrdersDetails({
             </div>
           )}
 
-          {(
+          {view === 'data' && (
             order.status === 'Released' ||
             order.status === 'Completed' ||
             order.status === 'Shipped'

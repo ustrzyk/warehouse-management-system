@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import ScreenTabs from '../shared/ScreenTabs'
+import { useScreenView } from '../shared/useScreenView'
 import OrderPickingPanel from './OrderPickingPanel'
 import { readApiError, formatDate } from '../shared/goodsReceiptsApi'
 import type { Order } from './OrdersPage'
@@ -38,6 +40,7 @@ export default function OrderPickingRoute({
   onUnauthorized,
 }: Props) {
   const { id } = useParams()
+  const [view] = useScreenView('progress')
   const orderId = Number(id)
 
   const validId =
@@ -51,6 +54,7 @@ export default function OrderPickingRoute({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
+  const [picking, setPicking] = useState(false)
 
   function refresh() {
     setRefreshKey(value => value + 1)
@@ -231,6 +235,14 @@ export default function OrderPickingRoute({
 
         {currentOrder && (
           <>
+            <ScreenTabs active={view} disabled={picking} tabs={[
+              { id: 'data', label: 'Dane zamówienia' },
+              { id: 'progress', label: 'Postęp' },
+              ...(currentOrder.status === 'Released' && canPick
+                ? [{ id: 'pick', label: 'Pobierz towar' }] : []),
+              { id: 'history', label: 'Historia pobrań' },
+            ]} />
+            {view === 'data' && (
             <div className="receipt-summary-grid">
               <div className="receipt-summary-card">
                 <span>Numer zamówienia</span>
@@ -268,6 +280,7 @@ export default function OrderPickingRoute({
                 <strong>{items.length}</strong>
               </div>
             </div>
+            )}
 
             {currentOrder.status === 'Draft' && (
               <div className="receipt-empty-items">
@@ -290,6 +303,7 @@ export default function OrderPickingRoute({
                 refreshKey={refreshKey}
                 onUnauthorized={onUnauthorized}
                 onChanged={refresh}
+                onBusyChange={setPicking}
               />
             )}
           </>

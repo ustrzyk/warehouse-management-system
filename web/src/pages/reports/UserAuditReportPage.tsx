@@ -1,3 +1,5 @@
+import ReportNavigation from './ReportNavigation'
+import { useScreenView } from '../shared/useScreenView'
 
 import {
   useEffect,
@@ -61,7 +63,7 @@ type Snapshot = {
 
 const MAX_ROWS = 5000
 const PAGE_SIZE = 100
-const PREVIEW_SIZE = 25
+const PREVIEW_SIZE = 5
 
 const emptyFilters: Filters = {
   eventType: '',
@@ -471,6 +473,7 @@ export default function UserAuditReportPage({
   token,
   onUnauthorized,
 }: Props) {
+  const [view, setView] = useScreenView('filters')
   const [form, setForm] =
     useState<Filters>({ ...emptyFilters })
 
@@ -627,6 +630,7 @@ export default function UserAuditReportPage({
     setSnapshot(null)
     setLoading(true)
 
+    setView('results')
     setFilters({
       ...form,
       search: form.search.trim(),
@@ -721,7 +725,7 @@ export default function UserAuditReportPage({
   ]
 
   return (
-    <div className="wms-report-page wms-document-report">
+    <div className="wms-report-page wms-document-report wms-user-audit-report">
       <section className="panel">
 
         <div className="panel-heading">
@@ -744,22 +748,9 @@ export default function UserAuditReportPage({
           </button>
         </div>
 
-        <div className="wms-document-report-links">
-          <Link
-            className="button-secondary"
-            to="/users"
-          >
-            Użytkownicy
-          </Link>
+        <ReportNavigation active={view} />
 
-          <Link
-            className="button-secondary"
-            to="/reports/logistic-unit-events"
-          >
-            Audyt magazynowy
-          </Link>
-        </div>
-
+        {view === 'filters' && <>
         <p className="wms-report-info">
           Raport zawiera dane poufne i jest dostępny tylko dla administratora.
         </p>
@@ -910,6 +901,7 @@ export default function UserAuditReportPage({
             </button>
           </div>
         </form>
+        </>}
 
         {[filterError, error, exportError]
           .filter(Boolean)
@@ -923,6 +915,7 @@ export default function UserAuditReportPage({
             </div>
           ))}
 
+        {view === 'results' && <>
         <div
           className="wms-report-summary"
           aria-live="polite"
@@ -1115,6 +1108,7 @@ export default function UserAuditReportPage({
               )}
             </>
           )}
+      </>}
       </section>
     </div>
   )

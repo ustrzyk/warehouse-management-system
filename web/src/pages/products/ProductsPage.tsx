@@ -37,7 +37,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 8
 
 export default function ProductsPage({
   token,

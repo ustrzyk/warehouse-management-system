@@ -1,3 +1,5 @@
+import ReportNavigation from './ReportNavigation'
+import { useScreenView } from '../shared/useScreenView'
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   fetchAllPages,
@@ -34,7 +36,7 @@ type ReportSnapshot = {
 
 const emptyFilters: Filters = { warehouseId: '', search: '' }
 const PAGE_SIZE = 100
-const PREVIEW_SIZE = 25
+const PREVIEW_SIZE = 5
 const MAX_REPORT_ROWS = 5000
 
 function validRow(item: AvailabilityRow): boolean {
@@ -151,6 +153,7 @@ export default function StockReportPage({
   token,
   onUnauthorized,
 }: Props) {
+  const [view, setView] = useScreenView('filters')
   const [warehouses, setWarehouses] = useState<Warehouse[]>([])
   const [warehouseError, setWarehouseError] = useState<string | null>(null)
   const [form, setForm] = useState<Filters>(emptyFilters)
@@ -258,6 +261,7 @@ export default function StockReportPage({
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setView('results')
     setFilters({
       warehouseId: form.warehouseId,
       search: form.search.trim(),
@@ -336,6 +340,8 @@ export default function StockReportPage({
           </button>
         </div>
 
+        <ReportNavigation active={view} />
+        {view === 'filters' && <>
         <p className="wms-report-info">
           Zapotrzebowanie to ilości jeszcze niepobrane do zamówień
           w kompletacji, dlatego wolny zapas może być ujemny.
@@ -399,6 +405,7 @@ export default function StockReportPage({
             </button>
           </div>
         </form>
+        </>}
 
         {error && (
           <div role="alert" className="error-message">{error}</div>
@@ -409,6 +416,7 @@ export default function StockReportPage({
 
         {loading && <p>Generowanie raportu...</p>}
 
+        {view === 'results' && <>
         {!loading && snapshot && (
           <>
             <div className="wms-report-summary">
@@ -543,6 +551,7 @@ export default function StockReportPage({
             )}
           </>
         )}
+      </>}
       </section>
     </div>
   )

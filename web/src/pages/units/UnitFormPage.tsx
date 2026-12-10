@@ -208,7 +208,7 @@ export default function UnitFormPage({
         )
       }
 
-      navigate('/units', {
+      navigate(`/units/${saved.id}`, {
         replace: true,
         state: {
           notice:

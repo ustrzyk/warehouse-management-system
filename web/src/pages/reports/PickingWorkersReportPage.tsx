@@ -1,5 +1,6 @@
+import ReportNavigation from './ReportNavigation'
+import { useScreenView } from '../shared/useScreenView'
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
 import {
   fetchAllPages,
   readApiError,
@@ -51,7 +52,7 @@ type Snapshot = {
 
 const MAX_ROWS = 5000
 const PAGE_SIZE = 100
-const PREVIEW_SIZE = 25
+const PREVIEW_SIZE = 5
 const CHART_SIZE = 10
 
 const emptyFilters: Filters = {
@@ -328,6 +329,7 @@ export default function PickingWorkersReportPage({
   token,
   onUnauthorized,
 }: Props) {
+  const [view, setView] = useScreenView('filters')
   const [warehouses, setWarehouses] =
     useState<Warehouse[]>([])
 
@@ -495,6 +497,7 @@ export default function PickingWorkersReportPage({
     setLoading(true)
     setSnapshot(null)
 
+    setView('results')
     setFilters({
       ...form,
       userId: form.userId.trim(),
@@ -577,22 +580,9 @@ export default function PickingWorkersReportPage({
           </button>
         </div>
 
-        <div className="wms-document-report-links">
-          <Link
-            className="button-secondary"
-            to="/reports/picking"
-          >
-            Raport kompletacji
-          </Link>
+        <ReportNavigation active={view} chart />
 
-          <Link
-            className="button-secondary"
-            to="/reports/picking-operations"
-          >
-            Operacje kompletacji
-          </Link>
-        </div>
-
+        {view === 'filters' && <>
         <p className="wms-report-info">
           Pobrania bez przypisanego pracownika nie są uwzględniane.
         </p>
@@ -703,6 +693,7 @@ export default function PickingWorkersReportPage({
             </button>
           </div>
         </form>
+        </>}
 
         {filterError && (
           <div className="error-message" role="alert">
@@ -722,37 +713,10 @@ export default function PickingWorkersReportPage({
           </div>
         )}
 
-        <div
-          className="wms-report-summary"
-          aria-live="polite"
-        >
-          <div>
-            <span>Pracownicy z operacjami</span>
-            <strong>
-              {loading ? '…' : snapshot ? rows.length : '—'}
-            </strong>
-          </div>
-
-          <div>
-            <span>Operacje kompletacji</span>
-            <strong>
-              {loading ? '…' : snapshot ? operationCount : '—'}
-            </strong>
-          </div>
-
-          <div>
-            <span>Średnia operacji na pracownika</span>
-            <strong>
-              {loading ? '…' : average === null
-                ? '—'
-                : average.toLocaleString('pl-PL', {
-                    maximumFractionDigits: 1,
-                  })}
-            </strong>
-          </div>
-        </div>
-
-        {!loading && !error && chartRows.length > 0 && (
+        {view === 'chart' && !loading && !error && chartRows.length === 0 && (
+          <p className="wms-report-empty">Brak danych dla wybranych filtrów.</p>
+        )}
+        {view === 'chart' && !loading && !error && chartRows.length > 0 && (
           <section className="wms-workers-chart">
             <h3>Liczba operacji według pracownika</h3>
 
@@ -792,6 +756,36 @@ export default function PickingWorkersReportPage({
             ))}
           </section>
         )}
+        {view === 'results' && <>
+        <div
+          className="wms-report-summary"
+          aria-live="polite"
+        >
+          <div>
+            <span>Pracownicy z operacjami</span>
+            <strong>
+              {loading ? '…' : snapshot ? rows.length : '—'}
+            </strong>
+          </div>
+
+          <div>
+            <span>Operacje kompletacji</span>
+            <strong>
+              {loading ? '…' : snapshot ? operationCount : '—'}
+            </strong>
+          </div>
+
+          <div>
+            <span>Średnia operacji na pracownika</span>
+            <strong>
+              {loading ? '…' : average === null
+                ? '—'
+                : average.toLocaleString('pl-PL', {
+                    maximumFractionDigits: 1,
+                  })}
+            </strong>
+          </div>
+        </div>
 
         <div className="wms-report-export">
           <div>
@@ -925,6 +919,7 @@ export default function PickingWorkersReportPage({
           </>
         )}
 
+      </>}
       </section>
     </div>
   )

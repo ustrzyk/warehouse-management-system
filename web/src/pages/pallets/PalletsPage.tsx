@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import ScreenTabs from '../shared/ScreenTabs'
+import PageNavigation from '../shared/PageNavigation'
+import { useScreenView } from '../shared/useScreenView'
+import { usePagination } from '../shared/usePagination'
 import PalletMovementsPanel from './PalletMovementsPanel.tsx'
 import PalletEventsPanel from './PalletEventsPanel'
 import './PalletsPage.css'
@@ -68,7 +72,7 @@ type Props = {
   view?: 'list' | 'create' | 'details'
 }
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 8
 const LOOKUP_SIZE = 100
 
 function statusLabel(status: string): string {
@@ -124,6 +128,7 @@ export default function PalletsPage({
   const navigate = useNavigate()
   const { id } = useParams()
   const routeLocation = useLocation()
+  const [section, setSection] = useScreenView()
 
   const palletId = Number(id)
   const validPalletId =
@@ -155,6 +160,7 @@ export default function PalletsPage({
 
   const [selectedPallet, setSelectedPallet] = useState<Pallet | null>(null)
   const [items, setItems] = useState<PalletItem[]>([])
+  const itemPage = usePagination(items)
   const [detailsLoading, setDetailsLoading] = useState(false)
   const [detailsError, setDetailsError] = useState<string | null>(null)
   const [detailsReload, setDetailsReload] = useState(0)
@@ -188,6 +194,7 @@ export default function PalletsPage({
   const [locationsError, setLocationsError] = useState<string | null>(null)
   const [locationId, setLocationId] = useState(0)
   const [working, setWorking] = useState(false)
+  const [movementWorking, setMovementWorking] = useState(false)
 
   // Zawartosc palety z przyjecia jest tylko do odczytu.
   const canAddItems =
@@ -570,6 +577,7 @@ export default function PalletsPage({
         throw new Error(await apiError(response, 'Nie udało się dodać produktu'))
       }
       setSuccess('Pozycja została dodana do palety.')
+      setSection('items')
       setProductId(0)
       setBatchId(0)
       setQuantity('1')
@@ -648,6 +656,7 @@ export default function PalletsPage({
         throw new Error(await apiError(response, 'Nie udało się odłożyć palety'))
       }
       setSuccess(`Paleta ${selectedPallet.code} została odłożona na ${location.code}.`)
+      setSection('data')
       setLocationId(0)
       refreshDetails()
     } catch (err) {
@@ -885,6 +894,18 @@ export default function PalletsPage({
           )}
           {!detailsLoading && selectedPallet && (
             <>
+              <ScreenTabs active={section} disabled={working || movementWorking} tabs={[
+                { id: 'data', label: 'Dane' },
+                { id: 'items', label: `Pozycje (${items.length})` },
+                ...(canAddItems ? [{ id: 'add', label: 'Dodaj pozycję' }] : []),
+                ...(selectedPallet.status === 'Created' && canCreatePallets && items.length > 0
+                  ? [{ id: 'store', label: 'Odłóż paletę' }] : []),
+                ...(selectedPallet.status === 'Stored' && canCreatePallets
+                  ? [{ id: 'move', label: 'Przenieś paletę' }] : []),
+                { id: 'movements', label: 'Przesunięcia' },
+                ...(canViewPalletAudit ? [{ id: 'history', label: 'Historia' }] : []),
+              ]} />
+              {section === 'data' && (
               <div className="pallet-details-grid">
                 <div className="pallet-detail-card"><span>Numer LE</span>
                   <strong>{selectedPallet.code}</strong></div>
@@ -895,7 +916,9 @@ export default function PalletsPage({
                 <div className="pallet-detail-card"><span>Data utworzenia</span>
                   <strong>{formatDate(selectedPallet.createdAtUtc)}</strong></div>
               </div>
+              )}
 
+              {section === 'items' && <>
               <div className="pallet-items-heading"><h3>Zawartość palety</h3>
                 <p>Liczba pozycji: {items.length}</p></div>
               {items.length === 0 ? (
@@ -905,7 +928,7 @@ export default function PalletsPage({
                   <table className="data-table">
                     <thead><tr><th>Kod produktu</th><th>Nazwa</th>
                       <th>Partia</th><th>Ilość</th></tr></thead>
-                    <tbody>{items.map(item => (
+                    <tbody>{itemPage.rows.map(item => (
                       <tr key={item.id}>
                         <td><strong>{item.productCode}</strong></td>
                         <td>{item.productName}</td>
@@ -918,13 +941,15 @@ export default function PalletsPage({
                   </table>
                 </div>
               )}
+              <PageNavigation page={itemPage.page} pages={itemPage.pages} onPage={itemPage.setPage} />
+              </>}
 
-              {selectedPallet.status === 'Created' && !canCreatePallets && (
+              {section === 'data' && selectedPallet.status === 'Created' && !canCreatePallets && (
                 <p className="pallet-next-step">Nie masz uprawnień do dodawania
                   produktów i odkładania palet.</p>
               )}
 
-              {selectedPallet.status === 'Created' && canCreatePallets && (
+              {(section === 'add' || section === 'store') && selectedPallet.status === 'Created' && canCreatePallets && (
                 <div className="pallet-workflow">
                   {selectedPallet.isGeneratedByGoodsReceipt && (
                     <p className="pallet-next-step">
@@ -932,9 +957,9 @@ export default function PalletsPage({
                       zawartości nie można zmieniać. Można ją odłożyć na lokalizację.
                     </p>
                   )}
-                  {canAddItems && (
+                  {section === 'add' && canAddItems && (
                   <div className="pallet-workflow-section">
-                    <h3>1. Dodaj produkt do palety</h3>
+                    <h3>Dodaj produkt do palety</h3>
                     <p className="pallet-hint">Wybierz produkt, partię (jeśli dotyczy)
                       i ilość.</p>
                     <form className="pallet-filters" onSubmit={event => {
@@ -994,9 +1019,9 @@ export default function PalletsPage({
                   </div>
                   )}
 
-                  {items.length > 0 && (
+                  {section === 'store' && items.length > 0 && (
                     <div className="pallet-workflow-section">
-                      <h3>{canAddItems ? '2.' : '1.'} Odłóż paletę na lokalizację</h3>
+                      <h3>Odłóż paletę na lokalizację</h3>
                       <p className="pallet-hint">Po odłożeniu nie będzie można
                         dodawać do palety nowych pozycji.</p>
                       <form className="pallet-filters" onSubmit={event => {
@@ -1041,24 +1066,27 @@ export default function PalletsPage({
                 </div>
               )}
 
-              {selectedPallet.status !== 'Created' && (
+              {section === 'data' && selectedPallet.status !== 'Created' && (
                 <p className="pallet-next-step">Do tej palety nie można już
                   dodawać pozycji.</p>
               )}
 
-              <PalletMovementsPanel
+              {(section === 'move' || section === 'movements') && <PalletMovementsPanel
                 key={selectedPallet.id}
+                view={section === 'move' ? 'move' : 'history'}
+                onBusyChange={setMovementWorking}
                 token={token}
                 pallet={selectedPallet}
                 canMove={canCreatePallets}
                 onUnauthorized={onUnauthorized}
                 onMoved={() => {
                   setSuccess(`Paleta ${selectedPallet.code} została przesunięta.`)
+                  setSection('data')
                   refreshDetails()
                 }}
-              />
+              />}
 
-              {canViewPalletAudit && (
+              {section === 'history' && canViewPalletAudit && (
                 <PalletEventsPanel
                   key={`audit-${selectedPallet.id}`}
                   token={token}

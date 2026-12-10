@@ -15,6 +15,8 @@ import {
   type UserRole,
 } from './usersApi'
 import UserSecurityPanel from './UserSecurityPanel'
+import ScreenTabs from '../shared/ScreenTabs'
+import { useScreenView } from '../shared/useScreenView'
 import '../receipts/GoodsReceiptsPage.css'
 
 type Props = {
@@ -33,6 +35,7 @@ export default function UserDetailsPage({
   const { id } = useParams()
   const navigate = useNavigate()
   const route = useLocation()
+  const [view] = useScreenView('role')
 
   const validId =
     typeof id === 'string' && id.trim().length > 0
@@ -350,6 +353,7 @@ export default function UserDetailsPage({
 
         {!loading && !loadError && account && (
           <>
+            {mode === 'view' && (
             <div className="receipt-summary-grid">
               <div className="receipt-summary-card">
                 <span>Imię i nazwisko</span>
@@ -394,6 +398,7 @@ export default function UserDetailsPage({
                 <strong>{account.id}</strong>
               </div>
             </div>
+            )}
 
             {isOwnAccount && (
               <p className="receipt-hint">
@@ -404,6 +409,13 @@ export default function UserDetailsPage({
 
             {mode === 'edit' && !isOwnAccount && (
               <>
+                <ScreenTabs active={view} disabled={working || securityWorking} tabs={[
+                  { id: 'role', label: 'Rola' },
+                  { id: 'status', label: 'Status konta' },
+                  { id: 'password', label: 'Hasło tymczasowe' },
+                  { id: 'sessions', label: 'Blokada i sesje' },
+                ]} />
+                {view === 'role' && (
                 <div className="receipt-editor">
                   <h3>Zmiana roli</h3>
 
@@ -469,7 +481,9 @@ export default function UserDetailsPage({
                     </button>
                   </div>
                 </div>
+                )}
 
+                {view === 'status' && (
                 <div className="receipt-editor">
                   <h3>Status konta</h3>
 
@@ -502,9 +516,11 @@ export default function UserDetailsPage({
                     </button>
                   </div>
                 </div>
+                )}
 
-                <UserSecurityPanel
+                {(view === 'password' || view === 'sessions') && <UserSecurityPanel
                   key={account.id}
+                  view={view}
                   account={account}
                   token={token}
                   disabled={
@@ -525,7 +541,7 @@ export default function UserDetailsPage({
                       },
                     })
                   }}
-                />
+                />}
 
                 {uncertainAction && (
                   <div className="error-message" role="alert">

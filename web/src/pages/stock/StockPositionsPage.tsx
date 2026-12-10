@@ -39,7 +39,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 5
 
 const emptyFilters: Filters = {
   warehouseId: '',
@@ -289,7 +289,7 @@ export default function StockPositionsPage({
   const positions = data?.items ?? []
 
   return (
-    <div className="receipts-page">
+    <div className="receipts-page stock-positions-page">
       <section className="panel">
         <div className="panel-heading">
           <div>

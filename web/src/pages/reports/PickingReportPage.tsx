@@ -1,3 +1,5 @@
+import ReportNavigation from './ReportNavigation'
+import { useScreenView } from '../shared/useScreenView'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import {
@@ -50,7 +52,7 @@ type Snapshot = {
 
 const MAX_ROWS = 5000
 const PAGE_SIZE = 100
-const PREVIEW_SIZE = 25
+const PREVIEW_SIZE = 5
 
 const emptyFilters: Filters = {
   warehouseId: '',
@@ -259,6 +261,7 @@ export default function PickingReportPage({
   token,
   onUnauthorized,
 }: Props) {
+  const [view, setView] = useScreenView('filters')
   const [warehouses, setWarehouses] =
     useState<Warehouse[]>([])
 
@@ -427,6 +430,7 @@ export default function PickingReportPage({
       return
     }
 
+    setView('results')
     setFilters({
       ...form,
       search: form.search.trim(),
@@ -479,27 +483,9 @@ export default function PickingReportPage({
           </button>
         </div>
 
-        <div className="wms-document-report-links">
-          <Link className="button-secondary" to="/reports/stock">
-            Raport dostępności
-          </Link>
+        <ReportNavigation active={view} />
 
-          <Link className="button-secondary" to="/reports/receipts">
-            Raport przyjęć
-          </Link>
-
-          <Link className="button-secondary" to="/reports/shipments">
-            Raport wysyłek
-          </Link>
-
-          <Link
-            className="button-secondary"
-            to="/reports/picking-operations"
-          >
-            Operacje kompletacji
-          </Link>
-        </div>
-
+        {view === 'filters' && <>
         <p className="wms-report-info">
           Daty dotyczą zwolnienia zamówienia do kompletacji. Czas realizacji
           liczony jest od zwolnienia do skompletowania zamówienia.
@@ -629,6 +615,7 @@ export default function PickingReportPage({
             </button>
           </div>
         </form>
+        </>}
 
         {error && (
           <div className="error-message" role="alert">
@@ -642,6 +629,7 @@ export default function PickingReportPage({
           </div>
         )}
 
+        {view === 'results' && <>
         <div className="wms-report-summary" aria-live="polite">
           <div>
             <span>Zamówienia</span>
@@ -794,6 +782,7 @@ export default function PickingReportPage({
           </>
         )}
 
+      </>}
       </section>
     </div>
   )

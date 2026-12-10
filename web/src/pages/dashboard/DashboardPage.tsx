@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import ScreenTabs from '../shared/ScreenTabs'
+import { useScreenView } from '../shared/useScreenView'
 import {
   formatDate,
   readApiError,
@@ -96,6 +98,7 @@ export default function DashboardPage({
   const [warning, setWarning] = useState<string | null>(null)
   const [updatedAt, setUpdatedAt] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
+  const [view] = useScreenView('overview')
 
   const isAdministrator =
     user.roles.includes('Administrator')
@@ -123,11 +126,11 @@ export default function DashboardPage({
           ),
           fetchDashboardPage<Order>(
             '/api/warehouse-orders',
-            1, 6, token, controller.signal,
+            1, 3, token, controller.signal,
           ),
           fetchDashboardPage<Order>(
             '/api/warehouse-orders',
-            2, 5, token, controller.signal,
+            2, 3, token, controller.signal,
           ),
           fetchDashboardPage<Order>(
             '/api/warehouse-orders',
@@ -135,7 +138,7 @@ export default function DashboardPage({
           ),
           fetchDashboardPage<GoodsReceipt>(
             '/api/goods-receipts',
-            0, 5, token, controller.signal,
+            0, 3, token, controller.signal,
           ),
         ] as const)
 
@@ -276,6 +279,11 @@ export default function DashboardPage({
         </div>
       )}
 
+      <ScreenTabs active={view} tabs={[
+        { id: 'overview', label: 'Przegląd' },
+        { id: 'shortcuts', label: 'Szybki dostęp' },
+      ]} />
+      {view === 'overview' && <>
       <div className="dashboard-kpi-grid">
         {indicators.map(indicator => (
           <Link
@@ -484,10 +492,12 @@ export default function DashboardPage({
         </section>
       </div>
 
+      </>}
+
+      {view === 'shortcuts' && <>
       <div className="dashboard-section-heading">
         <h2>Szybki dostęp</h2>
       </div>
-
       <nav
         className="dashboard-shortcuts"
         aria-label="Szybki dostęp do modułów"
@@ -499,6 +509,7 @@ export default function DashboardPage({
           </Link>
         ))}
       </nav>
+      </>}
     </div>
   )
 }

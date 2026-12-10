@@ -1,3 +1,5 @@
+import ReportNavigation from './ReportNavigation'
+import { useScreenView } from '../shared/useScreenView'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import {
@@ -69,7 +71,7 @@ type Snapshot = {
 
 const MAX_REPORT_ROWS = 5000
 const PAGE_SIZE = 100
-const PREVIEW_SIZE = 25
+const PREVIEW_SIZE = 5
 const emptyFilters: Filters = {
   warehouseId: '', search: '', status: '', dateFrom: '', dateTo: '',
 }
@@ -243,6 +245,7 @@ function buildReport(
 }
 
 export default function DocumentReportsPage({ kind, token, onUnauthorized }: Props) {
+  const [view, setView] = useScreenView('filters')
   const [warehouses, setWarehouses] = useState<Warehouse[]>([])
   const [warehouseError, setWarehouseError] = useState<string | null>(null)
   const [form, setForm] = useState<Filters>(emptyFilters)
@@ -314,6 +317,7 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
       setError('Data początkowa nie może być późniejsza niż końcowa.')
       return
     }
+    setView('results')
     setFilters({ ...form, search: form.search.trim() })
     setReload(current => current + 1)
   }
@@ -358,12 +362,9 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
           </button>
         </div>
 
-        <div className="wms-document-report-links" aria-label="Raporty operacyjne">
-          <Link className="button-secondary" to="/reports/receipts">Raport przyjęć</Link>
-          <Link className="button-secondary" to="/reports/shipments">Raport wysyłek</Link>
-          <Link className="button-secondary" to="/reports/stock">Raport dostępności</Link>
-        </div>
+        <ReportNavigation active={view} />
 
+        {view === 'filters' && <>
         <p className="wms-report-info">
           Daty dotyczą dnia utworzenia dokumentu. Eksport obejmuje
           wszystkie znalezione wiersze, nie tylko bieżącą stronę.
@@ -415,10 +416,12 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
               onClick={clearFilters}>Wyczyść</button>
           </div>
         </form>
+        </>}
 
         {error && <div className="error-message" role="alert">{error}</div>}
         {exportError && <div className="error-message" role="alert">{exportError}</div>}
 
+        {view === 'results' && <>
         <div className="wms-report-summary" aria-live="polite">
           <div><span>Dokumenty</span><strong>{loading ? '…' : rows.length}</strong></div>
           <div><span>{kind === 'receipts' ? 'Przyjęte' : 'Wysłane'}</span>
@@ -473,6 +476,7 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
             </div>}
           </>
         )}
+      </>}
       </section>
     </div>
   )

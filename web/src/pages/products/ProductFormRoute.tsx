@@ -80,8 +80,8 @@ export default function ProductFormRoute({
           token={token}
           onUnauthorized={onUnauthorized}
           onCancel={() => navigate('/products')}
-          onSaved={() => {
-            navigate('/products', {
+          onSaved={id => {
+            navigate(`/products/${id}`, {
               replace: true,
               state: {
                 notice: 'Produkt został pomyślnie dodany.',

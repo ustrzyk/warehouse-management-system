@@ -24,7 +24,7 @@ type Props = {
 
 type SortBy = 'code' | 'name' | 'symbol'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 8
 
 export default function UnitsOfMeasurePage({
   token,
@@ -437,7 +437,7 @@ export default function UnitsOfMeasurePage({
             <tbody>
               {data.items.map(unit => (
                 <tr key={unit.id}>
-                  <td><strong>{unit.code}</strong></td>
+                  <td><Link to={`/units/${unit.id}`}><strong>{unit.code}</strong></Link></td>
                   <td>{unit.name}</td>
                   <td>{unit.symbol}</td>
                   <td>
@@ -488,7 +488,7 @@ export default function UnitsOfMeasurePage({
                         </button>
                       </div>
                     ) : (
-                      <span>Podgląd</span>
+                      <Link to={`/units/${unit.id}`} className="button-secondary">Szczegóły</Link>
                     )}
                   </td>
                 </tr>

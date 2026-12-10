@@ -17,6 +17,7 @@ type SecurityAction =
   | 'revoke-sessions'
 
 type Props = {
+  view: 'password' | 'sessions'
   account: UserAccount
   token: string
   disabled: boolean
@@ -27,6 +28,7 @@ type Props = {
 }
 
 export default function UserSecurityPanel({
+  view,
   account,
   token,
   disabled,
@@ -254,7 +256,7 @@ export default function UserSecurityPanel({
         </div>
       )}
 
-      <form
+      {view === 'password' && <form
         className="user-security-section"
         onSubmit={resetPassword}
       >
@@ -358,8 +360,9 @@ export default function UserSecurityPanel({
             Wyczyść
           </button>
         </div>
-      </form>
+      </form>}
 
+      {view === 'sessions' && <>
       <div className="user-security-section">
         <h4>Odblokowanie konta</h4>
 
@@ -393,6 +396,7 @@ export default function UserSecurityPanel({
           Unieważnij wszystkie sesje
         </button>
       </div>
+      </>}
     </div>
   )
 }

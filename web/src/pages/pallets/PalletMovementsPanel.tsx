@@ -42,14 +42,16 @@ type PagedResult<T> = {
 type ApiProblem = { detail?: string }
 
 type Props = {
+  view: 'move' | 'history'
   token: string
   pallet: PalletSummary
   canMove: boolean
   onUnauthorized: () => void
   onMoved: () => void
+  onBusyChange: (busy: boolean) => void
 }
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 5
 const LOOKUP_SIZE = 100
 
 function formatDate(value: string): string {
@@ -76,11 +78,13 @@ async function apiError(
 }
 
 export default function PalletMovementsPanel({
+  view,
   token,
   pallet,
   canMove,
   onUnauthorized,
   onMoved,
+  onBusyChange,
 }: Props) {
   const [warehouseId, setWarehouseId] = useState<number | null>(null)
   const [warehouseLoading, setWarehouseLoading] = useState(false)
@@ -310,6 +314,7 @@ export default function PalletMovementsPanel({
     )) return
 
     setMoving(true)
+    onBusyChange(true)
     setMoveError(null)
     setSuccess(null)
     try {
@@ -346,6 +351,7 @@ export default function PalletMovementsPanel({
       )
     } finally {
       setMoving(false)
+      onBusyChange(false)
     }
   }
 
@@ -356,19 +362,19 @@ export default function PalletMovementsPanel({
     <section className="pallet-movements">
       <div className="pallet-movements-heading">
         <div>
-          <h3>Przesunięcia i historia palety</h3>
+          <h3>{view === 'move' ? 'Przesunięcie palety' : 'Historia przesunięć'}</h3>
         </div>
-        <button
+        {view === 'history' && <button
           type="button"
           className="button-secondary"
           onClick={() => setHistoryReload(value => value + 1)}
           disabled={historyLoading}
         >
           Odśwież historię
-        </button>
+        </button>}
       </div>
 
-      {canMoveNow && (
+      {view === 'move' && canMoveNow && (
         <form className="pallet-move-form" onSubmit={event => void movePallet(event)}>
           <h4>Przenieś paletę na inną lokalizację</h4>
           <p className="pallet-move-hint">
@@ -460,7 +466,7 @@ export default function PalletMovementsPanel({
         </form>
       )}
 
-      {!canMoveNow && (
+      {view === 'move' && !canMoveNow && (
         <p className="pallet-move-hint">
           {pallet.status === 'Stored' && !canMove
             ? 'Nie masz uprawnień do przesuwania palet.'
@@ -468,7 +474,7 @@ export default function PalletMovementsPanel({
         </p>
       )}
 
-      <div className="pallet-movement-history">
+      {view === 'history' && <div className="pallet-movement-history">
         <h4>Historia przesunięć</h4>
         <div className="results-info" aria-live="polite">
           {historyLoading
@@ -533,7 +539,7 @@ export default function PalletMovementsPanel({
             </div>
           </div>
         )}
-      </div>
+      </div>}
     </section>
   )
 }

@@ -7,6 +7,8 @@ import {
 } from 'react'
 import './ProductCreateForm.css'
 import { readApiError } from '../shared/goodsReceiptsApi'
+import ScreenTabs from '../shared/ScreenTabs'
+import { useScreenView } from '../shared/useScreenView'
 
 type LookupItem = {
   id: number
@@ -23,7 +25,7 @@ type PagedResult<T> = {
 
 type Props = {
   token: string
-  onSaved: () => void
+  onSaved: (id: number) => void
   onCancel: () => void
   onUnauthorized: () => void
 }
@@ -94,7 +96,9 @@ export default function ProductCreateForm({
   const [lookupReload, setLookupReload] = useState(0)
 
   // Szybkie dodawanie kategorii.
-  const [showCategoryForm, setShowCategoryForm] = useState(false)
+  const [view, setView] = useScreenView('product')
+  const showCategoryForm = view === 'category'
+  const [uncertainSave, setUncertainSave] = useState(false)
   const [newCategoryCode, setNewCategoryCode] = useState('')
   const [newCategoryName, setNewCategoryName] = useState('')
   const [newCategoryDescription, setNewCategoryDescription] = useState('')
@@ -247,7 +251,7 @@ export default function ProductCreateForm({
       setNewCategoryCode('')
       setNewCategoryName('')
       setNewCategoryDescription('')
-      setShowCategoryForm(false)
+      setView('product')
 
       setCategorySuccess(
         `Dodano kategorię "${created.name}" i wybrano ją dla produktu.`,
@@ -258,7 +262,7 @@ export default function ProductCreateForm({
           'Nie wiadomo, czy kategoria została zapisana. ' +
           'Odśwież listę kategorii i sprawdź, zanim spróbujesz ponownie.',
         )
-        setShowCategoryForm(false)
+        setView('product')
       } else {
         setCategoryError(
           err instanceof Error
@@ -277,6 +281,7 @@ export default function ProductCreateForm({
 
     if (
       mutationPending.current ||
+      uncertainSave ||
       loading ||
       showCategoryForm
     ) {
@@ -299,6 +304,7 @@ export default function ProductCreateForm({
 
     mutationPending.current = true
     setSaving(true)
+    let productSaved = false
 
     try {
       const response = await fetch('/api/products', {
@@ -337,12 +343,27 @@ export default function ProductCreateForm({
         )
       }
 
-      onSaved()
+      productSaved = true
+      setUncertainSave(true)
+      const created: unknown = await response.json()
+      if (
+        typeof created !== 'object' ||
+        created === null ||
+        !('id' in created) ||
+        typeof created.id !== 'number' ||
+        !Number.isSafeInteger(created.id) ||
+        created.id <= 0
+      ) {
+        throw new Error('Serwer nie zwrócił numeru nowego produktu.')
+      }
+      onSaved(created.id)
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Nieznany błąd zapisu.',
+        productSaved
+          ? 'Produkt został zapisany, ale nie można otworzyć jego szczegółów. Sprawdź go na liście produktów.'
+          : err instanceof Error
+            ? err.message
+            : 'Nieznany błąd zapisu.',
       )
     } finally {
       mutationPending.current = false
@@ -392,7 +413,11 @@ export default function ProductCreateForm({
         </p>
       )}
 
-      <div className="product-editor-actions">
+      <ScreenTabs active={view} disabled={saving || creatingCategory} tabs={[
+        { id: 'product', label: 'Produkt' },
+        { id: 'category', label: 'Nowa kategoria' },
+      ]} />
+      {view === 'product' && <div className="product-editor-actions">
         <button
           type="button"
           className="button-secondary"
@@ -402,21 +427,7 @@ export default function ProductCreateForm({
           Odśwież słowniki
         </button>
 
-        <button
-          type="button"
-          className="button-secondary"
-          disabled={disabled}
-          onClick={() => {
-            setShowCategoryForm(current => !current)
-            setCategoryError(null)
-            setCategorySuccess(null)
-          }}
-        >
-          {showCategoryForm
-            ? 'Zamknij dodawanie kategorii'
-            : '+ Nowa kategoria'}
-        </button>
-      </div>
+      </div>}
 
       {/* Osobny formularz, bez zagnieżdżania formularzy HTML. */}
       {showCategoryForm && (
@@ -479,7 +490,7 @@ export default function ProductCreateForm({
               type="button"
               className="button-secondary"
               disabled={creatingCategory}
-              onClick={() => setShowCategoryForm(false)}
+              onClick={() => setView('product')}
             >
               Anuluj
             </button>
@@ -497,7 +508,7 @@ export default function ProductCreateForm({
         </form>
       )}
 
-      <form onSubmit={handleSubmit}>
+      {view === 'product' && <form onSubmit={handleSubmit}>
         <div className="product-editor-grid">
           <div className="field">
             <label htmlFor="create-code">
@@ -616,6 +627,7 @@ export default function ProductCreateForm({
             className="button-primary"
             disabled={
               disabled ||
+              uncertainSave ||
               showCategoryForm ||
               !categories.length ||
               !units.length ||
@@ -626,7 +638,7 @@ export default function ProductCreateForm({
             {saving ? 'Zapisywanie...' : 'Zapisz produkt'}
           </button>
         </div>
-      </form>
+      </form>}
     </section>
   )
 }
