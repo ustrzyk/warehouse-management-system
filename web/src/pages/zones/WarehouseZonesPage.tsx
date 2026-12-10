@@ -362,7 +362,6 @@ export default function WarehouseZonesPage({
       <div className="panel-heading">
         <div>
           <h2>Strefy magazynowe</h2>
-          <p>Drugi poziom struktury magazynu.</p>
         </div>
 
         <div className="zones-heading-actions">

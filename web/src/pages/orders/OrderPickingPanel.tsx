@@ -219,8 +219,7 @@ export default function OrderPickingPanel({
 
       if (found.status !== 'Stored' || !found.storageLocationCode) {
         throw new Error(
-          'Ta paleta nie jest odłożona na lokalizacji. ' +
-          'Wymagany status: Stored.',
+          'Możesz użyć tylko palety odłożonej w magazynie.',
         )
       }
 
@@ -595,8 +594,6 @@ export default function OrderPickingPanel({
 
                   <p className="receipt-hint">
                     Pozostało do pobrania: {formatQty(remaining)}.
-                    System dodatkowo sprawdzi magazyn,
-                    partię i aktualny stan palety.
                   </p>
 
                   <div className="receipt-actions">
@@ -623,8 +620,7 @@ export default function OrderPickingPanel({
 
       {status === 'Released' && !canPick && (
         <p className="receipt-hint">
-          Potwierdzanie pobrań wymaga roli Administrator,
-          Manager lub WarehouseWorker.
+          Nie masz uprawnień do potwierdzania pobrań.
         </p>
       )}
 

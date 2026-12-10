@@ -442,9 +442,7 @@ export default function StorageLocationFormPage({
               ? 'Nowa lokalizacja składowania'
               : `Edycja lokalizacji ${location?.code ?? ''}`}
           </h2>
-          <p>
-            Lokalizacja należy do konkretnej strefy i magazynu.
-          </p>
+          <p>Pola oznaczone * są wymagane.</p>
         </div>
 
         <Link className="button-secondary" to={backPath}>
@@ -584,7 +582,6 @@ export default function StorageLocationFormPage({
 
           <p className="location-form-hint">
             Kod musi być unikalny w obrębie strefy.
-            Edycja nie przenosi lokalizacji do innej strefy.
           </p>
 
           <div className="location-form-actions">

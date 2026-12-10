@@ -294,9 +294,6 @@ export default function StockPositionsPage({
         <div className="panel-heading">
           <div>
             <h2>Stany magazynowe</h2>
-            <p>
-              Fizyczne ilości produktów na odłożonych paletach LE.
-            </p>
           </div>
 
           <button
@@ -310,11 +307,8 @@ export default function StockPositionsPage({
         </div>
 
         <div className="stock-info">
-          Wyświetlane są dodatnie stany produktów na paletach
-          w statusie Odłożona (Stored), znajdujących się
-          w aktywnych magazynach i lokalizacjach.
-          Nie odliczamy tu jeszcze ilości przypisanych
-          do zwolnionych zamówień.
+          Ilości na paletach odłożonych w aktywnych magazynach
+          i lokalizacjach. Nie uwzględniają zamówień w kompletacji.
         </div>
 
         {warehouseError && (

@@ -234,11 +234,6 @@ export default function UserSecurityPanel({
     <div className="receipt-editor user-security-panel">
       <h3>Bezpieczeństwo konta</h3>
 
-      <p className="receipt-hint">
-        Zarządzanie hasłem, blokadą logowania
-        oraz sesjami użytkownika.
-      </p>
-
       <div className="user-security-status">
         <span>Status hasła</span>
 
@@ -266,9 +261,8 @@ export default function UserSecurityPanel({
         <h4>Ustaw hasło tymczasowe</h4>
 
         <p className="receipt-hint">
-          Użytkownik będzie musiał zmienić hasło
-          przed rozpoczęciem pracy w systemie.
-          Dotychczasowe sesje przestaną działać.
+          Użytkownik zostanie wylogowany, a przy następnym
+          logowaniu ustawi własne hasło.
         </p>
 
         <div className="receipt-fields-grid">
@@ -370,9 +364,7 @@ export default function UserSecurityPanel({
         <h4>Odblokowanie konta</h4>
 
         <p className="receipt-hint">
-          Usuwa blokadę po nieudanych próbach logowania.
-          Nie aktywuje zdezaktywowanego konta
-          i nie zmienia hasła.
+          Zdejmuje blokadę po nieudanych próbach logowania.
         </p>
 
         <button
@@ -389,8 +381,7 @@ export default function UserSecurityPanel({
         <h4>Aktywne sesje użytkownika</h4>
 
         <p className="receipt-hint">
-          Unieważnia wcześniej wydane tokeny JWT.
-          Użytkownik będzie musiał ponownie się zalogować.
+          Użytkownik zostanie wylogowany ze wszystkich urządzeń.
         </p>
 
         <button

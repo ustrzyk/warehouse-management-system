@@ -139,7 +139,6 @@ export default function StorageLocationDetailsPage({
       <div className="panel-heading">
         <div>
           <h2>Szczegóły lokalizacji</h2>
-          <p>Aktualne dane lokalizacji składowania.</p>
         </div>
 
         <div className="location-heading-actions">

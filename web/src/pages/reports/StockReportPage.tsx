@@ -102,7 +102,7 @@ async function fetchCompleteReport(
       body.items.length > PAGE_SIZE ||
       !body.items.every(validRow)
     ) {
-      throw new Error('API zwróciło nieprawidłowe dane raportu.')
+      throw new Error('Serwer zwrócił nieprawidłowe dane raportu.')
     }
 
     if (body.totalCount > MAX_REPORT_ROWS) {
@@ -139,7 +139,7 @@ async function fetchCompleteReport(
     unique.size !== resultRows.length
   ) {
     throw new Error(
-      'Raport nie jest spójny między stronami API. ' +
+      'Dane zmieniły się w trakcie pobierania. ' +
       'Odśwież zestawienie.',
     )
   }
@@ -323,10 +323,7 @@ export default function StockReportPage({
         <div className="panel-heading">
           <div>
             <h2>Raport dostępności magazynowej</h2>
-            <p>
-              Aktualny stan fizyczny, niezrealizowane zapotrzebowanie
-              i wolny zapas według magazynu i artykułu.
-            </p>
+            <p>Stan fizyczny, zapotrzebowanie i wolny zapas.</p>
           </div>
 
           <button
@@ -340,10 +337,8 @@ export default function StockReportPage({
         </div>
 
         <p className="wms-report-info">
-          Zestawienie obejmuje stan palet odłożonych w aktywnych
-          lokalizacjach. Zapotrzebowanie to niezrealizowane ilości
-          zamówień o statusie Released. Wolny zapas może być ujemny.
-          Nie sumujemy ilości produktów o różnych jednostkach miary.
+          Zapotrzebowanie to ilości jeszcze niepobrane do zamówień
+          w kompletacji, dlatego wolny zapas może być ujemny.
         </p>
 
         {warehouseError && (
@@ -412,7 +407,7 @@ export default function StockReportPage({
           <div role="alert" className="error-message">{exportError}</div>
         )}
 
-        {loading && <p>Generowanie raportu z Warehouse API...</p>}
+        {loading && <p>Generowanie raportu...</p>}
 
         {!loading && snapshot && (
           <>
@@ -473,10 +468,8 @@ export default function StockReportPage({
             </div>
 
             <p className="wms-report-muted">
-              Eksport obejmuje wszystkie {rows.length} pozycji.
-              Tabela poniżej jest podzielona na strony wyłącznie
-              dla wygodniejszego przeglądania.
-              PDF zapiszesz przez opcję „Zapisz jako PDF” w oknie drukowania.
+              Eksport obejmuje wszystkie pozycje ({rows.length}).
+              PDF zapiszesz przez „Zapisz jako PDF” w oknie drukowania.
             </p>
 
             {rows.length === 0 ? (

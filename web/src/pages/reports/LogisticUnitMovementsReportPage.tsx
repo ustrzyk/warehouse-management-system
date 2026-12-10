@@ -246,7 +246,7 @@ async function loadMovements(
       !result.items.every(isValidRow)
     ) {
       throw new Error(
-        'API zwróciło nieprawidłowe dane raportu.',
+        'Serwer zwrócił nieprawidłowe dane raportu.',
       )
     }
 
@@ -276,7 +276,7 @@ async function loadMovements(
 
     if (result.items.length === 0) {
       throw new Error(
-        'Niekompletna odpowiedź API.',
+        'Niekompletna odpowiedź serwera.',
       )
     }
   }
@@ -581,9 +581,7 @@ export default function LogisticUnitMovementsReportPage({
           <div>
             <h2>Historia ruchów magazynowych</h2>
 
-            <p>
-              Analiza przemieszczeń jednostek logistycznych.
-            </p>
+            <p>Przesunięcia palet między lokalizacjami.</p>
           </div>
 
           <button
@@ -620,14 +618,8 @@ export default function LogisticUnitMovementsReportPage({
         </div>
 
         <p className="wms-report-info">
-          Raport przedstawia zarejestrowane
-          przemieszczenia palet między lokalizacjami.
-          Nie obejmuje pierwszego odłożenia palety
-          ani przyjęcia towaru.
-          Daty prezentowane są w lokalnej strefie
-          czasowej.
-          Kody stref, magazynów i palet pochodzą
-          z aktualnych danych słownikowych.
+          Pierwsze odłożenie palety po przyjęciu nie jest
+          liczone jako przesunięcie.
         </p>
 
         {warehouseError && (

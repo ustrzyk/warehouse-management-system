@@ -85,9 +85,9 @@ export default function GoodsReceiptDetails({
             )
           } else {
             setActionError(
-              `Po ponownym sprawdzeniu dokument ma status ${detail.status}. ` +
-              'Zatwierdzenie nie zostało potwierdzone. ' +
-              'Przed ponowieniem sprawdź przyczynę błędu.',
+              `Dokument ma status „${receiptStatus(detail.status)}”, ` +
+              'więc przyjęcie nie zostało zatwierdzone. ' +
+              'Sprawdź przyczynę błędu przed ponowieniem.',
             )
           }
         }
@@ -300,7 +300,6 @@ export default function GoodsReceiptDetails({
       <div className="panel-heading">
         <div>
           <h2>Szczegóły przyjęcia</h2>
-          <p>Pozycje dokumentu i zatwierdzanie przyjęcia.</p>
         </div>
         <button
           type="button"
@@ -396,7 +395,7 @@ export default function GoodsReceiptDetails({
                     placeholder="np. 10 lub 1,250" required disabled={working} />
                 </div>
               </div>
-              <p className="receipt-hint">Możesz podać maksymalnie trzy miejsca po przecinku. Ta sama kombinacja produktu i partii może wystąpić tylko raz.</p>
+              <p className="receipt-hint">Ilość może mieć najwyżej trzy miejsca po przecinku. Każdy produkt z daną partią można dodać tylko raz.</p>
               <div className="receipt-actions">
                 <button className="button-primary" type="submit" disabled={working ||
                   productsLoading || batchesLoading || !!productsError || !!batchesError || productId === 0}>
@@ -410,7 +409,7 @@ export default function GoodsReceiptDetails({
             <div className="receipt-confirm-section">
               <div>
                 <h3>Zatwierdzenie przyjęcia</h3>
-                <p>Zatwierdzenie tworzy paletę LE ze wszystkimi pozycjami. Nie można później dopisywać produktów do tego dokumentu.</p>
+                <p>Po zatwierdzeniu powstanie paleta LE z tymi pozycjami, a dokumentu nie będzie można już zmieniać.</p>
               </div>
               {canOperateLogistics && (
                 <button type="button" className="button-primary"
@@ -424,7 +423,7 @@ export default function GoodsReceiptDetails({
           {receipt.status === 'Received' && (
             <div className="receipt-completed">
               <strong>Przyjęcie zatwierdzone.</strong>
-              <p>Powiązana paleta: <strong>{formatReceiptPalletCode(receipt.id)}</strong> (ID: {receipt.logisticUnitId ?? '—'}). Znajdziesz ją w module „Palety LE”. Powstała ze statusem „Utworzona” i można ją odłożyć na lokalizację.</p>
+              <p>Utworzona paleta: <strong>{formatReceiptPalletCode(receipt.id)}</strong>. Znajdziesz ją w „Paletach LE”, skąd można ją odłożyć na lokalizację.</p>
             </div>
           )}
         </>

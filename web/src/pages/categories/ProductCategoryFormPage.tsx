@@ -220,7 +220,7 @@ export default function ProductCategoryFormPage({
     return (
       <section className="panel">
         <h2>Brak uprawnień</h2>
-        <p>Tworzenie i edycja kategorii wymaga roli Administrator lub Manager.</p>
+        <p>Kategoriami mogą zarządzać Administrator i Manager.</p>
         <Link className="button-secondary" to="/categories">
           Wróć do kategorii
         </Link>

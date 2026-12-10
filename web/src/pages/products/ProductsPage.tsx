@@ -173,7 +173,7 @@ export default function ProductsPage({
   // Dezaktywacja produktu
   async function handleDeactivate(product: Product) {
     const confirmed = window.confirm(
-      `Czy na pewno chcesz dezaktywować produkt ${product.code} — ${product.name}?\n\nProdukt pozostanie w bazie danych, ale będzie nieaktywny.`
+      `Dezaktywować produkt ${product.code} — ${product.name}?`
     )
 
     if (!confirmed) return
@@ -336,9 +336,6 @@ export default function ProductsPage({
       <div className="panel-heading">
         <div>
           <h2>Katalog produktów</h2>
-          <p>
-            Dane pobierane bezpośrednio z ASP.NET Core i SQL Server.
-          </p>
         </div>
 
         <div className="panel-heading-actions">

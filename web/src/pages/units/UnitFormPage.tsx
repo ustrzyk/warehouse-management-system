@@ -203,8 +203,8 @@ export default function UnitFormPage({
       if (!Number.isSafeInteger(saved.id) || saved.id <= 0) {
         setUncertainSave(true)
         throw new Error(
-          'Zapis mógł się powieść, ale odpowiedź API ' +
-          'nie zawiera prawidłowego identyfikatora.',
+          'Zapis mógł się powieść, ale serwer nie ' +
+          'zwrócił poprawnego identyfikatora.',
         )
       }
 
@@ -224,10 +224,8 @@ export default function UnitFormPage({
       ) {
         setUncertainSave(true)
         setError(
-          'Połączenie zostało przerwane lub odpowiedź ' +
-          'jest nieczytelna. Zapis mógł się powieść. ' +
-          'Wróć do listy, odśwież dane i sprawdź ' +
-          'jednostkę przed ponowieniem operacji.',
+          'Połączenie zostało przerwane. Zapis mógł się powieść. ' +
+          'Sprawdź jednostkę na liście przed ponowieniem.',
         )
       } else {
         setError(
@@ -307,9 +305,7 @@ export default function UnitFormPage({
               ? 'Nowa jednostka miary'
               : `Edycja jednostki ${unit?.code}`}
           </h2>
-          <p>
-            Pola oznaczone gwiazdką są wymagane.
-          </p>
+          <p>Pola oznaczone * są wymagane.</p>
         </div>
 
         <Link className="button-secondary" to="/units">

@@ -293,10 +293,6 @@ export default function UnitsOfMeasurePage({
       <div className="panel-heading">
         <div>
           <h2>Jednostki miary</h2>
-          <p>
-            Zarządzanie jednostkami używanymi
-            w katalogu produktów.
-          </p>
         </div>
 
         <div className="panel-heading-actions">

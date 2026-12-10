@@ -160,7 +160,7 @@ export default function ProductBatchesPage({
           !Number.isSafeInteger(result.totalCount) ||
           result.totalCount < 0
         ) {
-          throw new Error('Nieprawidłowa odpowiedź API.')
+          throw new Error('Nieprawidłowa odpowiedź serwera.')
         }
 
         const lastPage = Math.max(
@@ -342,9 +342,6 @@ export default function ProductBatchesPage({
       <div className="panel-heading">
         <div>
           <h2>Partie produktów</h2>
-          <p>
-            Ewidencja partii, dat produkcji i ważności.
-          </p>
         </div>
 
         <div className="panel-heading-actions">

@@ -72,7 +72,7 @@ async function fetchDashboardPage<T>(
     !Number.isSafeInteger(result.totalCount) ||
     result.totalCount < 0
   ) {
-    throw new Error('Nieprawidłowa odpowiedź API.')
+    throw new Error('Nieprawidłowa odpowiedź serwera.')
   }
 
   return result
@@ -166,9 +166,8 @@ export default function DashboardPage({
 
         if (failedCount > 0) {
           setWarning(
-            `Nie udało się pobrać ${failedCount} z 5 ` +
-            'zestawień. Brakujące wartości oznaczono kreską. ' +
-            'Możesz ponowić pobieranie.',
+            `Nie udało się pobrać części danych (${failedCount} z 5). ` +
+            'Spróbuj odświeżyć.',
           )
         }
 
@@ -199,31 +198,31 @@ export default function DashboardPage({
     {
       title: 'Do kompletacji',
       value: data?.releasedOrders?.totalCount,
-      hint: 'Zamówienia ze statusem Released',
+      hint: 'Zwolnione zamówienia',
       to: '/orders',
     },
     {
       title: 'Skompletowane',
       value: data?.completedOrders?.totalCount,
-      hint: 'Zamówienia przed wysłaniem',
+      hint: 'Czekają na wysyłkę',
       to: '/shipments',
     },
     {
       title: 'Przyjęcia w szkicu',
       value: data?.draftReceipts?.totalCount,
-      hint: 'Dokumenty oczekujące na potwierdzenie',
+      hint: 'Czekają na zatwierdzenie',
       to: '/receipts',
     },
     {
       title: 'Wysłane zamówienia',
       value: data?.shippedOrders?.totalCount,
-      hint: 'Zamówienia ze statusem Shipped',
+      hint: 'Łącznie',
       to: '/shipments',
     },
     ...(canManageOrders ? [{
       title: 'Zamówienia w szkicu',
       value: data?.draftOrders?.totalCount,
-      hint: 'Zamówienia wymagające przygotowania',
+      hint: 'Do uzupełnienia i zwolnienia',
       to: '/orders',
     }] : []),
   ]
@@ -249,16 +248,7 @@ export default function DashboardPage({
     <div className="dashboard-board">
       <div className="welcome-section">
         <div>
-          <span className="eyebrow">
-            PULPIT OPERACYJNY WMS
-          </span>
-
-          <h1>Witaj, {user.fullName}!</h1>
-
-          <p>
-            Aktualny przegląd procesów magazynowych.
-            Dane pochodzą z Warehouse API.
-          </p>
+          <h1>Witaj, {user.fullName}</h1>
         </div>
 
         <div className="dashboard-refresh">
@@ -311,10 +301,7 @@ export default function DashboardPage({
       <div className="dashboard-section-heading">
         <h2>Aktualne operacje</h2>
 
-        <p>
-          Najnowsze dokumenty wymagające dalszych działań.
-          Kolejność według daty zarejestrowania dokumentu.
-        </p>
+        <p>Najnowsze dokumenty do obsłużenia.</p>
       </div>
 
       <div className="dashboard-work-grid">
@@ -322,11 +309,6 @@ export default function DashboardPage({
           <div className="dashboard-panel-heading">
             <div>
               <h3>Zamówienia do kompletacji</h3>
-
-              <p>
-                Wszystkie zamówienia Released,
-                nie tylko przypisane Tobie.
-              </p>
             </div>
 
             <Link to="/orders">
@@ -389,10 +371,7 @@ export default function DashboardPage({
           <div className="dashboard-panel-heading">
             <div>
               <h3>Skompletowane zamówienia</h3>
-              <p>
-                Dokumenty Completed wymagające
-                obsługi wysyłki.
-              </p>
+              <p>Czekają na wysyłkę.</p>
             </div>
 
             <Link to="/shipments">
@@ -451,10 +430,7 @@ export default function DashboardPage({
           <div className="dashboard-panel-heading">
             <div>
               <h3>Przyjęcia w szkicu</h3>
-              <p>
-                Przyjęcia wymagające dokończenia
-                lub potwierdzenia.
-              </p>
+              <p>Do uzupełnienia i zatwierdzenia.</p>
             </div>
 
             <Link to="/receipts">
@@ -510,7 +486,6 @@ export default function DashboardPage({
 
       <div className="dashboard-section-heading">
         <h2>Szybki dostęp</h2>
-        <p>Najczęściej używane moduły systemu.</p>
       </div>
 
       <nav

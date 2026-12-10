@@ -232,8 +232,8 @@ export default function ProductBatchFormPage({
       ) {
         setUncertainSave(true)
         throw new Error(
-          'Zapis mógł się powieść, ale API nie ' +
-          'zwróciło poprawnego identyfikatora.',
+          'Zapis mógł się powieść, ale serwer nie ' +
+          'zwrócił poprawnego identyfikatora.',
         )
       }
 

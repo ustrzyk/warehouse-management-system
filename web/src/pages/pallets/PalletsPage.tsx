@@ -300,9 +300,10 @@ export default function PalletsPage({
             setStoreWarning({
               palletId: pallet.id,
               message:
-                `Sprawdzono: paleta ${pallet.code} ma status ${pallet.status}. ` +
-                'Przed ewentualnym ponowieniem operacji upewnij się, ' +
-                'że poprzednie żądanie nie jest nadal przetwarzane.',
+                `Paleta ${pallet.code} ma status ` +
+                `„${statusLabel(pallet.status)}”. ` +
+                'Poprzednia próba mogła się jeszcze nie zakończyć — ' +
+                'odczekaj chwilę przed ponowieniem.',
               verified: true,
             })
           }
@@ -657,8 +658,8 @@ export default function PalletsPage({
       storeCheckPending.current = selectedPallet.id
       setStoreWarning({
         palletId: selectedPallet.id,
-        message: `${message} Sprawdzamy aktualny stan palety. ` +
-          'Nie ponawiaj operacji przed zakończeniem weryfikacji.',
+        message: `${message} Trwa sprawdzanie stanu palety — ` +
+          'nie ponawiaj jeszcze operacji.',
         verified: false,
       })
 
@@ -683,11 +684,6 @@ export default function PalletsPage({
                   ? 'Nowa paleta LE'
                   : 'Palety LE'}
               </h2>
-              <p>
-                {view === 'create'
-                  ? 'Utwórz ręczną jednostkę logistyczną.'
-                  : 'Lista jednostek logistycznych z systemu WMS.'}
-              </p>
             </div>
             <div className="pallet-heading-actions">
               {view === 'list' && canCreatePallets && (
@@ -751,8 +747,7 @@ export default function PalletsPage({
                 />
               </div>
               <p className="pallet-hint">
-                Nowa paleta otrzyma status Created, bez produktów
-                i lokalizacji. Produkty dodasz w szczegółach palety.
+                Nowa paleta będzie pusta. Produkty dodasz w jej szczegółach.
               </p>
               <div className="pallet-form-actions">
                 <button
@@ -853,8 +848,7 @@ export default function PalletsPage({
       {view === 'details' && selectedId !== null && (
         <section className="panel pallet-details-panel">
           <div className="panel-heading">
-            <div><h2>Szczegóły palety LE</h2>
-              <p>Zawartość i odkładanie na lokalizację.</p></div>
+            <div><h2>Szczegóły palety LE</h2></div>
             <button
               type="button"
               className="button-secondary"
@@ -926,23 +920,23 @@ export default function PalletsPage({
               )}
 
               {selectedPallet.status === 'Created' && !canCreatePallets && (
-                <p className="pallet-next-step">Dodawanie produktów i odkładanie palet
-                  wymaga roli Administrator, Manager lub WarehouseWorker.</p>
+                <p className="pallet-next-step">Nie masz uprawnień do dodawania
+                  produktów i odkładania palet.</p>
               )}
 
               {selectedPallet.status === 'Created' && canCreatePallets && (
                 <div className="pallet-workflow">
                   {selectedPallet.isGeneratedByGoodsReceipt && (
                     <p className="pallet-next-step">
-                      Ta paleta powstała automatycznie z przyjęcia towaru.
-                      Jej zawartość jest tylko do odczytu. Można ją odłożyć na lokalizację.
+                      Paleta powstała automatycznie przy przyjęciu towaru, więc jej
+                      zawartości nie można zmieniać. Można ją odłożyć na lokalizację.
                     </p>
                   )}
                   {canAddItems && (
                   <div className="pallet-workflow-section">
                     <h3>1. Dodaj produkt do palety</h3>
-                    <p className="pallet-hint">Wybierz aktywny produkt, opcjonalną partię
-                      oraz ilość. Pozycję można dodać tylko do palety Created.</p>
+                    <p className="pallet-hint">Wybierz produkt, partię (jeśli dotyczy)
+                      i ilość.</p>
                     <form className="pallet-filters" onSubmit={event => {
                       event.preventDefault()
                       setProductSearch(productInput.trim())
@@ -1003,8 +997,8 @@ export default function PalletsPage({
                   {items.length > 0 && (
                     <div className="pallet-workflow-section">
                       <h3>{canAddItems ? '2.' : '1.'} Odłóż paletę na lokalizację</h3>
-                      <p className="pallet-hint">Po odłożeniu paleta otrzyma status Stored.
-                        Nie będzie już można dopisywać do niej pozycji.</p>
+                      <p className="pallet-hint">Po odłożeniu nie będzie można
+                        dodawać do palety nowych pozycji.</p>
                       <form className="pallet-filters" onSubmit={event => {
                         event.preventDefault()
                         setLocationSearch(locationInput.trim())
@@ -1048,8 +1042,8 @@ export default function PalletsPage({
               )}
 
               {selectedPallet.status !== 'Created' && (
-                <p className="pallet-next-step">Paleta nie jest już w statusie Created.
-                  Jej zawartość można przeglądać, ale nie można ręcznie dodawać pozycji.</p>
+                <p className="pallet-next-step">Do tej palety nie można już
+                  dodawać pozycji.</p>
               )}
 
               <PalletMovementsPanel

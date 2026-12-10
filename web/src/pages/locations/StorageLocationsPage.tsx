@@ -488,7 +488,6 @@ export default function StorageLocationsPage({
       <div className="panel-heading">
         <div>
           <h2>Lokalizacje składowania</h2>
-          <p>Trzeci poziom struktury magazynowej.</p>
         </div>
 
         <div className="location-heading-actions">
@@ -621,8 +620,7 @@ export default function StorageLocationsPage({
 
       {selectedZone && !canCreateHere && (
         <div className="location-notice">
-          Magazyn lub strefa są nieaktywne.
-          Dodawanie i aktywacja lokalizacji wymagają aktywnej struktury.
+          Magazyn lub strefa są nieaktywne, więc nie można tu dodawać ani aktywować lokalizacji.
         </div>
       )}
 

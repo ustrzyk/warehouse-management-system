@@ -117,7 +117,6 @@ export default function ProductBatchDetailsPage({
       <div className="panel-heading">
         <div>
           <h2>Szczegóły partii</h2>
-          <p>Informacje pobrane z Warehouse API.</p>
         </div>
 
         <div className="panel-heading-actions">

@@ -228,8 +228,7 @@ export default function ChangePasswordPage({
 
             <p>
               Administrator ustawił hasło tymczasowe.
-              Przed rozpoczęciem pracy w systemie
-              musisz ustawić własne hasło.
+              Zanim zaczniesz pracę, ustaw własne hasło.
             </p>
           </div>
         ) : (
@@ -363,9 +362,7 @@ export default function ChangePasswordPage({
           </ul>
 
           <div className="password-change-info">
-            Zmiana hasła unieważni wcześniej wydane
-            tokeny JWT. Konieczne będzie ponowne
-            zalogowanie.
+            Po zmianie hasła trzeba będzie zalogować się ponownie.
           </div>
 
           <button

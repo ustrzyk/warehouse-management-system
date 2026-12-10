@@ -115,7 +115,6 @@ export default function ProductCategoryDetailsPage({
       <div className="panel-heading">
         <div>
           <h2>Szczegóły kategorii</h2>
-          <p>Aktualne dane pobrane z API.</p>
         </div>
 
         <div className="panel-heading-actions">

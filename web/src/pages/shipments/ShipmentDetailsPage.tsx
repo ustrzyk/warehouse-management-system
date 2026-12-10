@@ -125,8 +125,7 @@ export default function ShipmentDetailsPage({
     const confirmed = window.confirm(
       `Potwierdzić wysłanie ${shipment.number}?\n\n` +
       `Zamówienie: ${shipment.warehouseOrderNumber}\n` +
-      `Przewoźnik: ${shipment.carrierName}\n\n` +
-      'Status wysyłki i zamówienia zmieni się na Shipped.',
+      `Przewoźnik: ${shipment.carrierName}`,
     )
 
     if (!confirmed) return
@@ -226,9 +225,6 @@ export default function ShipmentDetailsPage({
         <div className="panel-heading">
           <div>
             <h2>Szczegóły wysyłki</h2>
-            <p>
-              Dane dokumentu i potwierdzanie wydania towaru.
-            </p>
           </div>
 
           <div className="receipts-heading-actions">
@@ -320,9 +316,8 @@ export default function ShipmentDetailsPage({
                 <div>
                   <h3>Potwierdzenie wydania</h3>
                   <p>
-                    Po potwierdzeniu dokument wysyłki
-                    i zamówienie otrzymają status Shipped.
-                    Operacja nie może być wykonana ponownie.
+                    Wysyłka i zamówienie zostaną oznaczone jako wysłane.
+                    Tego nie da się cofnąć.
                   </p>
                 </div>
 
@@ -339,8 +334,7 @@ export default function ShipmentDetailsPage({
                   </button>
                 ) : (
                   <p className="receipt-hint">
-                    Potwierdzenie wymaga roli
-                    Administrator lub Manager.
+                    Wysyłkę mogą potwierdzić Administrator i Manager.
                   </p>
                 )}
               </div>
@@ -348,20 +342,15 @@ export default function ShipmentDetailsPage({
 
             {uncertainDispatch && (
               <div className="error-message" role="alert">
-                Wynik ostatniej operacji jest niepewny.
-                Potwierdzanie zostało zablokowane.
-                Sprawdź aktualny status wysyłki przed
-                wykonaniem kolejnych działań.
+                Nie wiadomo, czy wysyłka została potwierdzona.
+                Sprawdź jej status, zanim spróbujesz ponownie.
               </div>
             )}
 
             {shipment.status === 'Shipped' && (
               <div className="receipt-completed">
                 <strong>Wysyłka potwierdzona.</strong>
-                <p>
-                  Zamówienie zostało oznaczone jako wysłane.
-                  Historia kompletacji pozostaje zachowana.
-                </p>
+                <p>Zamówienie zostało oznaczone jako wysłane.</p>
               </div>
             )}
           </>

@@ -126,10 +126,7 @@ export default function ShipmentsPage({
         <div className="panel-heading">
           <div>
             <h2>Wysyłki</h2>
-            <p>
-              Zamówienia skompletowane i wysłane.
-              Wybierz dokument, aby otworzyć jego wysyłkę.
-            </p>
+            <p>Zamówienia skompletowane i wysłane.</p>
           </div>
 
           <button

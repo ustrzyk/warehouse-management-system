@@ -161,9 +161,6 @@ export default function UserCreatePage({
         <div className="panel-heading">
           <div>
             <h2>Nowy użytkownik</h2>
-            <p>
-              Utwórz konto i przypisz jedną z ról systemowych.
-            </p>
           </div>
 
           <Link className="button-secondary" to="/users">
@@ -288,9 +285,8 @@ export default function UserCreatePage({
           </div>
 
           <p className="receipt-hint">
-            Hasło musi mieć co najmniej 12 znaków oraz
-            spełniać wymagania bezpieczeństwa ASP.NET Identity.
-            Nowe konto będzie aktywne.
+            Hasło musi mieć co najmniej 12 znaków, w tym wielką
+            i małą literę, cyfrę oraz znak specjalny.
           </p>
 
           <div className="receipt-actions">

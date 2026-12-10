@@ -112,7 +112,6 @@ export default function WarehouseDetailsPage({
       <div className="panel-heading">
         <div>
           <h2>Szczegóły magazynu</h2>
-          <p>Aktualne dane pobrane z systemu WMS.</p>
         </div>
 
         <div className="warehouse-heading-actions">

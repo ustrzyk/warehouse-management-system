@@ -118,7 +118,6 @@ export default function WarehouseZoneDetailsPage({
       <div className="panel-heading">
         <div>
           <h2>Szczegóły strefy magazynowej</h2>
-          <p>Aktualne dane pobrane z API WMS.</p>
         </div>
 
         <div className="zones-heading-actions">

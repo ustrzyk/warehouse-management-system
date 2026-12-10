@@ -128,7 +128,6 @@ export default function ProductDetailsPage({
       <div className="panel-heading">
         <div>
           <h2>Szczegóły produktu</h2>
-          <p>Aktualne dane pobrane z systemu magazynowego.</p>
         </div>
 
         <div className="panel-heading-actions">

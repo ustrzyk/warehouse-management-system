@@ -357,7 +357,6 @@ export default function PalletMovementsPanel({
       <div className="pallet-movements-heading">
         <div>
           <h3>Przesunięcia i historia palety</h3>
-          <p>Ruchy pomiędzy lokalizacjami są zapisywane w SQL Server.</p>
         </div>
         <button
           type="button"
@@ -373,8 +372,7 @@ export default function PalletMovementsPanel({
         <form className="pallet-move-form" onSubmit={event => void movePallet(event)}>
           <h4>Przenieś paletę na inną lokalizację</h4>
           <p className="pallet-move-hint">
-            Można przesuwać wyłącznie palety o statusie Stored.
-            Lokalizacja docelowa musi być aktywna i należeć do tego samego magazynu.
+            Lokalizacja docelowa musi być aktywna i w tym samym magazynie.
           </p>
           <div className="pallet-move-current">
             Aktualna lokalizacja: <strong>{pallet.storageLocationCode ?? '—'}</strong>
@@ -444,8 +442,8 @@ export default function PalletMovementsPanel({
 
           {locationsTotal > LOOKUP_SIZE && (
             <p className="pallet-move-hint">
-              Wyświetlamy maksymalnie 100 lokalizacji z {locationsTotal}.
-              Użyj wyszukiwania, aby znaleźć pozostałe.
+              Wyświetlamy 100 z {locationsTotal} lokalizacji.
+              Wyszukaj kod, aby znaleźć pozostałe.
             </p>
           )}
 
@@ -465,8 +463,8 @@ export default function PalletMovementsPanel({
       {!canMoveNow && (
         <p className="pallet-move-hint">
           {pallet.status === 'Stored' && !canMove
-            ? 'Przesuwanie palet wymaga roli Administrator lub WarehouseWorker.'
-            : 'Przesuwanie jest dostępne dla palet w statusie Stored z przypisaną lokalizacją.'}
+            ? 'Nie masz uprawnień do przesuwania palet.'
+            : 'Przesunąć można tylko paletę odłożoną na lokalizację.'}
         </p>
       )}
 
@@ -483,8 +481,7 @@ export default function PalletMovementsPanel({
 
         {!historyLoading && !historyError && totalHistory === 0 && (
           <div className="pallet-empty-items">
-            Brak zarejestrowanych przesunięć. Pierwsze odłożenie palety
-            nie jest przesunięciem między lokalizacjami.
+            Brak przesunięć.
           </div>
         )}
 

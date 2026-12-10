@@ -335,9 +335,7 @@ export default function WarehouseZoneFormPage({
               ? 'Nowa strefa magazynowa'
               : `Edycja strefy ${zone?.code ?? ''}`}
           </h2>
-          <p>
-            Wprowadź dane strefy magazynowej.
-          </p>
+          <p>Pola oznaczone * są wymagane.</p>
         </div>
 
         <Link className="button-secondary" to={backPath}>
@@ -454,7 +452,6 @@ export default function WarehouseZoneFormPage({
 
           <p className="zones-hint">
             Kod strefy musi być unikalny w obrębie magazynu.
-            Edycja nie przenosi strefy do innego magazynu.
           </p>
 
           <div className="zones-form-actions">

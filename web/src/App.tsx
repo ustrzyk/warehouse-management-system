@@ -454,7 +454,7 @@ function App() {
       if (response.status === 401) throw new Error('Nieprawidłowy e-mail lub hasło.')
       if (!response.ok) throw new Error(`Błąd logowania (HTTP ${response.status}).`)
       const login = (await response.json()) as LoginResponse
-      if (!login.accessToken) throw new Error('Brak tokenu JWT w odpowiedzi serwera.')
+      if (!login.accessToken) throw new Error('Serwer nie zwrócił danych logowania.')
       const meResponse = await fetch('/api/auth/me', {
         headers: { Authorization: `Bearer ${login.accessToken}` },
       })

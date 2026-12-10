@@ -205,9 +205,6 @@ export default function GoodsReceiptsPage({
         <div className="panel-heading">
           <div>
             <h2>Przyjęcia towaru</h2>
-            <p>
-              Lista dokumentów przyjęć magazynowych.
-            </p>
           </div>
 
           <div className="receipts-heading-actions">

@@ -304,7 +304,7 @@ export default function ProductEditForm({
       <h3>Edytuj produkt: {product.code}</h3>
 
       <p className="product-editor-description">
-        Zmień dane produktu i zapisz. Pola oznaczone * są wymagane.
+        Pola oznaczone * są wymagane.
       </p>
 
       {error && (

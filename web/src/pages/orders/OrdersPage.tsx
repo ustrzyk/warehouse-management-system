@@ -238,11 +238,6 @@ export default function OrdersPage({
         <div className="panel-heading">
           <div>
             <h2>Zamówienia magazynowe</h2>
-
-            <p>
-              Lista dokumentów oraz przejście
-              do szczegółów i kompletacji.
-            </p>
           </div>
 
           <div className="receipts-heading-actions">

@@ -369,7 +369,7 @@ async function loadAuditEvents(
       !result.items.every(isValidRow)
     ) {
       throw new Error(
-        'API zwróciło nieprawidłowe dane.',
+        'Serwer zwrócił nieprawidłowe dane.',
       )
     }
 
@@ -399,7 +399,7 @@ async function loadAuditEvents(
 
     if (result.items.length === 0) {
       throw new Error(
-        'Niekompletna odpowiedź API.',
+        'Niekompletna odpowiedź serwera.',
       )
     }
   }
@@ -731,10 +731,7 @@ export default function UserAuditReportPage({
               i bezpieczeństwa
             </h2>
 
-            <p>
-              Historia zarządzania użytkownikami,
-              logowania i bezpieczeństwa kont.
-            </p>
+            <p>Historia zmian kont i logowań.</p>
           </div>
 
           <button
@@ -764,10 +761,7 @@ export default function UserAuditReportPage({
         </div>
 
         <p className="wms-report-info">
-          Raport zawiera poufne informacje
-          administracyjne. Dostęp jest ograniczony
-          do Administratora. Daty prezentowane
-          są w lokalnej strefie czasowej.
+          Raport zawiera dane poufne i jest dostępny tylko dla administratora.
         </p>
 
         <form

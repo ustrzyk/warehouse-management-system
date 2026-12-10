@@ -226,8 +226,7 @@ export default function OrderCreatePage({
         <h2>Brak uprawnień</h2>
 
         <p>
-          Tworzenie zamówień wymaga roli
-          Administrator lub Manager.
+          Zamówieniami mogą zarządzać Administrator i Manager.
         </p>
 
         <button
@@ -247,10 +246,7 @@ export default function OrderCreatePage({
         <div className="panel-heading">
           <div>
             <h2>Nowe zamówienie magazynowe</h2>
-            <p>
-              Utwórz dokument ze statusem Szkic.
-              Produkty dodasz w szczegółach zamówienia.
-            </p>
+            <p>Produkty dodasz po zapisaniu zamówienia.</p>
           </div>
 
           <button
@@ -277,8 +273,8 @@ export default function OrderCreatePage({
 
         {uncertainSave && (
           <div className="receipt-hint" role="status">
-            Ponowny zapis jest zablokowany.
-            Sprawdź na liście, czy dokument już istnieje.
+            Sprawdź na liście, czy zamówienie już istnieje,
+            zanim zapiszesz je ponownie.
           </div>
         )}
 
@@ -288,8 +284,7 @@ export default function OrderCreatePage({
           <>
             {warehouses.length === 0 && !lookupError && (
               <p className="receipt-hint">
-                Brak aktywnych magazynów.
-                Najpierw należy aktywować magazyn.
+                Brak aktywnych magazynów. Aktywuj magazyn, aby dodać zamówienie.
               </p>
             )}
 
@@ -379,8 +374,6 @@ export default function OrderCreatePage({
 
               <p className="receipt-hint">
                 Numer zamówienia musi być unikalny.
-                Utworzenie szkicu nie rezerwuje jeszcze
-                zapasów ani nie rozpoczyna kompletacji.
               </p>
 
               <div className="receipt-actions">

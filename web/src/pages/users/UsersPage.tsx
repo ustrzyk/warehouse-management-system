@@ -113,10 +113,6 @@ export default function UsersPage({
         <div className="panel-heading">
           <div>
             <h2>Użytkownicy systemu</h2>
-            <p>
-              Zarządzanie kontami, rolami i dostępem do WMS.
-              Dostępne wyłącznie dla Administratora.
-            </p>
           </div>
 
           <div className="receipts-heading-actions">

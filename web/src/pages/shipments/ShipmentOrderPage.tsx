@@ -248,7 +248,6 @@ export default function ShipmentOrderPage({
         <div className="panel-heading">
           <div>
             <h2>Obsługa wysyłki</h2>
-            <p>Dokument powiązany z zamówieniem magazynowym.</p>
           </div>
 
           <div className="receipts-heading-actions">
@@ -350,8 +349,7 @@ export default function ShipmentOrderPage({
               order.status === 'Completed' &&
               !canManageShipments && (
               <p className="receipt-hint">
-                Przygotowanie wysyłki wymaga roli
-                Administrator lub Manager.
+                Wysyłki mogą przygotowywać Administrator i Manager.
               </p>
             )}
 
@@ -366,7 +364,6 @@ export default function ShipmentOrderPage({
 
                 <p className="receipt-hint">
                   Numer wysyłki zostanie nadany automatycznie.
-                  Dla zamówienia może istnieć tylko jedna wysyłka.
                 </p>
 
                 <div className="receipt-fields-grid">
@@ -403,9 +400,8 @@ export default function ShipmentOrderPage({
 
                 {uncertainCreate && (
                   <p className="receipt-hint" role="status">
-                    Zapis jest zablokowany do czasu wyjaśnienia
-                    wyniku poprzedniego żądania.
-                    Użyj przycisku „Sprawdź stan”.
+                    Nie wiadomo, czy poprzedni zapis się udał.
+                    Kliknij „Sprawdź stan”, zanim spróbujesz ponownie.
                   </p>
                 )}
 

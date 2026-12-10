@@ -250,7 +250,6 @@ export default function ProductCategoriesPage({
       <div className="panel-heading">
         <div>
           <h2>Kategorie produktów</h2>
-          <p>Lista aktualnych kategorii pobierana z API.</p>
         </div>
 
         <div className="panel-heading-actions">

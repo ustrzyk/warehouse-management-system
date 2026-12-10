@@ -166,7 +166,7 @@ async function getCompleteDocumentList(
       !Number.isSafeInteger(result.totalCount) || result.totalCount < 0 ||
       result.items.length > PAGE_SIZE ||
       !result.items.every(row => isValidRow(row, kind))) {
-      throw new Error('API zwróciło nieprawidłowe dane raportu.')
+      throw new Error('Serwer zwrócił nieprawidłowe dane raportu.')
     }
     if (result.totalCount > MAX_REPORT_ROWS) {
       throw new Error(`Liczba dokumentów przekracza limit ${MAX_REPORT_ROWS}. ` +
@@ -180,13 +180,13 @@ async function getCompleteDocumentList(
     items.push(...result.items)
     if (items.length >= expectedCount) break
     if (!result.items.length) {
-      throw new Error('Niekompletna odpowiedź API. Spróbuj ponownie.')
+      throw new Error('Niekompletna odpowiedź serwera. Spróbuj ponownie.')
     }
   }
 
   const uniqueIds = new Set(items.map(item => item.id))
   if (expectedCount !== items.length || uniqueIds.size !== items.length) {
-    throw new Error('Raport ma niespójne strony API. Odśwież dane.')
+    throw new Error('Dane zmieniły się w trakcie pobierania. Odśwież raport.')
   }
 
   return filterByDates(items, filters)
@@ -350,7 +350,6 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
         <div className="panel-heading">
           <div>
             <h2>{heading}</h2>
-            <p>Dokumenty magazynowe z rzeczywistych danych Warehouse API.</p>
           </div>
           <button type="button" className="button-secondary"
             disabled={loading}
@@ -366,10 +365,8 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
         </div>
 
         <p className="wms-report-info">
-          Raport dotyczy dokumentów {kind === 'receipts' ? 'przyjęcia towaru' : 'wysyłkowych'}.
-          Daty filtrują dzień utworzenia dokumentu w lokalnej strefie czasowej.
-          Eksport obejmuje wszystkie znalezione wiersze, nie tylko bieżącą stronę podglądu.
-          Dane mają charakter odczytowy i nie zmieniają stanów magazynowych.
+          Daty dotyczą dnia utworzenia dokumentu. Eksport obejmuje
+          wszystkie znalezione wiersze, nie tylko bieżącą stronę.
         </p>
 
         {warehouseError && <div className="error-message" role="alert">{warehouseError}</div>}
@@ -444,7 +441,7 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
           </div>
         </div>
 
-        {loading && <p className="wms-report-muted">Pobieranie dokumentów z API...</p>}
+        {loading && <p className="wms-report-muted">Pobieranie dokumentów...</p>}
         {!loading && !error && rows.length === 0 && (
           <div className="wms-report-empty">Brak dokumentów dla wybranych filtrów.</div>
         )}

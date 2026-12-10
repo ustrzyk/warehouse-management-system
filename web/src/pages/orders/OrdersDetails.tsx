@@ -286,8 +286,7 @@ export default function OrdersDetails({
     }
 
     const confirmed = window.confirm(
-      `Zwolnić zamówienie ${order.number} do kompletacji?\n\n` +
-      'System sprawdzi dostępny zapas i uwzględni inne zwolnione zamówienia.',
+      `Zwolnić zamówienie ${order.number} do kompletacji?`,
     )
 
     if (!confirmed) return
@@ -345,7 +344,6 @@ export default function OrdersDetails({
       <div className="panel-heading">
         <div>
           <h2>Szczegóły zamówienia</h2>
-          <p>Dokument magazynowy i jego pozycje.</p>
         </div>
         <button type="button" className="button-secondary"
           onClick={onClose}>
@@ -479,10 +477,8 @@ export default function OrdersDetails({
               <div>
                 <h3>Zwolnienie do kompletacji</h3>
                 <p>
-                  System sprawdzi dostępność produktów i partii,
-                  uwzględniając zapas potrzebny innym zamówieniom.
-                  Po zwolnieniu nie będzie można dodawać kolejnych
-                  pozycji do tego zamówienia.
+                  Przy zwolnieniu sprawdzany jest dostępny zapas.
+                  Potem nie będzie można dodawać pozycji.
                 </p>
               </div>
 
@@ -505,8 +501,7 @@ export default function OrdersDetails({
             <div className="receipt-completed">
               <strong>Zamówienie przekazane do kompletacji.</strong>
               <p>
-                Można rozpocząć pobieranie produktów z palet magazynowych.
-                Zawartość zamówienia jest teraz tylko do odczytu.
+                Można pobierać produkty z palet. Pozycji nie można już zmieniać.
               </p>
             </div>
           )}
@@ -520,8 +515,7 @@ export default function OrdersDetails({
               <div>
                 <h3>Kompletacja zamówienia</h3>
                 <p>
-                  Otwórz osobny ekran kompletacji, aby sprawdzić
-                  postęp, historię pobrań i pozostałe ilości.
+                  Postęp, historia pobrań i pozostałe ilości.
                 </p>
               </div>
 

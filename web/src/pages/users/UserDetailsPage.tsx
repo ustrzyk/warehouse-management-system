@@ -295,10 +295,6 @@ export default function UserDetailsPage({
                 ? 'Zarządzanie użytkownikiem'
                 : 'Szczegóły użytkownika'}
             </h2>
-
-            <p>
-              Dane konta i uprawnienia systemowe.
-            </p>
           </div>
 
           <div className="receipts-heading-actions">
@@ -401,9 +397,8 @@ export default function UserDetailsPage({
 
             {isOwnAccount && (
               <p className="receipt-hint">
-                To Twoje konto administratora.
-                Nie można zmieniać własnej roli
-                ani dezaktywować własnego konta.
+                To Twoje konto — nie możesz zmienić własnej roli
+                ani go dezaktywować.
               </p>
             )}
 
@@ -413,8 +408,7 @@ export default function UserDetailsPage({
                   <h3>Zmiana roli</h3>
 
                   <p className="receipt-hint">
-                    Zmiana roli unieważni wcześniej wydane
-                    tokeny użytkownika. Będzie musiał
+                    Po zmianie roli użytkownik będzie musiał
                     zalogować się ponownie.
                   </p>
 
@@ -481,8 +475,8 @@ export default function UserDetailsPage({
 
                   <p className="receipt-hint">
                     Dezaktywowane konto nie może się logować.
-                    Backend chroni administratora początkowego
-                    oraz ostatniego aktywnego administratora.
+                    Nie można dezaktywować głównego ani ostatniego
+                    aktywnego administratora.
                   </p>
 
                   <div className="receipt-actions">
@@ -535,10 +529,8 @@ export default function UserDetailsPage({
 
                 {uncertainAction && (
                   <div className="error-message" role="alert">
-                    Wynik poprzedniej operacji jest niepewny.
-                    Dalsze zmiany zostały zablokowane.
-                    Użyj przycisku „Odśwież”, aby ponownie
-                    sprawdzić dane konta.
+                    Nie wiadomo, czy ostatnia zmiana została zapisana.
+                    Kliknij „Odśwież”, aby sprawdzić dane konta.
                   </div>
                 )}
               </>

@@ -224,9 +224,6 @@ export default function StockAvailabilityPage({
         <div className="panel-heading">
           <div>
             <h2>Dostępność towaru</h2>
-            <p>
-              Zestawienie ilości według magazynu i artykułu.
-            </p>
           </div>
 
           <button
@@ -240,10 +237,8 @@ export default function StockAvailabilityPage({
         </div>
 
         <div className="stock-info">
-          Wolny zapas to stan fizyczny pomniejszony
-          o niezrealizowane ilości zamówień w statusie
-          Released. Zestawienie nie przypisuje
-          zapotrzebowania do konkretnych palet LE.
+          Wolny zapas to stan fizyczny minus ilości, których jeszcze
+          nie pobrano do zamówień w kompletacji.
         </div>
 
         {warehouseError && (

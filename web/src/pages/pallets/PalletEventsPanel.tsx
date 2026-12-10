@@ -280,13 +280,7 @@ export default function PalletEventsPanel({
     <section className="pallet-events">
       <div className="pallet-events-heading">
         <div>
-          <h3>Historia cyklu życia palety</h3>
-
-          <p>
-            Rejestr operacji i pracowników dla palety
-            {' '}
-            <strong>{palletCode}</strong>.
-          </p>
+          <h3>Historia palety {palletCode}</h3>
         </div>
 
         <button
@@ -423,10 +417,7 @@ export default function PalletEventsPanel({
 
           {data.items.length === 0 ? (
             <div className="pallet-events-empty">
-              Brak zarejestrowanych zdarzeń
-              spełniających wybrane kryteria.
-              Starsze palety mogą nie mieć historii
-              sprzed wdrożenia audytu.
+              Brak zdarzeń dla wybranych filtrów.
             </div>
           ) : (
             <ol className="pallet-events-timeline">

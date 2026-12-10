@@ -274,7 +274,7 @@ async function loadEvents(
       !result.items.every(isValidRow)
     ) {
       throw new Error(
-        'API zwróciło nieprawidłowe dane raportu.',
+        'Serwer zwrócił nieprawidłowe dane raportu.',
       )
     }
 
@@ -304,7 +304,7 @@ async function loadEvents(
 
     if (result.items.length === 0) {
       throw new Error(
-        'Niekompletna odpowiedź API.',
+        'Niekompletna odpowiedź serwera.',
       )
     }
   }
@@ -574,10 +574,7 @@ export default function LogisticUnitEventsReportPage({
           <div>
             <h2>Raport audytu magazynowego</h2>
 
-            <p>
-              Historia operacji jednostek logistycznych
-              i pracowników.
-            </p>
+            <p>Historia operacji na paletach.</p>
           </div>
 
           <button
@@ -614,11 +611,7 @@ export default function LogisticUnitEventsReportPage({
         </div>
 
         <p className="wms-report-info">
-          Raport obejmuje zdarzenia zarejestrowane
-          od momentu wdrożenia audytu.
-          Daty prezentowane są w lokalnej strefie
-          czasowej. Dane osobowe pracowników
-          pochodzą z aktualnego rejestru użytkowników.
+          Raport zawiera zdarzenia od momentu włączenia audytu.
         </p>
 
         <form

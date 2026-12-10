@@ -325,8 +325,7 @@ export default function WarehouseFormPage({
         </div>
 
         <p className="warehouse-form-hint">
-          Kod musi być unikalny. Nowy magazyn będzie aktywny.
-          Podczas edycji status magazynu nie ulega zmianie.
+          Kod magazynu musi być unikalny.
         </p>
 
         <div className="warehouse-form-actions">

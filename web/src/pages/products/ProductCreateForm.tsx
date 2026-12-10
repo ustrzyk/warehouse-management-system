@@ -255,9 +255,8 @@ export default function ProductCreateForm({
     } catch (err) {
       if (err instanceof TypeError || err instanceof SyntaxError) {
         setCategoryError(
-          'Nie udało się potwierdzić wyniku zapisu. ' +
-          'Odśwież listę kategorii i sprawdź, czy kategoria już istnieje. ' +
-          'Nie wysyłaj od razu kolejnego żądania.',
+          'Nie wiadomo, czy kategoria została zapisana. ' +
+          'Odśwież listę kategorii i sprawdź, zanim spróbujesz ponownie.',
         )
         setShowCategoryForm(false)
       } else {
@@ -361,7 +360,7 @@ export default function ProductCreateForm({
       <h3>Dodaj nowy produkt</h3>
 
       <p className="product-editor-description">
-        Pola oznaczone gwiazdką (*) są wymagane.
+        Pola oznaczone * są wymagane.
       </p>
 
       {error && (
@@ -389,8 +388,7 @@ export default function ProductCreateForm({
       {!loading && (categories.length === 0 || units.length === 0) && (
         <p role="status">
           Brakuje aktywnych kategorii lub jednostek miary.
-          Kategorię możesz utworzyć poniżej. Jednostki miary
-          wymagają osobnego zarządzania.
+          Kategorię możesz dodać poniżej.
         </p>
       )}
 

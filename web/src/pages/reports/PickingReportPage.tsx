@@ -171,7 +171,7 @@ async function loadOrders(
       !result.items.every(isValidOrder)
     ) {
       throw new Error(
-        'API zwróciło nieprawidłowe dane raportu.',
+        'Serwer zwrócił nieprawidłowe dane raportu.',
       )
     }
 
@@ -197,7 +197,7 @@ async function loadOrders(
     if (orders.length >= expectedCount) break
 
     if (!result.items.length) {
-      throw new Error('Niekompletna odpowiedź API.')
+      throw new Error('Niekompletna odpowiedź serwera.')
     }
   }
 
@@ -206,7 +206,7 @@ async function loadOrders(
     new Set(orders.map(order => order.id)).size !==
       orders.length
   ) {
-    throw new Error('Niespójne strony API.')
+    throw new Error('Dane zmieniły się w trakcie pobierania. Odśwież raport.')
   }
 
   const from = filters.dateFrom
@@ -467,9 +467,6 @@ export default function PickingReportPage({
         <div className="panel-heading">
           <div>
             <h2>Raport kompletacji zamówień</h2>
-            <p>
-              Analiza realizacji zamówień magazynowych.
-            </p>
           </div>
 
           <button
@@ -504,11 +501,8 @@ export default function PickingReportPage({
         </div>
 
         <p className="wms-report-info">
-          Raport obejmuje zamówienia zwolnione do kompletacji.
-          Daty filtrują moment zwolnienia zamówienia.
-          Czas realizacji oznacza okres od zwolnienia
-          zamówienia do zakończenia kompletacji,
-          a nie aktywny czas pracy komisjonera.
+          Daty dotyczą zwolnienia zamówienia do kompletacji. Czas realizacji
+          liczony jest od zwolnienia do skompletowania zamówienia.
         </p>
 
         {warehouseError && (
@@ -723,7 +717,7 @@ export default function PickingReportPage({
 
         {loading && (
           <p className="wms-report-muted">
-            Pobieranie zamówień z API...
+            Pobieranie zamówień...
           </p>
         )}
 

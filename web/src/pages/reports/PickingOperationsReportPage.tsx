@@ -219,7 +219,7 @@ async function loadOperations(
       !result.items.every(isValidRow)
     ) {
       throw new Error(
-        'API zwróciło nieprawidłowe dane raportu.',
+        'Serwer zwrócił nieprawidłowe dane raportu.',
       )
     }
 
@@ -247,7 +247,7 @@ async function loadOperations(
 
     if (!result.items.length) {
       throw new Error(
-        'Niekompletna odpowiedź API.',
+        'Niekompletna odpowiedź serwera.',
       )
     }
   }
@@ -510,9 +510,7 @@ export default function PickingOperationsReportPage({
         <div className="panel-heading">
           <div>
             <h2>Raport operacji kompletacji</h2>
-            <p>
-              Szczegółowa historia pobrań towaru z magazynu.
-            </p>
+            <p>Wszystkie pobrania towaru z palet.</p>
           </div>
 
           <button
@@ -556,11 +554,7 @@ export default function PickingOperationsReportPage({
         </div>
 
         <p className="wms-report-info">
-          Każdy wiersz reprezentuje rzeczywistą operację
-          pobrania produktu z palety magazynowej.
-          Daty dotyczą momentu pobrania w lokalnej
-          strefie czasowej.
-          Raport nie zmienia stanów magazynowych.
+          Jeden wiersz to jedno pobranie produktu z palety.
         </p>
 
         {warehouseError && (

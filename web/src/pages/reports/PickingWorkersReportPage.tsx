@@ -238,7 +238,7 @@ async function loadWorkers(
       !result.items.every(isValidRow)
     ) {
       throw new Error(
-        'API zwróciło nieprawidłowe dane raportu.',
+        'Serwer zwrócił nieprawidłowe dane raportu.',
       )
     }
 
@@ -268,7 +268,7 @@ async function loadWorkers(
 
     if (result.items.length === 0) {
       throw new Error(
-        'Niekompletna odpowiedź API.',
+        'Niekompletna odpowiedź serwera.',
       )
     }
   }
@@ -564,10 +564,7 @@ export default function PickingWorkersReportPage({
         <div className="panel-heading">
           <div>
             <h2>Raport aktywności komisjonerów</h2>
-            <p>
-              Analiza operacji kompletacji
-              według użytkowników.
-            </p>
+            <p>Pobrania w podziale na pracowników.</p>
           </div>
 
           <button
@@ -597,13 +594,7 @@ export default function PickingWorkersReportPage({
         </div>
 
         <p className="wms-report-info">
-          Raport obejmuje użytkowników posiadających
-          zarejestrowane operacje kompletacji.
-          Starsze operacje bez przypisanego wykonawcy
-          nie są uwzględniane.
-          Liczba pobrań nie jest równoznaczna
-          z rzeczywistym czasem pracy ani oceną
-          wydajności pracownika.
+          Pobrania bez przypisanego pracownika nie są uwzględniane.
         </p>
 
         {warehouseError && (

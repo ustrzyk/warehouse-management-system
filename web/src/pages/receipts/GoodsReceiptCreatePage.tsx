@@ -195,10 +195,7 @@ export default function GoodsReceiptCreatePage({
         <div className="panel-heading">
           <div>
             <h2>Nowe przyjęcie towaru</h2>
-            <p>
-              Utwórz dokument ze statusem Szkic.
-              Produkty dodasz w następnym kroku.
-            </p>
+            <p>Produkty dodasz po zapisaniu dokumentu.</p>
           </div>
 
           <Link className="button-secondary" to="/receipts">
@@ -295,11 +292,6 @@ export default function GoodsReceiptCreatePage({
                   />
                 </div>
               </div>
-
-              <p className="receipt-hint">
-                Utworzenie dokumentu nie zatwierdza jeszcze
-                przyjęcia ani nie tworzy palety LE.
-              </p>
 
               <div className="receipt-actions">
                 <button

@@ -257,7 +257,6 @@ export default function WarehousesListPage({
       <div className="panel-heading">
         <div>
           <h2>Magazyny</h2>
-          <p>Lista magazynów pobierana z backendu.</p>
         </div>
 
         <div className="warehouse-heading-actions">

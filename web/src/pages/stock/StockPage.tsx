@@ -22,11 +22,6 @@ export default function StockPage({
       <section className="panel">
         <h2>Stany i dostępność magazynowa</h2>
 
-        <p className="receipt-muted">
-          Sprawdzaj aktualne ilości na paletach
-          oraz wolny zapas produktów.
-        </p>
-
         <div
           className="stock-tabs"
           aria-label="Widok stanów magazynowych"

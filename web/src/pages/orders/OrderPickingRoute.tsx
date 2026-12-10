@@ -195,9 +195,6 @@ export default function OrderPickingRoute({
         <div className="panel-heading">
           <div>
             <h2>Kompletacja zamówienia</h2>
-            <p>
-              Pobieranie produktów z palet magazynowych.
-            </p>
           </div>
 
           <div className="receipts-heading-actions">
@@ -228,8 +225,7 @@ export default function OrderPickingRoute({
         {error && (
           <div className="error-message" role="alert">
             {error}
-            {' '}Do czasu potwierdzenia aktualnego stanu
-            operacje zapisu są zablokowane.
+            {' '}Odśwież dane, zanim zapiszesz kolejne pobranie.
           </div>
         )}
 
@@ -275,8 +271,7 @@ export default function OrderPickingRoute({
 
             {currentOrder.status === 'Draft' && (
               <div className="receipt-empty-items">
-                To zamówienie nie zostało jeszcze
-                zwolnione do kompletacji.
+                Zamówienie nie zostało jeszcze zwolnione do kompletacji.
               </div>
             )}
 
@@ -305,9 +300,7 @@ export default function OrderPickingRoute({
         )}
 
         <p className="receipt-hint">
-          Dane zamówienia i postęp kompletacji są
-          odświeżane automatycznie co 30 sekund.
-          Możesz również użyć przycisku Odśwież.
+          Dane odświeżają się co 30 sekund.
         </p>
       </section>
     </div>

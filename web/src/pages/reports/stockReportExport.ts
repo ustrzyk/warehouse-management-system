@@ -346,7 +346,7 @@ export function printStockReport(rows: AvailabilityRow[], info: ReportInfo): voi
   // Wywołanie bezpośrednio z click; przeglądarka może zablokować popup.
   const preview = window.open('', '_blank', 'width=1100,height=740')
   if (!preview) {
-    throw new Error('Przeglądarka zablokowała okno wydruku. Zezwól na wyskakujące okna dla localhost.')
+    throw new Error('Przeglądarka zablokowała okno wydruku. Zezwól na wyskakujące okna dla tej strony.')
   }
   preview.opener = null
 
