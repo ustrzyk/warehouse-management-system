@@ -10,6 +10,8 @@ All signed-in users can view `/products/:id`. Administrators and managers can al
 
 Desktop views target a 1920 × 1080 display at 100% zoom, with room for browser controls (1920 × 960 viewport). Lists use pagination, while longer workflows have URL-addressable sections (`?view=items`, `?view=add`, `?view=history`). Smaller windows keep normal scrolling so that content remains accessible.
 
+The signed-in app footer shows the browser's local date and time and the remaining session time, updated every second. A warning appears during the last five minutes. The footer stays in normal document flow so it does not cover page content.
+
 The sidebar links to `/reports`, where users choose from the reports allowed by their role. Report filters, results and the worker activity chart are separate sections. Pagination affects the preview only; exports still include every matching row.
 
 After creating or editing a record, the app opens its details with a confirmation message. Adding a document or pallet item opens the items section; recording a pick opens its history. Units of measure also have a details page at `/units/:id`.

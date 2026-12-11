@@ -55,7 +55,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
         }
 
         var totalCount = await zones.CountAsync(
-            cancellationToken);
+            CancellationToken.None);
 
         var items = await zones
             .OrderBy(x => x.Warehouse.Code)
@@ -63,7 +63,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
             .ThenBy(x => x.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(CancellationToken.None);
 
         return (items, totalCount);
     }

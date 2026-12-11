@@ -59,6 +59,7 @@ import UsersPage from './pages/users/UsersPage'
 import UserCreatePage from './pages/users/UserCreatePage'
 import UserDetailsPage from './pages/users/UserDetailsPage'
 import DashboardPage from './pages/dashboard/DashboardPage'
+import AppFooter from './AppFooter'
 import './App.css'
 import './ScreenLayout.css'
 
@@ -1323,6 +1324,7 @@ function App() {
             />
           </Routes>
         </main>
+        <AppFooter expiresAtUtc={session.expiresAtUtc} />
       </div>
     </div>
   )
