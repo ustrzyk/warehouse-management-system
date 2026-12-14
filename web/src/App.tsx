@@ -56,10 +56,12 @@ import ShipmentsPage from './pages/shipments/ShipmentsPage'
 import ShipmentOrderPage from './pages/shipments/ShipmentOrderPage'
 import ShipmentDetailsPage from './pages/shipments/ShipmentDetailsPage'
 import UsersPage from './pages/users/UsersPage'
+import { roleLabel } from './pages/users/usersApi'
 import UserCreatePage from './pages/users/UserCreatePage'
 import UserDetailsPage from './pages/users/UserDetailsPage'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import AppFooter from './AppFooter'
+import NavigationIcon, { type IconName } from './NavigationIcon'
 import './App.css'
 import './ScreenLayout.css'
 
@@ -112,7 +114,7 @@ type PageId =
 type MenuItem = {
   id: PageId
   label: string
-  icon: string
+  icon: IconName
   adminOnly?: boolean
   managerOnly?: boolean
   logisticsOnly?: boolean
@@ -146,91 +148,50 @@ const pagePaths: Record<PageId, string> = {
 }
 
 const navigation: MenuGroup[] = [
-  { title: 'GŁÓWNE', items: [{ id: 'dashboard', label: 'Pulpit', icon: '▦' }] },
-  { title: 'MAGAZYN', items: [
-    { id: 'products', label: 'Produkty', icon: '◈' },
+  { title: '', items: [{ id: 'dashboard', label: 'Pulpit', icon: 'dashboard' }] },
+  { title: 'Magazyn', items: [
+    { id: 'products', label: 'Produkty', icon: 'product' },
     {
       id: 'categories',
       label: 'Kategorie produktów',
-      icon: '▧',
+      icon: 'folder',
     },
     {
       id: 'units',
       label: 'Jednostki miary',
-      icon: '⚖',
+      icon: 'measure',
     },
     {
       id: 'batches',
       label: 'Partie produktów',
-      icon: '▦',
+      icon: 'batch',
     },
-    { id: 'warehouses', label: 'Magazyny i lokalizacje', icon: '⌂' },
-    { id: 'stock', label: 'Stany magazynowe', icon: '▤' },
-    { id: 'pallets', label: 'Palety LE', icon: '▣' },
+    { id: 'warehouses', label: 'Magazyny i lokalizacje', icon: 'warehouse' },
+    { id: 'stock', label: 'Stany magazynowe', icon: 'stock' },
+    { id: 'pallets', label: 'Palety LE', icon: 'pallet' },
   ] },
-  { title: 'OPERACJE', items: [
-    { id: 'receipts', label: 'Przyjęcia towaru', icon: '↙' },
-    { id: 'orders', label: 'Zamówienia i kompletacja', icon: '☷' },
-    { id: 'shipments', label: 'Wysyłki', icon: '↗' },
+  { title: 'Operacje', items: [
+    { id: 'receipts', label: 'Przyjęcia towaru', icon: 'receipt' },
+    { id: 'orders', label: 'Zamówienia i kompletacja', icon: 'order' },
+    { id: 'shipments', label: 'Wysyłki', icon: 'shipment' },
+    { id: 'reports', label: 'Raporty', icon: 'reports' },
   ] },
-  {
-    title: 'RAPORTY',
-    items: [
-      {
-        id: 'stockReport',
-        label: 'Dostępność magazynowa',
-        icon: '▤',
-      },
-      {
-        id: 'receiptsReport',
-        label: 'Raport przyjęć',
-        icon: '↙',
-      },
-      {
-        id: 'shipmentsReport',
-        label: 'Raport wysyłek',
-        icon: '↗',
-      },
-      {
-        id: 'pickingReport',
-        label: 'Raport kompletacji',
-        icon: '✓',
-      },
-      {
-        id: 'pickingOperationsReport',
-        label: 'Operacje kompletacji',
-        icon: '≡',
-      },
-      {
-        id: 'pickingWorkersReport',
-        label: 'Aktywność komisjonerów',
-        icon: '♙',
-        managerOnly: true,
-      },
-      {
-        id: 'movementsReport',
-        label: 'Ruchy magazynowe',
-        icon: '⇄',
-        logisticsOnly: true,
-      },
-      {
-        id: 'auditReport',
-        label: 'Raport audytowy',
-        icon: '≡',
-        managerOnly: true,
-      },
-      {
-        id: 'userAuditReport',
-        label: 'Raport bezpieczeństwa',
-        icon: '⚿',
-        adminOnly: true,
-      },
-    ],
-  },
-  { title: 'SYSTEM', items: [
-    { id: 'users', label: 'Użytkownicy', icon: '♙', adminOnly: true },
-    { id: 'changePassword', label: 'Zmień hasło', icon: '⚿' },
+  { title: 'System', items: [
+    { id: 'users', label: 'Użytkownicy', icon: 'users', adminOnly: true },
+    { id: 'changePassword', label: 'Zmień hasło', icon: 'lock' },
   ] },
+]
+
+const reports: MenuItem[] = [
+  { id: 'stockReport', label: 'Dostępność towaru', icon: 'stock' },
+  { id: 'receiptsReport', label: 'Przyjęcia towaru', icon: 'receipt' },
+  { id: 'shipmentsReport', label: 'Wysyłki', icon: 'shipment' },
+  { id: 'pickingReport', label: 'Kompletacja zamówień', icon: 'check' },
+  { id: 'pickingOperationsReport', label: 'Pobrania z palet', icon: 'order' },
+  { id: 'pickingWorkersReport', label: 'Pobrania według pracowników', icon: 'users', managerOnly: true },
+  { id: 'movementsReport', label: 'Przesunięcia palet', icon: 'move', logisticsOnly: true },
+  { id: 'auditReport', label: 'Historia palet', icon: 'history', managerOnly: true },
+  { id: 'userAuditReport', label: 'Logowania i zmiany na kontach', icon: 'lock', adminOnly: true },
 ]
 
 const pageTitles: Record<PageId, string> = {
@@ -246,15 +207,15 @@ const pageTitles: Record<PageId, string> = {
   orders: 'Zamówienia i kompletacja',
   shipments: 'Wysyłki',
   reports: 'Raporty',
-  stockReport: 'Raport dostępności magazynowej',
+  stockReport: 'Dostępność towaru',
   receiptsReport: 'Raport przyjęć towaru',
   shipmentsReport: 'Raport wysyłek',
-  pickingReport: 'Raport kompletacji zamówień',
-  pickingOperationsReport: 'Raport operacji kompletacji',
-  pickingWorkersReport: 'Raport aktywności komisjonerów',
-  movementsReport: 'Historia ruchów magazynowych',
-  auditReport: 'Raport audytu magazynowego',
-  userAuditReport: 'Raport bezpieczeństwa',
+  pickingReport: 'Kompletacja zamówień',
+  pickingOperationsReport: 'Pobrania z palet',
+  pickingWorkersReport: 'Pobrania według pracowników',
+  movementsReport: 'Przesunięcia palet',
+  auditReport: 'Historia palet',
+  userAuditReport: 'Logowania i zmiany na kontach',
   changePassword: 'Zmiana hasła',
   users: 'Użytkownicy',
 }
@@ -490,12 +451,12 @@ function App() {
   if (!session) {
     return (
       <div className="login-page">
+        <title>Logowanie · Magazyn</title>
         <main className="login-card">
           <div className="login-brand">
-            <div className="brand-icon">W</div><span>WAREHOUSE SYSTEM</span>
+            <img src="/favicon.svg" alt="" width="36" height="36" /> Magazyn
           </div>
           <h1>Logowanie</h1>
-          <p className="subtitle">Zaloguj się do systemu zarządzania magazynem.</p>
           <form onSubmit={handleLogin}>
             <div className="field">
               <label htmlFor="email">Adres e-mail</label>
@@ -518,7 +479,6 @@ function App() {
             <button type="submit" className="button-primary login-submit"
               disabled={isLoading}>{isLoading ? 'Logowanie...' : 'Zaloguj się'}</button>
           </form>
-          <p className="login-footer">Warehouse Management System<br />Projekt inżynierski</p>
         </main>
       </div>
     )
@@ -529,6 +489,7 @@ function App() {
   if (user.mustChangePassword) {
     return (
       <div className="login-page">
+        <title>Zmiana hasła · Magazyn</title>
         <ChangePasswordPage
           key={session.token}
           token={session.token}
@@ -549,31 +510,36 @@ function App() {
     user.roles.includes('Manager') ||
     user.roles.includes('WarehouseWorker')
   const canManageOrders = isAdministrator || user.roles.includes('Manager')
+  const unitTitle = pathname === '/units/new' ? 'Nowa jednostka miary'
+    : /^\/units\/\d+\/edit$/.test(pathname) ? 'Edycja jednostki miary'
+    : /^\/units\/\d+$/.test(pathname) ? 'Szczegóły jednostki miary' : null
+  const pageTitle = userTitle ?? unitTitle ?? batchTitle ?? shipmentTitle ?? orderTitle ??
+    palletTitle ?? locationTitle ?? zoneTitle ?? warehouseTitle ?? currentTitle
+
+  function canAccess(item: MenuItem) {
+    return (!item.adminOnly || isAdministrator) &&
+      (!item.managerOnly || canManageOrders) &&
+      (!item.logisticsOnly || canOperateLogistics)
+  }
 
   return (
     <div className="app-shell">
+      <title>{`${pageTitle} · Magazyn`}</title>
       {mobileMenuOpen && (
         <button type="button" className="sidebar-backdrop"
           onClick={() => setMobileMenuOpen(false)} aria-label="Zamknij menu" />
       )}
       <aside className={`sidebar ${mobileMenuOpen ? 'sidebar-open' : ''}`}
         id="main-navigation" aria-label="Nawigacja magazynowa">
-        <div className="sidebar-brand">
-          <div className="brand-icon">W</div>
-          <div><strong>Warehouse</strong><small>Management System</small></div>
-        </div>
+        <Link className="sidebar-brand" to="/" onClick={() => setMobileMenuOpen(false)}>
+          <img src="/favicon.svg" alt="" width="32" height="32" />
+          <strong>Magazyn</strong>
+        </Link>
         <nav>
           {navigation.map(group => (
             <div className="nav-group" key={group.title}>
-              <div className="nav-group-label">{group.title}</div>
-              {(group.title === 'RAPORTY'
-                ? [{ id: 'reports' as const, label: 'Raporty', icon: '▤' }]
-                : group.items)
-                .filter(item =>
-                  (!item.adminOnly || isAdministrator) &&
-                  (!item.managerOnly || canManageOrders) &&
-                  (!item.logisticsOnly || canOperateLogistics)
-                )
+              {group.title && <div className="nav-group-label">{group.title}</div>}
+              {group.items.filter(canAccess)
                 .map(item => (
                   <NavLink
                     key={item.id}
@@ -586,42 +552,47 @@ function App() {
                     }
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    <span className="nav-icon" aria-hidden="true">
-                      {item.icon}
-                    </span>
+                    <NavigationIcon name={item.icon} />
                     <span>{item.label}</span>
                   </NavLink>
                 ))}
             </div>
           ))}
         </nav>
-        <div className="sidebar-footer"><span className="connection-dot" /> System lokalny</div>
       </aside>
       <div className="app-workspace">
         <header className="topbar">
           <div className="topbar-left">
             <button type="button" className="menu-toggle" aria-label="Otwórz menu"
               aria-controls="main-navigation" aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen(current => !current)}>☰</button>
-            <div>
-              <small>Warehouse Management System</small>
-              <strong>
-                {userTitle ?? batchTitle ?? shipmentTitle ?? orderTitle ??
-                  palletTitle ?? locationTitle ?? zoneTitle ??
-                  warehouseTitle ?? currentTitle}
-              </strong>
-            </div>
+              onClick={() => setMobileMenuOpen(current => !current)}>
+              <NavigationIcon name="menu" />
+            </button>
+            <strong className="mobile-title">{pageTitle}</strong>
+            <nav className="quick-actions" aria-label="Szybkie akcje">
+              {canOperateLogistics && (
+                <Link to="/receipts/new"><NavigationIcon name="receipt" />Nowe przyjęcie</Link>
+              )}
+              {canManageOrders && (
+                <Link to="/orders/new"><NavigationIcon name="order" />Nowe zamówienie</Link>
+              )}
+              {canOperateLogistics && (
+                <Link to="/pallets/new"><NavigationIcon name="pallet" />Nowa paleta</Link>
+              )}
+              <Link to="/stock"><NavigationIcon name="stock" />Stany magazynowe</Link>
+              <Link to="/reports"><NavigationIcon name="reports" />Raporty</Link>
+            </nav>
           </div>
           <div className="topbar-right">
             <div className="topbar-user">
               <span className="user-avatar">{user.fullName.charAt(0).toUpperCase()}</span>
               <div>
                 <strong>{user.fullName}</strong>
-                <small>{user.roles.join(', ') || 'Użytkownik'}</small>
+                <small>{user.roles.map(roleLabel).join(', ') || 'Użytkownik'}</small>
               </div>
             </div>
             <button type="button" className="button-secondary logout-button"
-              onClick={handleLogout}>Wyloguj</button>
+              onClick={handleLogout}><NavigationIcon name="logout" />Wyloguj</button>
           </div>
         </header>
         <main className="page-content">
@@ -636,15 +607,10 @@ function App() {
                 <section className="panel">
                   <div className="panel-heading"><h2>Raporty</h2></div>
                   <div className="report-catalog">
-                    {navigation.find(group => group.title === 'RAPORTY')?.items
-                      .filter(item =>
-                        (!item.adminOnly || isAdministrator) &&
-                        (!item.managerOnly || canManageOrders) &&
-                        (!item.logisticsOnly || canOperateLogistics)
-                      )
+                    {reports.filter(canAccess)
                       .map(item => (
                         <Link key={item.id} to={pagePaths[item.id]}>
-                          <span aria-hidden="true">{item.icon}</span>
+                          <NavigationIcon name={item.icon} />
                           <strong>{item.label}</strong>
                           <span aria-hidden="true">→</span>
                         </Link>

@@ -8,6 +8,8 @@ All signed-in users can view `/products/:id`. Administrators and managers can al
 
 ## Screen layout
 
+The light blue workspace uses a shared sidebar, compact tables and a desktop toolbar. At widths of 1350 px and above the toolbar links to stock, reports and the creation forms allowed for the current role. Narrower windows show the page title instead; the sidebar becomes a drawer at 800 px and below.
+
 Desktop views target a 1920 × 1080 display at 100% zoom, with room for browser controls (1920 × 960 viewport). Lists use pagination, while longer workflows have URL-addressable sections (`?view=items`, `?view=add`, `?view=history`). Smaller windows keep normal scrolling so that content remains accessible.
 
 The signed-in app footer shows the browser's local date and time and the remaining session time, updated every second. A warning appears during the last five minutes. The footer stays in normal document flow so it does not cover page content.

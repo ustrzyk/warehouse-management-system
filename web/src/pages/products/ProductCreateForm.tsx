@@ -160,7 +160,7 @@ export default function ProductCreateForm({
         setError(
           err instanceof Error
             ? err.message
-            : 'Nie można pobrać słowników.',
+            : 'Nie udało się pobrać kategorii lub jednostek miary.',
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -378,12 +378,6 @@ export default function ProductCreateForm({
       className="product-editor"
       aria-label="Dodawanie produktu"
     >
-      <h3>Dodaj nowy produkt</h3>
-
-      <p className="product-editor-description">
-        Pola oznaczone * są wymagane.
-      </p>
-
       {error && (
         <div className="error-message" role="alert">
           {error}
@@ -408,8 +402,8 @@ export default function ProductCreateForm({
 
       {!loading && (categories.length === 0 || units.length === 0) && (
         <p role="status">
-          Brakuje aktywnych kategorii lub jednostek miary.
-          Kategorię możesz dodać poniżej.
+          {categories.length === 0 && 'Brak aktywnych kategorii. Dodaj kategorię w zakładce „Nowa kategoria”. '}
+          {units.length === 0 && 'Brak aktywnych jednostek miary.'}
         </p>
       )}
 
@@ -424,7 +418,7 @@ export default function ProductCreateForm({
           disabled={disabled}
           onClick={refreshLookups}
         >
-          Odśwież słowniki
+          Odśwież kategorie i jednostki
         </button>
 
       </div>}

@@ -172,22 +172,6 @@
   overflow-wrap: anywhere;
 }
 
-.pallet-items-heading {
-  margin-bottom: 16px;
-}
-
-.pallet-items-heading h3 {
-  margin-bottom: 6px;
-  color: #0f172a;
-  font-size: 18px;
-}
-
-.pallet-items-heading p {
-  margin: 0;
-  color: #64748b;
-  font-size: 13px;
-}
-
 .pallet-empty-items {
   padding: 26px;
   border: 1px dashed #cbd5e1;

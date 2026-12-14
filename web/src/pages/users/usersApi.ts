@@ -10,7 +10,7 @@ export type UserAccount = {
 
 export const USER_ROLES = [
   { value: 'WarehouseWorker', label: 'Pracownik magazynu' },
-  { value: 'Manager', label: 'Manager' },
+  { value: 'Manager', label: 'Kierownik' },
   { value: 'Administrator', label: 'Administrator' },
 ] as const
 

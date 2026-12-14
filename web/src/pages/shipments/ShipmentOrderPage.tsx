@@ -349,7 +349,7 @@ export default function ShipmentOrderPage({
               order.status === 'Completed' &&
               !canManageShipments && (
               <p className="receipt-hint">
-                Wysyłki mogą przygotowywać Administrator i Manager.
+                Wysyłkę może przygotować tylko administrator lub kierownik.
               </p>
             )}
 

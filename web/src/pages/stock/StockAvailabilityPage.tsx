@@ -223,7 +223,7 @@ export default function StockAvailabilityPage({
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <h2>Dostępność towaru</h2>
+            <h2>Stany magazynowe</h2>
           </div>
 
           <button
@@ -251,8 +251,6 @@ export default function StockAvailabilityPage({
           className="receipt-editor"
           onSubmit={applyFilters}
         >
-          <h3>Filtry dostępności</h3>
-
           <div className="receipt-fields-grid">
             <div className="receipt-field">
               <label htmlFor="availability-warehouse">
@@ -286,7 +284,7 @@ export default function StockAvailabilityPage({
 
             <div className="receipt-field">
               <label htmlFor="availability-search">
-                Artykuł lub nazwa
+                Kod lub nazwa produktu
               </label>
 
               <input
@@ -328,21 +326,13 @@ export default function StockAvailabilityPage({
           </div>
         )}
 
-        <div className="stock-results-heading">
-          <div>
-            <h3>Zestawienie artykułów</h3>
-
-            <p className="receipt-muted">
-              {loading
-                ? 'Pobieranie danych...'
-                : `Znaleziono ${totalCount} pozycji.`}
-            </p>
-          </div>
+        <div className="results-info" aria-live="polite">
+          {loading ? 'Pobieranie danych...' : `Znaleziono: ${totalCount}`}
         </div>
 
         {!loading && !error && items.length === 0 && (
           <div className="receipt-empty-items">
-            Brak artykułów spełniających wybrane kryteria.
+            Nie znaleziono produktów dla wybranych filtrów.
           </div>
         )}
 
@@ -352,10 +342,10 @@ export default function StockAvailabilityPage({
               <thead>
                 <tr>
                   <th>Magazyn</th>
-                  <th>Artykuł</th>
-                  <th>Fizycznie</th>
-                  <th>Zapotrzebowanie</th>
-                  <th>Wolny zapas</th>
+                  <th>Produkt</th>
+                  <th className="stock-number">Stan fizyczny</th>
+                  <th className="stock-number">Zapotrzebowanie</th>
+                  <th className="stock-number">Wolny zapas</th>
                 </tr>
               </thead>
 

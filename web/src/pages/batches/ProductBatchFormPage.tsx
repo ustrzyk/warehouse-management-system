@@ -273,7 +273,7 @@ export default function ProductBatchFormPage({
     return (
       <section className="panel">
         <h2>Brak uprawnień</h2>
-        <p>Partiami zarządzają Administrator i Manager.</p>
+        <p>Partie może zmieniać tylko administrator lub kierownik.</p>
         <Link className="button-secondary" to="/batches">
           Wróć do listy
         </Link>
@@ -334,7 +334,6 @@ export default function ProductBatchFormPage({
               ? 'Nowa partia produktu'
               : `Edycja partii ${batch?.batchNumber}`}
           </h2>
-          <p>Pola oznaczone * są wymagane.</p>
         </div>
 
         <Link className="button-secondary" to="/batches">

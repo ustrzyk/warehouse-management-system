@@ -307,7 +307,7 @@ export default function GoodsReceiptDetails({
     <section className="panel receipt-details">
       <div className="panel-heading">
         <div>
-          <h2>Szczegóły przyjęcia</h2>
+          <h2>{receipt?.id === receiptId ? `Przyjęcie ${receipt.number}` : 'Szczegóły przyjęcia'}</h2>
         </div>
         <button
           type="button"
@@ -351,10 +351,6 @@ export default function GoodsReceiptDetails({
           </div>
           )}
           {view === 'items' && <>
-          <div className="receipt-items-header">
-            <h3>Pozycje dokumentu</h3>
-            <p>Liczba pozycji: {items.length}</p>
-          </div>
           {items.length === 0 ? (
             <div className="receipt-empty-items">Dokument nie zawiera jeszcze żadnych produktów.</div>
           ) : (
@@ -441,7 +437,7 @@ export default function GoodsReceiptDetails({
           {view === 'data' && receipt.status === 'Received' && (
             <div className="receipt-completed">
               <strong>Przyjęcie zatwierdzone.</strong>
-              <p>Utworzona paleta: <strong>{formatReceiptPalletCode(receipt.id)}</strong>. Znajdziesz ją w „Paletach LE”, skąd można ją odłożyć na lokalizację.</p>
+              <p>Utworzono paletę <strong>{formatReceiptPalletCode(receipt.id)}</strong>.</p>
             </div>
           )}
         </>

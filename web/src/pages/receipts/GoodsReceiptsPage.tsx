@@ -324,7 +324,7 @@ export default function GoodsReceiptsPage({
             ? 'Pobieranie przyjęć...'
             : error
               ? 'Nie udało się pobrać listy.'
-              : `Liczba znalezionych przyjęć: ${totalCount}`}
+              : `Znaleziono: ${totalCount}`}
         </div>
 
         {!loading && !error && data?.items.length === 0 && (

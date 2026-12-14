@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import NavigationIcon, { type IconName } from '../../NavigationIcon'
 import ScreenTabs from '../shared/ScreenTabs'
 import { useScreenView } from '../shared/useScreenView'
 import {
@@ -14,7 +15,6 @@ import type { Order } from '../orders/OrdersPage'
 import './DashboardPage.css'
 
 type DashboardUser = {
-  fullName: string
   roles: string[]
 }
 
@@ -197,35 +197,35 @@ export default function DashboardPage({
     return () => controller.abort()
   }, [token, reload, onUnauthorized])
 
-  const indicators = [
+  const indicators: { title: string; value?: number; icon: IconName; to: string }[] = [
     {
       title: 'Do kompletacji',
       value: data?.releasedOrders?.totalCount,
-      hint: 'Zwolnione zamówienia',
+      icon: 'order',
       to: '/orders',
     },
     {
-      title: 'Skompletowane',
+      title: 'Do wysyłki',
       value: data?.completedOrders?.totalCount,
-      hint: 'Czekają na wysyłkę',
+      icon: 'check',
       to: '/shipments',
     },
     {
-      title: 'Przyjęcia w szkicu',
+      title: 'Szkice przyjęć',
       value: data?.draftReceipts?.totalCount,
-      hint: 'Czekają na zatwierdzenie',
+      icon: 'receipt',
       to: '/receipts',
     },
     {
       title: 'Wysłane zamówienia',
       value: data?.shippedOrders?.totalCount,
-      hint: 'Łącznie',
+      icon: 'shipment',
       to: '/shipments',
     },
     ...(canManageOrders ? [{
-      title: 'Zamówienia w szkicu',
+      title: 'Szkice zamówień',
       value: data?.draftOrders?.totalCount,
-      hint: 'Do uzupełnienia i zwolnienia',
+      icon: 'folder' as const,
       to: '/orders',
     }] : []),
   ]
@@ -250,14 +250,12 @@ export default function DashboardPage({
   return (
     <div className="dashboard-board">
       <div className="welcome-section">
-        <div>
-          <h1>Witaj, {user.fullName}</h1>
-        </div>
+        <h1>Pulpit</h1>
 
         <div className="dashboard-refresh">
           {updatedAt && (
             <small>
-              Ostatni odczyt: {updatedAt}
+              Stan na {updatedAt}
             </small>
           )}
 
@@ -268,7 +266,7 @@ export default function DashboardPage({
             onClick={() =>
               setReload(current => current + 1)}
           >
-            {loading ? 'Pobieranie...' : 'Odśwież dane'}
+            {loading ? 'Pobieranie...' : 'Odśwież'}
           </button>
         </div>
       </div>
@@ -301,15 +299,13 @@ export default function DashboardPage({
                   : indicator.value.toLocaleString('pl-PL')}
             </strong>
 
-            <small>{indicator.hint}</small>
+            <NavigationIcon name={indicator.icon} />
           </Link>
         ))}
       </div>
 
       <div className="dashboard-section-heading">
-        <h2>Aktualne operacje</h2>
-
-        <p>Najnowsze dokumenty do obsłużenia.</p>
+        <h2>Ostatnie dokumenty</h2>
       </div>
 
       <div className="dashboard-work-grid">
@@ -378,8 +374,7 @@ export default function DashboardPage({
         <section className="panel dashboard-work-panel">
           <div className="dashboard-panel-heading">
             <div>
-              <h3>Skompletowane zamówienia</h3>
-              <p>Czekają na wysyłkę.</p>
+              <h3>Zamówienia do wysyłki</h3>
             </div>
 
             <Link to="/shipments">
@@ -425,8 +420,8 @@ export default function DashboardPage({
                     to={`/shipments/orders/${order.id}`}
                   >
                     {canManageOrders
-                      ? 'Obsłuż'
-                      : 'Podejrzyj'}
+                      ? 'Przygotuj wysyłkę'
+                      : 'Szczegóły'}
                   </Link>
                 </div>
               ))}
@@ -437,8 +432,7 @@ export default function DashboardPage({
         <section className="panel dashboard-work-panel">
           <div className="dashboard-panel-heading">
             <div>
-              <h3>Przyjęcia w szkicu</h3>
-              <p>Do uzupełnienia i zatwierdzenia.</p>
+              <h3>Szkice przyjęć</h3>
             </div>
 
             <Link to="/receipts">
@@ -456,7 +450,7 @@ export default function DashboardPage({
             </p>
           ) : data.draftReceipts.items.length === 0 ? (
             <p className="dashboard-muted">
-              Brak przyjęć w szkicu.
+              Brak szkiców przyjęć.
             </p>
           ) : (
             <div className="dashboard-work-list">
@@ -495,9 +489,6 @@ export default function DashboardPage({
       </>}
 
       {view === 'shortcuts' && <>
-      <div className="dashboard-section-heading">
-        <h2>Szybki dostęp</h2>
-      </div>
       <nav
         className="dashboard-shortcuts"
         aria-label="Szybki dostęp do modułów"

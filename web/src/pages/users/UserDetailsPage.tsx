@@ -294,9 +294,8 @@ export default function UserDetailsPage({
         <div className="panel-heading">
           <div>
             <h2>
-              {mode === 'edit'
-                ? 'Zarządzanie użytkownikiem'
-                : 'Szczegóły użytkownika'}
+              {mode === 'view' ? 'Szczegóły użytkownika'
+                : account?.id === id ? `Konto: ${account.email}` : 'Zarządzanie kontem'}
             </h2>
           </div>
 

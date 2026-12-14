@@ -334,7 +334,7 @@ export default function ShipmentDetailsPage({
                   </button>
                 ) : (
                   <p className="receipt-hint">
-                    Wysyłkę mogą potwierdzić Administrator i Manager.
+                    Wysyłkę może potwierdzić tylko administrator lub kierownik.
                   </p>
                 )}
               </div>

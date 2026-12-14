@@ -583,9 +583,7 @@ export default function LogisticUnitMovementsReportPage({
 
         <div className="panel-heading">
           <div>
-            <h2>Historia ruchów magazynowych</h2>
-
-            <p>Przesunięcia palet między lokalizacjami.</p>
+            <h2>Przesunięcia palet</h2>
           </div>
 
           <button
@@ -602,8 +600,7 @@ export default function LogisticUnitMovementsReportPage({
 
         {view === 'filters' && <>
         <p className="wms-report-info">
-          Pierwsze odłożenie palety po przyjęciu nie jest
-          liczone jako przesunięcie.
+          Raport pomija pierwsze odłożenie palety po przyjęciu.
         </p>
 
         {warehouseError && (
@@ -788,12 +785,10 @@ export default function LogisticUnitMovementsReportPage({
 
         <div className="wms-report-export">
           <div>
-            <strong>Eksport i wydruk</strong>
+            <strong>Eksport całego raportu</strong>
 
             <small>
-              Limit {MAX_ROWS} ruchów.
-              Eksport obejmuje wszystkie
-              znalezione wiersze raportu.
+              Limit: {MAX_ROWS} przesunięć.
             </small>
           </div>
 
@@ -841,10 +836,6 @@ export default function LogisticUnitMovementsReportPage({
 
         {!loading && !error && rows.length > 0 && (
           <>
-            <p className="wms-report-muted">
-              Liczba ruchów: {rows.length}.
-              Strona {previewPage} z {pages}.
-            </p>
 
             <div className="table-scroll">
               <table className="data-table wms-report-table">

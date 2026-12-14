@@ -2,28 +2,12 @@
 .stock-info {
   padding: 14px 16px;
   margin: 16px 0;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 10px;
-  color: #1e40af;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
-}
-
-.stock-results-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 24px 0 14px;
-}
-
-.stock-results-heading h3 {
-  margin: 0;
-  font-size: 18px;
-}
-
-.stock-results-heading .receipt-muted {
-  margin: 5px 0 0;
 }
 
 .stock-table {

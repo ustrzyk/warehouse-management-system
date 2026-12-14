@@ -49,20 +49,6 @@
   background: #f1f5f9;
 }
 
-.location-selection-summary {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
-  gap: 12px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.location-selection-summary strong {
-  color: #0f172a;
-}
-
 /* Komunikaty */
 
 .location-success {
@@ -201,10 +187,6 @@
 @media (max-width: 700px) {
   .location-selection {
     grid-template-columns: 1fr;
-  }
-
-  .location-selection-summary {
-    grid-column: 1;
   }
 
   .location-form-grid {

@@ -572,26 +572,6 @@ export default function StorageLocationsPage({
           </select>
         </div>
 
-        {selectedWarehouse && selectedZone && (
-          <div className="location-selection-summary">
-            <span>
-              Wybrano:
-              <strong>
-                {' '}{selectedWarehouse.code} / {selectedZone.code}
-              </strong>
-            </span>
-
-            <span className={
-              canCreateHere
-                ? 'status-pill active'
-                : 'status-pill inactive'
-            }>
-              {canCreateHere
-                ? 'Aktywna struktura'
-                : 'Nieaktywna struktura'}
-            </span>
-          </div>
-        )}
       </div>
 
       {lookupError && (
@@ -687,7 +667,7 @@ export default function StorageLocationsPage({
               : listError
                 ? 'Błąd pobierania lokalizacji.'
                 : selectedZone
-                  ? `Liczba znalezionych lokalizacji: ${totalCount}`
+                  ? `Znaleziono: ${totalCount}`
                   : 'Wybierz magazyn i strefę.'}
       </div>
 

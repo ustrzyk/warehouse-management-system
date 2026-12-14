@@ -226,7 +226,7 @@ export default function OrderCreatePage({
         <h2>Brak uprawnień</h2>
 
         <p>
-          Zamówieniami mogą zarządzać Administrator i Manager.
+          Zamówienia może tworzyć tylko administrator lub kierownik.
         </p>
 
         <button
@@ -245,7 +245,7 @@ export default function OrderCreatePage({
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <h2>Nowe zamówienie magazynowe</h2>
+            <h2>Nowe zamówienie</h2>
             <p>Produkty dodasz po zapisaniu zamówienia.</p>
           </div>
 
@@ -303,8 +303,6 @@ export default function OrderCreatePage({
               className="receipt-editor"
               onSubmit={event => void createOrder(event)}
             >
-              <h3>Dane zamówienia</h3>
-
               <div className="receipt-fields-grid">
                 <div className="receipt-field">
                   <label htmlFor="new-order-number">

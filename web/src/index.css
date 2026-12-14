@@ -1,8 +1,15 @@
 
 :root {
-  font-family: Inter, system-ui, Arial, sans-serif;
-  color: #0f172a;
-  background: #f2f5fa;
+  --azure: #086ba8;
+  --azure-dark: #075889;
+  --azure-soft: #e2f2fc;
+  --surface: #f5faff;
+  --line: #d2e2ee;
+  --ink: #1f3b53;
+  --muted: #506b81;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  color: var(--ink);
+  background: #edf4fa;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -20,4 +27,14 @@ body {
 button,
 input {
   font: inherit;
+}
+
+a {
+  color: var(--azure-dark);
+  text-underline-offset: 3px;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--azure);
+  outline-offset: 2px;
 }

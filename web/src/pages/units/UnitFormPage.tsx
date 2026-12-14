@@ -244,10 +244,7 @@ export default function UnitFormPage({
     return (
       <section className="panel">
         <h2>Brak uprawnień</h2>
-        <p>
-          Jednostkami miary zarządzają
-          Administrator i Manager.
-        </p>
+        <p>Jednostki miary może zmieniać tylko administrator lub kierownik.</p>
         <Link className="button-secondary" to="/units">
           Wróć do listy
         </Link>
@@ -305,7 +302,6 @@ export default function UnitFormPage({
               ? 'Nowa jednostka miary'
               : `Edycja jednostki ${unit?.code}`}
           </h2>
-          <p>Pola oznaczone * są wymagane.</p>
         </div>
 
         <Link className="button-secondary" to="/units">

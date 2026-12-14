@@ -500,7 +500,7 @@ export default function WarehouseZonesPage({
           : error
             ? 'Błąd pobierania stref.'
             : selectedWarehouse
-              ? `Liczba znalezionych stref: ${totalCount}`
+              ? `Znaleziono: ${totalCount}`
               : 'Wybierz magazyn.'}
       </div>
 

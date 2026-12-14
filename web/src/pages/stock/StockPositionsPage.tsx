@@ -307,8 +307,8 @@ export default function StockPositionsPage({
         </div>
 
         <div className="stock-info">
-          Ilości na paletach odłożonych w aktywnych magazynach
-          i lokalizacjach. Nie uwzględniają zamówień w kompletacji.
+          Stan na paletach w aktywnych magazynach i lokalizacjach,
+          bez odliczania zamówień w kompletacji.
         </div>
 
         {warehouseError && (
@@ -321,8 +321,6 @@ export default function StockPositionsPage({
           className="receipt-editor"
           onSubmit={applyFilters}
         >
-          <h3>Wyszukiwanie i filtrowanie</h3>
-
           <div className="receipt-fields-grid">
             <div className="receipt-field">
               <label htmlFor="stock-warehouse">
@@ -352,7 +350,7 @@ export default function StockPositionsPage({
 
             <div className="receipt-field">
               <label htmlFor="stock-search">
-                Artykuł, nazwa lub numer LE
+                Kod produktu, nazwa lub numer LE
               </label>
 
               <input
@@ -423,15 +421,8 @@ export default function StockPositionsPage({
           </div>
         )}
 
-        <div className="stock-results-heading">
-          <div>
-            <h3>Pozycje magazynowe</h3>
-            <p className="receipt-muted">
-              {loading
-                ? 'Pobieranie danych...'
-                : `Znaleziono ${totalCount} pozycji na paletach.`}
-            </p>
-          </div>
+        <div className="results-info" aria-live="polite">
+          {loading ? 'Pobieranie danych...' : `Znaleziono: ${totalCount}`}
         </div>
 
         {!loading && !error && positions.length === 0 && (
@@ -446,11 +437,11 @@ export default function StockPositionsPage({
               <thead>
                 <tr>
                   <th>Magazyn</th>
-                  <th>Artykuł</th>
+                  <th>Produkt</th>
                   <th>Partia i ważność</th>
                   <th>Paleta LE</th>
                   <th>Lokalizacja</th>
-                  <th>Ilość fizyczna</th>
+                  <th className="stock-quantity">Ilość fizyczna</th>
                 </tr>
               </thead>
 

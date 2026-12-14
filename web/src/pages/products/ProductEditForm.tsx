@@ -61,7 +61,7 @@ async function loadLookup(
 
     if (!response.ok) {
       throw new Error(
-        `Błąd pobierania słowników (HTTP ${response.status}).`
+        `Nie udało się pobrać kategorii lub jednostek miary (HTTP ${response.status}).`
       )
     }
 
@@ -301,11 +301,7 @@ export default function ProductEditForm({
 
   return (
     <section className="product-editor" aria-label="Edycja produktu">
-      <h3>Edytuj produkt: {product.code}</h3>
-
-      <p className="product-editor-description">
-        Pola oznaczone * są wymagane.
-      </p>
+      <h3>{product.code}</h3>
 
       {error && (
         <div className="error-message" role="alert">

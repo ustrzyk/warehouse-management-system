@@ -1,4 +1,5 @@
 import ReportNavigation from './ReportNavigation'
+import { orderStatus } from '../orders/orderStatus'
 import { useScreenView } from '../shared/useScreenView'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -60,16 +61,6 @@ const emptyFilters: Filters = {
   search: '',
   dateFrom: '',
   dateTo: '',
-}
-
-function statusLabel(status: string): string {
-  switch (status) {
-    case 'Draft': return 'Szkic'
-    case 'Released': return 'W kompletacji'
-    case 'Completed': return 'Skompletowane'
-    case 'Shipped': return 'Wysłane'
-    default: return status
-  }
 }
 
 function dateLabel(value: string | null): string {
@@ -250,7 +241,7 @@ function rowCells(order: Order): ReportCell[] {
     order.number,
     order.warehouseCode,
     order.customerName,
-    statusLabel(order.status),
+    orderStatus(order.status),
     dateLabel(order.releasedAtUtc),
     dateLabel(order.completedAtUtc),
     durationMinutes(order),
@@ -346,7 +337,7 @@ export default function PickingReportPage({
             `Magazyn ID: ${filters.warehouseId || 'Wszystkie'}`,
             `Szukaj: ${filters.search || 'Brak'}`,
             `Status: ${
-              filters.status === '1' ? 'W kompletacji'
+              filters.status === '1' ? 'Do kompletacji'
                 : filters.status === '2' ? 'Skompletowane'
                 : filters.status === '3' ? 'Wysłane'
                 : 'Wszystkie zwolnione'
@@ -470,7 +461,7 @@ export default function PickingReportPage({
 
         <div className="panel-heading">
           <div>
-            <h2>Raport kompletacji zamówień</h2>
+            <h2>Kompletacja zamówień</h2>
           </div>
 
           <button
@@ -487,8 +478,7 @@ export default function PickingReportPage({
 
         {view === 'filters' && <>
         <p className="wms-report-info">
-          Daty dotyczą zwolnienia zamówienia do kompletacji. Czas realizacji
-          liczony jest od zwolnienia do skompletowania zamówienia.
+          Daty dotyczą zwolnienia zamówienia. Czas realizacji liczymy od zwolnienia do zakończenia kompletacji.
         </p>
 
         {warehouseError && (
@@ -558,7 +548,7 @@ export default function PickingReportPage({
               }))}
             >
               <option value="">Wszystkie zwolnione</option>
-              <option value="1">W kompletacji</option>
+              <option value="1">Do kompletacji</option>
               <option value="2">Skompletowane</option>
               <option value="3">Wysłane</option>
             </select>
@@ -637,7 +627,7 @@ export default function PickingReportPage({
           </div>
 
           <div>
-            <span>W kompletacji</span>
+            <span>Do kompletacji</span>
             <strong>{loading ? '…' : active}</strong>
           </div>
 
@@ -667,9 +657,9 @@ export default function PickingReportPage({
 
         <div className="wms-report-export">
           <div>
-            <strong>Eksport i wydruk</strong>
+            <strong>Eksport całego raportu</strong>
             <small>
-              Limit: {MAX_ROWS} zamówień przed filtrem dat.
+              Limit przed filtrowaniem po dacie: {MAX_ROWS} zamówień.
             </small>
           </div>
 

@@ -341,7 +341,7 @@ export default function WarehousesListPage({
           ? 'Pobieranie magazynów...'
           : listError
             ? 'Błąd pobierania listy.'
-            : `Liczba znalezionych magazynów: ${totalCount}`}
+            : `Znaleziono: ${totalCount}`}
       </div>
 
       {!loading && !listError && data?.items.length === 0 && (

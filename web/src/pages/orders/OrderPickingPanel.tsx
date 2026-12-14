@@ -307,7 +307,7 @@ export default function OrderPickingPanel({
 
     const confirmed = window.confirm(
       `Potwierdzić pobranie?\n\n` +
-      `Artykuł: ${selectedLine.productCode}\n` +
+      `Produkt: ${selectedLine.productCode}\n` +
       `Paleta: ${pallet.code}\n` +
       `Partia: ${selectedPalletItem.batchNumber ?? 'Bez partii'}\n` +
       `Ilość: ${formatQty(amount)}`,
@@ -433,10 +433,6 @@ export default function OrderPickingPanel({
         </div>
       )}
 
-      {view === 'progress' && <div className="receipt-items-header">
-        <h3>Postęp pozycji</h3>
-      </div>}
-
       {historyLoading && (
         <p className="receipt-muted">Pobieranie historii...</p>
       )}
@@ -446,7 +442,7 @@ export default function OrderPickingPanel({
           <table className="data-table">
             <thead>
               <tr>
-                <th>Artykuł</th>
+                <th>Produkt</th>
                 <th>Partia</th>
                 <th>Zamówiono</th>
                 <th>Pobrano</th>
@@ -477,10 +473,6 @@ export default function OrderPickingPanel({
 
       {view === 'pick' && status === 'Released' && canPick && historyReady && (
         <>
-          <div className="receipt-items-header">
-            <h3>Potwierdź pobranie</h3>
-          </div>
-
           <div className="receipt-field">
             <label htmlFor="picking-order-line">
               Pozycja zamówienia *
@@ -495,7 +487,7 @@ export default function OrderPickingPanel({
                 setError(null)
               }}
             >
-              <option value={0}>Wybierz artykuł</option>
+              <option value={0}>Wybierz produkt</option>
               {items.map(line => (
                 <option
                   key={line.id}
@@ -561,8 +553,7 @@ export default function OrderPickingPanel({
 
               {matchingPalletItems.length === 0 ? (
                 <div className="receipt-empty-items">
-                  Na tej palecie nie znaleziono dostępnego
-                  artykułu i partii zgodnych z pozycją zamówienia.
+                  Na tej palecie nie ma towaru pasującego do wybranej pozycji.
                 </div>
               ) : (
                 <form onSubmit={event => void confirmPick(event)}>
@@ -641,19 +632,17 @@ export default function OrderPickingPanel({
       {view === 'progress' && status === 'Completed' && (
         <div className="receipt-completed">
           <strong>Zamówienie skompletowane.</strong>
-          <p>Wszystkie wymagane pobrania zostały zapisane.</p>
         </div>
       )}
 
       {view === 'history' && <>
       <div className="receipt-items-header">
-        <h3>Historia kompletacji</h3>
-        <p>Liczba zapisanych pobrań: {picks.length}</p>
+        <p>Liczba pobrań: {picks.length}</p>
       </div>
 
       {historyReady && picks.length === 0 && (
         <div className="receipt-empty-items">
-          Brak zapisanych operacji kompletacji.
+          Brak pobrań.
         </div>
       )}
 
@@ -665,7 +654,7 @@ export default function OrderPickingPanel({
                 <th>Data</th>
                 <th>Paleta LE</th>
                 <th>Lokalizacja</th>
-                <th>Artykuł</th>
+                <th>Produkt</th>
                 <th>Partia</th>
                 <th>Ilość</th>
               </tr>

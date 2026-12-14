@@ -730,12 +730,7 @@ export default function UserAuditReportPage({
 
         <div className="panel-heading">
           <div>
-            <h2>
-              Raport administracyjny
-              i bezpieczeństwa
-            </h2>
-
-            <p>Historia zmian kont i logowań.</p>
+            <h2>Logowania i zmiany na kontach</h2>
           </div>
 
           <button
@@ -937,13 +932,10 @@ export default function UserAuditReportPage({
 
         <div className="wms-report-export">
           <div>
-            <strong>Eksport i wydruk</strong>
+            <strong>Eksport całego raportu</strong>
 
             <small>
-              Limit {MAX_ROWS} zdarzeń.
-              Eksport obejmuje wszystkie
-              pobrane wyniki raportu,
-              nie tylko bieżącą stronę.
+              Limit: {MAX_ROWS} zdarzeń.
             </small>
           </div>
 
@@ -1011,10 +1003,6 @@ export default function UserAuditReportPage({
         {!loading && snapshot &&
           rows.length > 0 && (
             <>
-              <p className="wms-report-muted">
-                Liczba zdarzeń: {rows.length}.
-                Strona {previewPage} z {pages}.
-              </p>
 
               <div className="table-scroll">
                 <table className="data-table wms-report-table">

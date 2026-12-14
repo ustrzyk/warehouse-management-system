@@ -376,7 +376,6 @@ export default function PalletMovementsPanel({
 
       {view === 'move' && canMoveNow && (
         <form className="pallet-move-form" onSubmit={event => void movePallet(event)}>
-          <h4>Przenieś paletę na inną lokalizację</h4>
           <p className="pallet-move-hint">
             Lokalizacja docelowa musi być aktywna i w tym samym magazynie.
           </p>
@@ -470,12 +469,11 @@ export default function PalletMovementsPanel({
         <p className="pallet-move-hint">
           {pallet.status === 'Stored' && !canMove
             ? 'Nie masz uprawnień do przesuwania palet.'
-            : 'Przesunąć można tylko paletę odłożoną na lokalizację.'}
+            : 'Najpierw odłóż paletę w magazynie.'}
         </p>
       )}
 
       {view === 'history' && <div className="pallet-movement-history">
-        <h4>Historia przesunięć</h4>
         <div className="results-info" aria-live="polite">
           {historyLoading
             ? 'Pobieranie historii...'

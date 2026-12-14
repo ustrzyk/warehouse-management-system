@@ -14,6 +14,7 @@ import {
   type ProductBatch,
 } from '../shared/goodsReceiptsApi'
 import type { Order } from './OrdersPage'
+import { orderStatus } from './orderStatus'
 
 type OrderItem = {
   id: number
@@ -351,7 +352,7 @@ export default function OrdersDetails({
     <section className="panel receipt-details">
       <div className="panel-heading">
         <div>
-          <h2>Szczegóły zamówienia</h2>
+          <h2>{order?.id === orderId ? `Zamówienie ${order.number}` : 'Szczegóły zamówienia'}</h2>
         </div>
         <button type="button" className="button-secondary"
           onClick={onClose}>
@@ -376,7 +377,7 @@ export default function OrdersDetails({
               <span>Numer</span><strong>{order.number}</strong>
             </div>
             <div className="receipt-summary-card">
-              <span>Status</span><strong>{order.status}</strong>
+              <span>Status</span><strong>{orderStatus(order.status)}</strong>
             </div>
             <div className="receipt-summary-card">
               <span>Magazyn</span><strong>{order.warehouseCode}</strong>
@@ -394,10 +395,6 @@ export default function OrdersDetails({
           )}
 
           {view === 'items' && <>
-          <div className="receipt-items-header">
-            <h3>Produkty w zamówieniu</h3>
-          </div>
-
           {items.length === 0 ? (
             <div className="receipt-empty-items">
               Zamówienie nie zawiera jeszcze produktów.
@@ -407,7 +404,7 @@ export default function OrdersDetails({
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Artykuł</th>
+                    <th>Produkt</th>
                     <th>Nazwa</th>
                     <th>Partia</th>
                     <th>Ilość zamówiona</th>
@@ -495,8 +492,7 @@ export default function OrdersDetails({
               <div>
                 <h3>Zwolnienie do kompletacji</h3>
                 <p>
-                  Przy zwolnieniu sprawdzany jest dostępny zapas.
-                  Potem nie będzie można dodawać pozycji.
+                  System sprawdzi zapas. Po zwolnieniu zamówienia nie dodasz już pozycji.
                 </p>
               </div>
 
@@ -518,9 +514,7 @@ export default function OrdersDetails({
           {view === 'data' && order.status === 'Released' && (
             <div className="receipt-completed">
               <strong>Zamówienie przekazane do kompletacji.</strong>
-              <p>
-                Można pobierać produkty z palet. Pozycji nie można już zmieniać.
-              </p>
+              <p>Nie można już zmienić pozycji.</p>
             </div>
           )}
 
@@ -530,13 +524,6 @@ export default function OrdersDetails({
             order.status === 'Shipped'
           ) && (
             <div className="receipt-confirm-section">
-              <div>
-                <h3>Kompletacja zamówienia</h3>
-                <p>
-                  Postęp, historia pobrań i pozostałe ilości.
-                </p>
-              </div>
-
               <Link
                 className="button-primary"
                 to={`/orders/${order.id}/picking`}

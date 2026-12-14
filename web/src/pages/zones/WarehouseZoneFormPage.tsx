@@ -307,7 +307,7 @@ export default function WarehouseZoneFormPage({
     return (
       <section className="panel">
         <h2>Brak uprawnień</h2>
-        <p>Strefami mogą zarządzać Administrator i Manager.</p>
+        <p>Strefami zarządza administrator lub kierownik.</p>
         <Link className="button-secondary" to="/warehouses/zones">
           Wróć do stref
         </Link>
@@ -335,7 +335,6 @@ export default function WarehouseZoneFormPage({
               ? 'Nowa strefa magazynowa'
               : `Edycja strefy ${zone?.code ?? ''}`}
           </h2>
-          <p>Pola oznaczone * są wymagane.</p>
         </div>
 
         <Link className="button-secondary" to={backPath}>

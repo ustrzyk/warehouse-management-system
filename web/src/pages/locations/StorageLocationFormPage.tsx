@@ -413,7 +413,7 @@ export default function StorageLocationFormPage({
       <section className="panel">
         <h2>Brak uprawnień</h2>
         <p>
-          Lokalizacjami mogą zarządzać Administrator i Manager.
+          Lokalizacjami zarządza administrator lub kierownik.
         </p>
         <Link className="button-secondary" to="/warehouses/locations">
           Wróć do lokalizacji
@@ -442,7 +442,6 @@ export default function StorageLocationFormPage({
               ? 'Nowa lokalizacja składowania'
               : `Edycja lokalizacji ${location?.code ?? ''}`}
           </h2>
-          <p>Pola oznaczone * są wymagane.</p>
         </div>
 
         <Link className="button-secondary" to={backPath}>

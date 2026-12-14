@@ -185,8 +185,6 @@ export default function UserCreatePage({
           className="receipt-editor"
           onSubmit={event => void handleSubmit(event)}
         >
-          <h3>Dane nowego konta</h3>
-
           <div className="receipt-fields-grid">
             <div className="receipt-field">
               <label htmlFor="user-name">

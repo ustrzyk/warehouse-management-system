@@ -193,7 +193,7 @@ export default function ProductCategoryFormPage({
         state: {
           notice: mode === 'edit'
             ? 'Zmiany kategorii zostały zapisane.'
-            : 'Kategoria została pomyślnie dodana.',
+            : 'Dodano kategorię.',
         },
       })
     } catch (err) {
@@ -220,7 +220,7 @@ export default function ProductCategoryFormPage({
     return (
       <section className="panel">
         <h2>Brak uprawnień</h2>
-        <p>Kategoriami mogą zarządzać Administrator i Manager.</p>
+        <p>Kategorie może zmieniać tylko administrator lub kierownik.</p>
         <Link className="button-secondary" to="/categories">
           Wróć do kategorii
         </Link>
@@ -279,7 +279,6 @@ export default function ProductCategoryFormPage({
               ? 'Nowa kategoria'
               : `Edytuj kategorię ${category?.code}`}
           </h2>
-          <p>Pola oznaczone * są wymagane.</p>
         </div>
 
         <Link className="button-secondary" to={backPath}>

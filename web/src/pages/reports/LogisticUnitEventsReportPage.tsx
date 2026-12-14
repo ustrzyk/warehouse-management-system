@@ -576,9 +576,7 @@ export default function LogisticUnitEventsReportPage({
 
         <div className="panel-heading">
           <div>
-            <h2>Raport audytu magazynowego</h2>
-
-            <p>Historia operacji na paletach.</p>
+            <h2>Historia palet</h2>
           </div>
 
           <button
@@ -791,12 +789,10 @@ export default function LogisticUnitEventsReportPage({
 
         <div className="wms-report-export">
           <div>
-            <strong>Eksport i wydruk</strong>
+            <strong>Eksport całego raportu</strong>
 
             <small>
-              Limit {MAX_ROWS} zdarzeń.
-              Eksport obejmuje wszystkie
-              znalezione wiersze raportu.
+              Limit: {MAX_ROWS} zdarzeń.
             </small>
           </div>
 
@@ -847,10 +843,6 @@ export default function LogisticUnitEventsReportPage({
 
         {!loading && !error && rows.length > 0 && (
           <>
-            <p className="wms-report-muted">
-              Liczba zdarzeń: {rows.length}.
-              Strona {previewPage} z {pages}.
-            </p>
 
             <div className="table-scroll">
               <table className="data-table wms-report-table">

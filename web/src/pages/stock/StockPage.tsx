@@ -17,7 +17,7 @@ export default function StockPage({
   const [tab] = useScreenView('positions')
 
   return (
-    <div className="receipts-page">
+    <div className="stock-page">
       <ScreenTabs active={tab} tabs={[
         { id: 'positions', label: 'Stany fizyczne' },
         { id: 'availability', label: 'Dostępność towaru' },

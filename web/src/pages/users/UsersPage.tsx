@@ -146,7 +146,7 @@ export default function UsersPage({
             ? 'Pobieranie kont...'
             : error
               ? 'Nie udało się pobrać listy.'
-              : `Liczba kont: ${totalCount}`}
+              : `Znaleziono: ${totalCount}`}
         </div>
 
         {!loading && !error && data?.items.length === 0 && (

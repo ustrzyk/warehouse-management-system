@@ -6,6 +6,7 @@ import { useScreenView } from '../shared/useScreenView'
 import OrderPickingPanel from './OrderPickingPanel'
 import { readApiError, formatDate } from '../shared/goodsReceiptsApi'
 import type { Order } from './OrdersPage'
+import { orderStatus } from './orderStatus'
 import '../receipts/GoodsReceiptsPage.css'
 
 type OrderLine = {
@@ -22,16 +23,6 @@ type Props = {
   token: string
   canPick: boolean
   onUnauthorized: () => void
-}
-
-function statusLabel(status: string) {
-  switch (status) {
-    case 'Draft': return 'Szkic'
-    case 'Released': return 'Do kompletacji'
-    case 'Completed': return 'Skompletowane'
-    case 'Shipped': return 'Wysłane'
-    default: return status
-  }
 }
 
 export default function OrderPickingRoute({
@@ -198,7 +189,7 @@ export default function OrderPickingRoute({
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <h2>Kompletacja zamówienia</h2>
+            <h2>Kompletacja zamówienia {currentOrder?.number}</h2>
           </div>
 
           <div className="receipts-heading-actions">
@@ -252,7 +243,7 @@ export default function OrderPickingRoute({
               <div className="receipt-summary-card">
                 <span>Status</span>
                 <strong>
-                  {statusLabel(currentOrder.status)}
+                  {orderStatus(currentOrder.status)}
                 </strong>
               </div>
 

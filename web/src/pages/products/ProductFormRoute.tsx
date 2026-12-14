@@ -63,11 +63,6 @@ export default function ProductFormRoute({
               ? 'Nowy produkt'
               : 'Edycja produktu'}
           </h2>
-          <p>
-            {mode === 'create'
-              ? 'Dodaj nowy artykuł do katalogu.'
-              : 'Zmień dane wybranego artykułu.'}
-          </p>
         </div>
 
         <Link className="button-secondary" to={backPath}>
@@ -84,7 +79,7 @@ export default function ProductFormRoute({
             navigate(`/products/${id}`, {
               replace: true,
               state: {
-                notice: 'Produkt został pomyślnie dodany.',
+                notice: 'Dodano produkt.',
               },
             })
           }}

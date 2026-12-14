@@ -205,37 +205,19 @@ export default function ChangePasswordPage({
     <div className="password-change-page">
       <main className="panel password-change-card">
 
-        <div className="login-brand">
-          <div className="brand-icon">W</div>
-
-          <span>WAREHOUSE SYSTEM</span>
-        </div>
-
         <h1>Zmiana hasła</h1>
 
         <p className="subtitle">
           Użytkownik: {fullName}
         </p>
 
-        {required ? (
+        {required && (
           <div
             className="password-change-warning"
             role="status"
           >
-            <strong>
-              Wymagana zmiana hasła
-            </strong>
-
-            <p>
-              Administrator ustawił hasło tymczasowe.
-              Zanim zaczniesz pracę, ustaw własne hasło.
-            </p>
+            Zanim zaczniesz pracę, zmień hasło tymczasowe na własne.
           </div>
-        ) : (
-          <p className="subtitle">
-            Zmień swoje aktualne hasło.
-            Po zapisaniu zmiany zaloguj się ponownie.
-          </p>
         )}
 
         {error && (
@@ -362,7 +344,7 @@ export default function ChangePasswordPage({
           </ul>
 
           <div className="password-change-info">
-            Po zmianie hasła trzeba będzie zalogować się ponownie.
+            Po zmianie hasła zaloguj się ponownie.
           </div>
 
           <button
@@ -395,11 +377,6 @@ export default function ChangePasswordPage({
           </button>
         </form>
 
-        <p className="login-footer">
-          Warehouse Management System
-          <br />
-          Projekt inżynierski
-        </p>
       </main>
     </div>
   )

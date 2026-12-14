@@ -186,7 +186,7 @@ export default function WarehouseFormPage({
         state: {
           notice: mode === 'edit'
             ? 'Zmiany magazynu zostały zapisane.'
-            : 'Magazyn został pomyślnie utworzony.',
+            : 'Dodano magazyn.',
         },
       })
     } catch (err) {
@@ -213,7 +213,7 @@ export default function WarehouseFormPage({
     return (
       <section className="panel">
         <h2>Brak uprawnień</h2>
-        <p>Magazynami mogą zarządzać Administrator i Manager.</p>
+        <p>Magazynami zarządza administrator lub kierownik.</p>
         <Link className="button-secondary" to="/warehouses">
           Wróć do magazynów
         </Link>
@@ -274,7 +274,6 @@ export default function WarehouseFormPage({
               ? 'Nowy magazyn'
               : `Edytuj magazyn ${warehouse?.code}`}
           </h2>
-          <p>Wprowadź kod oraz nazwę magazynu.</p>
         </div>
 
         <Link className="button-secondary" to={backPath}>

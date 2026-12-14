@@ -513,8 +513,7 @@ export default function PickingOperationsReportPage({
 
         <div className="panel-heading">
           <div>
-            <h2>Raport operacji kompletacji</h2>
-            <p>Wszystkie pobrania towaru z palet.</p>
+            <h2>Pobrania z palet</h2>
           </div>
 
           <button
@@ -530,10 +529,6 @@ export default function PickingOperationsReportPage({
         <ReportNavigation active={view} />
 
         {view === 'filters' && <>
-        <p className="wms-report-info">
-          Jeden wiersz to jedno pobranie produktu z palety.
-        </p>
-
         {warehouseError && (
           <div className="error-message" role="alert">
             {warehouseError}
@@ -674,7 +669,7 @@ export default function PickingOperationsReportPage({
         {view === 'results' && <>
         <div className="wms-report-summary" aria-live="polite">
           <div>
-            <span>Operacje pobrania</span>
+            <span>Pobrania</span>
             <strong>{loading ? '…' : rows.length}</strong>
           </div>
 
@@ -701,10 +696,9 @@ export default function PickingOperationsReportPage({
 
         <div className="wms-report-export">
           <div>
-            <strong>Eksport i wydruk</strong>
+            <strong>Eksport całego raportu</strong>
             <small>
-              Limit {MAX_ROWS} operacji.
-              Eksport obejmuje wszystkie znalezione wiersze.
+              Limit: {MAX_ROWS} pobrań.
             </small>
           </div>
 
@@ -752,10 +746,6 @@ export default function PickingOperationsReportPage({
 
         {!loading && !error && rows.length > 0 && (
           <>
-            <p className="wms-report-muted">
-              Liczba operacji: {rows.length}.
-              Strona {previewPage} z {pages}.
-            </p>
 
             <div className="table-scroll">
               <table className="data-table wms-report-table">

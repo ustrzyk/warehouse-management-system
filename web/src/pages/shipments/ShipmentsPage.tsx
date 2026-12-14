@@ -195,7 +195,7 @@ export default function ShipmentsPage({
             ? 'Pobieranie danych...'
             : error
               ? 'Błąd pobierania danych.'
-              : `Znaleziono zamówień: ${orders.length}`}
+              : `Znaleziono: ${orders.length}`}
         </div>
 
         {!loading && !error && orders.length === 0 && (

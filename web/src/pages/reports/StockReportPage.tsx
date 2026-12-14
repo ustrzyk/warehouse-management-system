@@ -326,8 +326,7 @@ export default function StockReportPage({
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <h2>Raport dostępności magazynowej</h2>
-            <p>Stan fizyczny, zapotrzebowanie i wolny zapas.</p>
+            <h2>Dostępność towaru</h2>
           </div>
 
           <button
@@ -436,7 +435,7 @@ export default function StockReportPage({
 
             <div className="wms-report-export">
               <div>
-                <strong>Raport gotowy do eksportu</strong>
+                <strong>Eksport całego raportu</strong>
                 <small>
                   Odczyt: {new Date(snapshot.info.generatedAt)
                     .toLocaleString('pl-PL')}
@@ -450,11 +449,11 @@ export default function StockReportPage({
               <div className="wms-report-export-buttons">
                 <button
                   type="button"
-                  className="button-primary"
+                  className="button-secondary"
                   disabled={exporting}
                   onClick={() => exportFile('xlsx')}
                 >
-                  Eksport Excel (.xlsx)
+                  Excel (.xlsx)
                 </button>
                 <button
                   type="button"
@@ -466,19 +465,14 @@ export default function StockReportPage({
                 </button>
                 <button
                   type="button"
-                  className="button-secondary"
+                  className="button-primary"
                   disabled={exporting}
                   onClick={printReport}
                 >
-                  Drukuj / Zapisz PDF
+                  Drukuj / PDF
                 </button>
               </div>
             </div>
-
-            <p className="wms-report-muted">
-              Eksport obejmuje wszystkie pozycje ({rows.length}).
-              PDF zapiszesz przez „Zapisz jako PDF” w oknie drukowania.
-            </p>
 
             {rows.length === 0 ? (
               <p className="wms-report-empty">
@@ -490,11 +484,11 @@ export default function StockReportPage({
                   <thead>
                     <tr>
                       <th>Magazyn</th>
-                      <th>Artykuł</th>
+                      <th>Produkt</th>
                       <th>J.m.</th>
-                      <th>Fizycznie</th>
-                      <th>Zapotrzebowanie</th>
-                      <th>Wolny zapas</th>
+                      <th className="wms-report-num">Stan fizyczny</th>
+                      <th className="wms-report-num">Zapotrzebowanie</th>
+                      <th className="wms-report-num">Wolny zapas</th>
                     </tr>
                   </thead>
                   <tbody>

@@ -365,11 +365,6 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
         <ReportNavigation active={view} />
 
         {view === 'filters' && <>
-        <p className="wms-report-info">
-          Daty dotyczą dnia utworzenia dokumentu. Eksport obejmuje
-          wszystkie znalezione wiersze, nie tylko bieżącą stronę.
-        </p>
-
         {warehouseError && <div className="error-message" role="alert">{warehouseError}</div>}
         <form className="wms-document-report-filters" onSubmit={applyFilters}>
           <div className="field">
@@ -384,7 +379,7 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
           </div>
           <div className="field">
             <label htmlFor="document-report-search">
-              {kind === 'receipts' ? 'Numer dokumentu lub dostawca' : 'Wysyłka, zamówienie, przewoźnik lub tracking'}
+              {kind === 'receipts' ? 'Numer dokumentu lub dostawca' : 'Wysyłka, zamówienie, przewoźnik lub numer przesyłki'}
             </label>
             <input id="document-report-search" value={form.search}
               maxLength={100} placeholder="Szukaj..."
@@ -431,8 +426,8 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
         </div>
 
         <div className="wms-report-export">
-          <div><strong>Eksport i wydruk</strong>
-            <small>Limit: {MAX_REPORT_ROWS} dokumentów na raport przed filtrem dat.</small>
+          <div><strong>Eksport całego raportu</strong>
+            <small>Limit przed filtrowaniem po dacie: {MAX_REPORT_ROWS} dokumentów.</small>
           </div>
           <div className="wms-report-export-buttons">
             <button type="button" className="button-secondary" disabled={!report || loading}
@@ -450,7 +445,6 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
         )}
         {!loading && !error && rows.length > 0 && (
           <>
-            <p className="wms-report-muted">Podgląd: {rows.length} dokumentów; strona {previewPage} z {pages}.</p>
             <div className="table-scroll">
               <table className="data-table wms-report-table">
                 <thead><tr>{reportColumns(kind).map(label => <th key={label}>{label}</th>)}<th>Podgląd</th></tr></thead>

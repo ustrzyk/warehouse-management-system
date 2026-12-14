@@ -422,7 +422,7 @@ export default function ProductsPage({
           ? 'Pobieranie produktów...'
           : error
             ? 'Nie udało się załadować listy.'
-            : `Liczba znalezionych produktów: ${totalCount}`}
+            : `Znaleziono: ${totalCount}`}
       </div>
 
       {!loading && !error && data?.items.length === 0 && (

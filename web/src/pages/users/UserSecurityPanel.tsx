@@ -313,19 +313,9 @@ export default function UserSecurityPanel({
         className="user-security-section"
         onSubmit={resetPassword}
       >
-        <h4>Resetowanie hasła użytkownika</h4>
-
         <p className="receipt-hint">
-          Jeśli użytkownik zapomniał hasła,
-          możesz ustawić lub wygenerować nowe
-          hasło tymczasowe bez znajomości
-          dotychczasowego hasła.
-        </p>
-
-        <p className="receipt-hint">
-          Dotychczasowe sesje zostaną unieważnione.
-          Przy następnym logowaniu użytkownik
-          będzie musiał ustawić własne hasło.
+          Reset hasła zakończy wszystkie sesje użytkownika.
+          Przy następnym logowaniu użytkownik musi ustawić własne hasło.
         </p>
 
         <div className="receipt-actions">
@@ -360,7 +350,7 @@ export default function UserSecurityPanel({
         <div className="receipt-fields-grid">
           <div className="receipt-field">
             <label htmlFor="user-new-password">
-              Nowe hasło
+              Hasło tymczasowe
             </label>
 
             <input
@@ -439,7 +429,7 @@ export default function UserSecurityPanel({
             disabled={busy || !passwordValid}
           >
             {working
-              ? 'Wykonywanie operacji...'
+              ? 'Resetowanie hasła...'
               : 'Resetuj hasło użytkownika'}
           </button>
 

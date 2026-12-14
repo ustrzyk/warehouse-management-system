@@ -300,8 +300,8 @@ export default function PalletsPage({
             setStoreWarning(null)
             setError(null)
             setSuccess(
-              `Potwierdzono: paleta ${pallet.code} została odłożona ` +
-              `na lokalizację ${pallet.storageLocationCode ?? 'magazynową'}.`,
+              `Odłożono paletę ${pallet.code}.` +
+              (pallet.storageLocationCode ? ` Lokalizacja: ${pallet.storageLocationCode}.` : ''),
             )
           } else {
             setStoreWarning({
@@ -742,7 +742,6 @@ export default function PalletsPage({
               className="pallet-create-form"
               onSubmit={event => void createPallet(event)}
             >
-              <h3>Nowa paleta LE</h3>
               <div className="pallet-field">
                 <label htmlFor="new-le">Numer LE *</label>
                 <input
@@ -755,9 +754,6 @@ export default function PalletsPage({
                   disabled={creating}
                 />
               </div>
-              <p className="pallet-hint">
-                Nowa paleta będzie pusta. Produkty dodasz w jej szczegółach.
-              </p>
               <div className="pallet-form-actions">
                 <button
                   type="submit"
@@ -795,7 +791,7 @@ export default function PalletsPage({
         </form>
 
         <div className="results-info" aria-live="polite">
-          {loading ? 'Pobieranie palet...' : `Liczba znalezionych palet: ${totalCount}`}
+          {loading ? 'Pobieranie palet...' : `Znaleziono: ${totalCount}`}
         </div>
         {!loading && !error && data?.items.length === 0 && (
           <div className="empty-state"><strong>Brak palet</strong>
@@ -857,7 +853,7 @@ export default function PalletsPage({
       {view === 'details' && selectedId !== null && (
         <section className="panel pallet-details-panel">
           <div className="panel-heading">
-            <div><h2>Szczegóły palety LE</h2></div>
+            <h2>{selectedPallet?.id === selectedId ? `Paleta ${selectedPallet.code}` : 'Szczegóły palety LE'}</h2>
             <button
               type="button"
               className="button-secondary"
@@ -919,8 +915,6 @@ export default function PalletsPage({
               )}
 
               {section === 'items' && <>
-              <div className="pallet-items-heading"><h3>Zawartość palety</h3>
-                <p>Liczba pozycji: {items.length}</p></div>
               {items.length === 0 ? (
                 <div className="pallet-empty-items">Paleta nie zawiera produktów.</div>
               ) : (
@@ -953,15 +947,12 @@ export default function PalletsPage({
                 <div className="pallet-workflow">
                   {selectedPallet.isGeneratedByGoodsReceipt && (
                     <p className="pallet-next-step">
-                      Paleta powstała automatycznie przy przyjęciu towaru, więc jej
-                      zawartości nie można zmieniać. Można ją odłożyć na lokalizację.
+                      Nie można zmienić zawartości palety utworzonej przy przyjęciu towaru.
                     </p>
                   )}
                   {section === 'add' && canAddItems && (
                   <div className="pallet-workflow-section">
                     <h3>Dodaj produkt do palety</h3>
-                    <p className="pallet-hint">Wybierz produkt, partię (jeśli dotyczy)
-                      i ilość.</p>
                     <form className="pallet-filters" onSubmit={event => {
                       event.preventDefault()
                       setProductSearch(productInput.trim())
@@ -1021,7 +1012,7 @@ export default function PalletsPage({
 
                   {section === 'store' && items.length > 0 && (
                     <div className="pallet-workflow-section">
-                      <h3>Odłóż paletę na lokalizację</h3>
+                      <h3>Miejsce składowania</h3>
                       <p className="pallet-hint">Po odłożeniu nie będzie można
                         dodawać do palety nowych pozycji.</p>
                       <form className="pallet-filters" onSubmit={event => {
@@ -1058,7 +1049,7 @@ export default function PalletsPage({
                         <div className="pallet-form-actions">
                           <button type="submit" className="button-primary"
                             disabled={working || locationsLoading || locationId === 0}>
-                            {working ? 'Odkładanie...' : 'Odłóż paletę na lokalizację'}</button>
+                            {working ? 'Odkładanie...' : 'Odłóż paletę'}</button>
                         </div>
                       </form>
                     </div>

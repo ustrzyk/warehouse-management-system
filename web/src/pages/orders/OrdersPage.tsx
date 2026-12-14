@@ -1,6 +1,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
+import { orderStatus } from './orderStatus'
 import {
   fetchAllPages,
   formatDate,
@@ -33,21 +34,6 @@ type Props = {
 }
 
 const PAGE_SIZE = 8
-
-function orderStatus(status: string) {
-  switch (status) {
-    case 'Draft':
-      return 'Szkic'
-    case 'Released':
-      return 'Do kompletacji'
-    case 'Completed':
-      return 'Skompletowane'
-    case 'Shipped':
-      return 'Wysłane'
-    default:
-      return status
-  }
-}
 
 export default function OrdersPage({
   token,
@@ -360,7 +346,7 @@ export default function OrdersPage({
             ? 'Pobieranie zamówień...'
             : error
               ? 'Nie udało się pobrać zamówień.'
-              : `Znaleziono zamówień: ${totalCount}`}
+              : `Znaleziono: ${totalCount}`}
         </div>
 
         {!loading && !error && data?.items.length === 0 && (

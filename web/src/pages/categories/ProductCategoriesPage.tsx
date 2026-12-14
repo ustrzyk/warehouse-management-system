@@ -334,7 +334,7 @@ export default function ProductCategoriesPage({
           ? 'Pobieranie kategorii...'
           : listError
             ? 'Błąd pobierania listy.'
-            : `Liczba znalezionych kategorii: ${totalCount}`}
+            : `Znaleziono: ${totalCount}`}
       </div>
 
       {!loading && !listError && data?.items.length === 0 && (

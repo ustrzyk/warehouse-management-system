@@ -309,7 +309,7 @@ function buildReport(
     : 'Wszystkie magazyny'
 
   return {
-    title: 'Raport aktywności komisjonerów',
+    title: 'Pobrania według pracowników',
     filenamePrefix: 'raport_aktywnosci_komisjonerow',
     generatedAt: snapshot.generatedAt,
     subtitle: [
@@ -566,8 +566,7 @@ export default function PickingWorkersReportPage({
 
         <div className="panel-heading">
           <div>
-            <h2>Raport aktywności komisjonerów</h2>
-            <p>Pobrania w podziale na pracowników.</p>
+            <h2>Pobrania według pracowników</h2>
           </div>
 
           <button
@@ -584,7 +583,7 @@ export default function PickingWorkersReportPage({
 
         {view === 'filters' && <>
         <p className="wms-report-info">
-          Pobrania bez przypisanego pracownika nie są uwzględniane.
+          Raport pomija pobrania bez przypisanego pracownika.
         </p>
 
         {warehouseError && (
@@ -718,12 +717,12 @@ export default function PickingWorkersReportPage({
         )}
         {view === 'chart' && !loading && !error && chartRows.length > 0 && (
           <section className="wms-workers-chart">
-            <h3>Liczba operacji według pracownika</h3>
-
-            <p className="wms-report-muted">
-              Maksymalnie {CHART_SIZE} użytkowników
-              z największą liczbą operacji.
-            </p>
+            <h3>Liczba pobrań</h3>
+            {rows.length > CHART_SIZE && (
+              <p className="wms-report-muted">
+                Na wykresie widać {CHART_SIZE} pracowników z największą liczbą pobrań.
+              </p>
+            )}
 
             {chartRows.map(row => (
               <div
@@ -762,21 +761,21 @@ export default function PickingWorkersReportPage({
           aria-live="polite"
         >
           <div>
-            <span>Pracownicy z operacjami</span>
+            <span>Pracownicy</span>
             <strong>
               {loading ? '…' : snapshot ? rows.length : '—'}
             </strong>
           </div>
 
           <div>
-            <span>Operacje kompletacji</span>
+            <span>Pobrania</span>
             <strong>
               {loading ? '…' : snapshot ? operationCount : '—'}
             </strong>
           </div>
 
           <div>
-            <span>Średnia operacji na pracownika</span>
+            <span>Średnia liczba pobrań na pracownika</span>
             <strong>
               {loading ? '…' : average === null
                 ? '—'
@@ -789,11 +788,7 @@ export default function PickingWorkersReportPage({
 
         <div className="wms-report-export">
           <div>
-            <strong>Eksport i wydruk</strong>
-            <small>
-              Eksport obejmuje wszystkie
-              znalezione wiersze raportu.
-            </small>
+            <strong>Eksport całego raportu</strong>
           </div>
 
           <div className="wms-report-export-buttons">
@@ -841,10 +836,6 @@ export default function PickingWorkersReportPage({
 
         {!loading && !error && rows.length > 0 && (
           <>
-            <p className="wms-report-muted">
-              Liczba użytkowników: {rows.length}.
-              Strona {previewPage} z {pages}.
-            </p>
 
             <div className="table-scroll">
               <table className="data-table wms-report-table">
