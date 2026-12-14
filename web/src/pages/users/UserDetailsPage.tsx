@@ -309,12 +309,21 @@ export default function UserDetailsPage({
             </Link>
 
             {mode === 'view' && account && !isOwnAccount && (
-              <Link
-                className="button-primary"
-                to={`${userPath}/edit`}
-              >
-                Zarządzaj kontem
-              </Link>
+              <>
+                <Link
+                  className="button-primary"
+                  to={`${userPath}/edit`}
+                >
+                  Zarządzaj kontem
+                </Link>
+
+                <Link
+                  className="button-secondary"
+                  to={`${userPath}/edit?view=password`}
+                >
+                  Resetuj hasło
+                </Link>
+              </>
             )}
 
             <button
@@ -412,7 +421,7 @@ export default function UserDetailsPage({
                 <ScreenTabs active={view} disabled={working || securityWorking} tabs={[
                   { id: 'role', label: 'Rola' },
                   { id: 'status', label: 'Status konta' },
-                  { id: 'password', label: 'Hasło tymczasowe' },
+                  { id: 'password', label: 'Resetowanie hasła' },
                   { id: 'sessions', label: 'Blokada i sesje' },
                 ]} />
                 {view === 'role' && (

@@ -8,6 +8,9 @@ import {
   readUserApiError,
   type UserAccount,
 } from './usersApi'
+import {
+  generateTemporaryPassword,
+} from './passwordGenerator'
 
 import './UserSecurityPanel.css'
 
@@ -40,6 +43,8 @@ export default function UserSecurityPanel({
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [passwordNotice, setPasswordNotice] =
+    useState<string | null>(null)
 
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -85,6 +90,54 @@ export default function UserSecurityPanel({
     setPassword('')
     setConfirmation('')
     setShowPassword(false)
+    setPasswordNotice(null)
+  }
+
+  function generatePassword() {
+    if (busy) return
+
+    setError(null)
+    setPasswordNotice(null)
+
+    try {
+      const generated =
+        generateTemporaryPassword(20)
+
+      setPassword(generated)
+      setConfirmation(generated)
+      setShowPassword(true)
+
+      setPasswordNotice(
+        'Wygenerowano nowe hasło tymczasowe.',
+      )
+    } catch {
+      setError(
+        'Nie udało się wygenerować hasła.',
+      )
+    }
+  }
+
+  async function copyPassword() {
+    if (!passwordValid || busy) return
+
+    setError(null)
+    setPasswordNotice(null)
+
+    try {
+      await navigator.clipboard.writeText(
+        password,
+      )
+
+      setPasswordNotice(
+        'Hasło skopiowano do schowka. ' +
+        'Przekaż je użytkownikowi bezpiecznym kanałem.',
+      )
+    } catch {
+      setError(
+        'Nie udało się skopiować hasła. ' +
+        'Możesz wyświetlić je i skopiować ręcznie.',
+      )
+    }
   }
 
   async function executeAction(
@@ -260,12 +313,49 @@ export default function UserSecurityPanel({
         className="user-security-section"
         onSubmit={resetPassword}
       >
-        <h4>Ustaw hasło tymczasowe</h4>
+        <h4>Resetowanie hasła użytkownika</h4>
 
         <p className="receipt-hint">
-          Użytkownik zostanie wylogowany, a przy następnym
-          logowaniu ustawi własne hasło.
+          Jeśli użytkownik zapomniał hasła,
+          możesz ustawić lub wygenerować nowe
+          hasło tymczasowe bez znajomości
+          dotychczasowego hasła.
         </p>
+
+        <p className="receipt-hint">
+          Dotychczasowe sesje zostaną unieważnione.
+          Przy następnym logowaniu użytkownik
+          będzie musiał ustawić własne hasło.
+        </p>
+
+        <div className="receipt-actions">
+          <button
+            type="button"
+            className="button-secondary"
+            disabled={busy}
+            onClick={generatePassword}
+          >
+            Wygeneruj hasło
+          </button>
+
+          <button
+            type="button"
+            className="button-secondary"
+            disabled={busy || !passwordValid}
+            onClick={() => void copyPassword()}
+          >
+            Kopiuj hasło
+          </button>
+        </div>
+
+        {passwordNotice && (
+          <div
+            className="receipt-success"
+            role="status"
+          >
+            {passwordNotice}
+          </div>
+        )}
 
         <div className="receipt-fields-grid">
           <div className="receipt-field">
@@ -282,9 +372,10 @@ export default function UserSecurityPanel({
               maxLength={128}
               required
               disabled={busy}
-              onChange={event =>
+              onChange={event => {
                 setPassword(event.target.value)
-              }
+                setPasswordNotice(null)
+              }}
             />
           </div>
 
@@ -301,9 +392,10 @@ export default function UserSecurityPanel({
               maxLength={128}
               required
               disabled={busy}
-              onChange={event =>
+              onChange={event => {
                 setConfirmation(event.target.value)
-              }
+                setPasswordNotice(null)
+              }}
             />
           </div>
         </div>
@@ -348,7 +440,7 @@ export default function UserSecurityPanel({
           >
             {working
               ? 'Wykonywanie operacji...'
-              : 'Ustaw hasło tymczasowe'}
+              : 'Resetuj hasło użytkownika'}
           </button>
 
           <button

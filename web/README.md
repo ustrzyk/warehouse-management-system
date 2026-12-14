@@ -16,6 +16,8 @@ The sidebar links to `/reports`, where users choose from the reports allowed by 
 
 After creating or editing a record, the app opens its details with a confirmation message. Adding a document or pallet item opens the items section; recording a pick opens its history. Units of measure also have a details page at `/units/:id`.
 
+Administrators can open `/users/:id/edit?view=password` from another user's row or details. They can enter a temporary password or generate a 20-character one and copy it. Only confirming the reset changes the password.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

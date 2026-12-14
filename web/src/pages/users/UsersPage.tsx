@@ -217,12 +217,23 @@ export default function UsersPage({
                     </td>
 
                     <td>
-                      <Link
-                        className="button-secondary receipt-small-button"
-                        to={`/users/${encodeURIComponent(account.id)}`}
-                      >
-                        Szczegóły
-                      </Link>
+                      <div className="receipt-actions">
+                        <Link
+                          className="button-secondary receipt-small-button"
+                          to={`/users/${encodeURIComponent(account.id)}`}
+                        >
+                          Szczegóły
+                        </Link>
+
+                        {account.id !== currentUserId && (
+                          <Link
+                            className="button-secondary receipt-small-button"
+                            to={`/users/${encodeURIComponent(account.id)}/edit?view=password`}
+                          >
+                            Resetuj hasło
+                          </Link>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
