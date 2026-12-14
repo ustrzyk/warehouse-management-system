@@ -39,3 +39,51 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# ==========================================
+# Additional WMS exclusions
+# ==========================================
+
+# Android / iOS application packages
+*.apk
+*.aab
+*.ipa
+*.apks
+
+# Expo / EAS local files
+/mobile/.eas/
+/mobile/credentials.json
+/mobile/google-services.json
+/mobile/GoogleService-Info.plist
+
+# Local certificates and private keys
+*.pem
+*.p12
+*.p8
+*.key
+*.mobileprovision
+
+# SQL Server backups
+*.bak
+*.trn
+
+# Local database files
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Frontend test reports
+/web/coverage/
+/mobile/coverage/
+/web/playwright-report/
+/web/test-results/
+/mobile/test-results/
+
+# Temporary operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
