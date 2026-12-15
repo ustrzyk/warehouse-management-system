@@ -15,6 +15,7 @@ import type {
 type Props = {
   session: AuthSession
   onLogout: () => void
+  onChangePassword: () => void
 }
 
 const roleNames: Record<string, string> = {
@@ -26,6 +27,7 @@ const roleNames: Record<string, string> = {
 export default function SessionScreen({
   session,
   onLogout,
+  onChangePassword,
 }: Props) {
   const { user } = session
 
@@ -88,27 +90,24 @@ export default function SessionScreen({
 
         <View style={styles.divider} />
 
-        {user.mustChangePassword ? (
-          <View style={styles.warningBox}>
-            <Text style={styles.warningTitle}>
-              Wymagana zmiana hasła
-            </Text>
+        <Text style={styles.description}>
+          Sesja została zweryfikowana
+          przez serwer. Moduły magazynowe
+          zostaną dodane w kolejnych etapach.
+        </Text>
 
-            <Text style={styles.warningText}>
-              Dostęp do funkcji magazynowych
-              jest zablokowany do czasu zmiany
-              hasła. Na tym etapie zmień hasło
-              w aplikacji webowej, a następnie
-              zaloguj się ponownie.
-            </Text>
-          </View>
-        ) : (
-          <Text style={styles.description}>
-            Sesja została zweryfikowana
-            przez serwer. Moduły magazynowe
-            zostaną dodane w kolejnych etapach.
+        <Pressable
+          accessibilityRole="button"
+          onPress={onChangePassword}
+          style={({ pressed }) => [
+            styles.secondaryButton,
+            pressed && styles.secondaryPressed,
+          ]}
+        >
+          <Text style={styles.secondaryText}>
+            Zmień hasło
           </Text>
-        )}
+        </Pressable>
 
         <Pressable
           accessibilityRole="button"
@@ -215,17 +214,24 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
 
-  warningBox: {
-    backgroundColor: '#fffbeb',
-    padding: 14,
+  secondaryButton: {
+    marginTop: 24,
+    minHeight: 48,
     borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
-  warningTitle: {
-    color: colors.warning,
-    fontWeight: '700',
+  secondaryPressed: {
+    backgroundColor: colors.background,
+  },
+
+  secondaryText: {
+    color: colors.primary,
     fontSize: 15,
-    marginBottom: 8,
+    fontWeight: '700',
   },
 
   warningText: {
@@ -235,7 +241,7 @@ const styles = StyleSheet.create({
   },
 
   logoutButton: {
-    marginTop: 24,
+    marginTop: 12,
     minHeight: 48,
     borderRadius: 10,
     backgroundColor: colors.primary,

@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { StatusBar } from 'expo-status-bar'
 
 import { useAuthSession } from './src/auth/useAuthSession'
@@ -9,6 +11,65 @@ import SessionScreen
 
 import SessionLoadingScreen
   from './src/screens/SessionLoadingScreen'
+
+import ChangePasswordScreen
+  from './src/screens/ChangePasswordScreen'
+
+import type {
+  AuthSession,
+} from './src/types/auth'
+
+type AuthenticatedScreenProps = {
+  session: AuthSession
+  onLogout: () => Promise<void>
+}
+
+function AuthenticatedScreen({
+  session,
+  onLogout,
+}: AuthenticatedScreenProps) {
+  const [
+    showChangePassword,
+    setShowChangePassword,
+  ] = useState(false)
+
+  const passwordChangeRequired =
+    session.user.mustChangePassword
+
+  if (
+    passwordChangeRequired ||
+    showChangePassword
+  ) {
+    return (
+      <ChangePasswordScreen
+        session={session}
+        required={passwordChangeRequired}
+        onPasswordChanged={onLogout}
+        onSessionInvalid={onLogout}
+        onCancel={() => {
+          if (!passwordChangeRequired) {
+            setShowChangePassword(false)
+          }
+        }}
+        onLogout={() => {
+          void onLogout()
+        }}
+      />
+    )
+  }
+
+  return (
+    <SessionScreen
+      session={session}
+      onChangePassword={() => {
+        setShowChangePassword(true)
+      }}
+      onLogout={() => {
+        void onLogout()
+      }}
+    />
+  )
+}
 
 export default function App() {
   const {
@@ -46,11 +107,10 @@ export default function App() {
 
       case 'signed-in':
         return (
-          <SessionScreen
+          <AuthenticatedScreen
+            key={state.session.user.id}
             session={state.session}
-            onLogout={() => {
-              void signOut()
-            }}
+            onLogout={signOut}
           />
         )
 

@@ -3,6 +3,7 @@ import { ApiError } from './apiError'
 
 import type {
   AuthSession,
+  ChangePasswordRequest,
   CurrentUser,
   LoginRequest,
   LoginResponse,
@@ -99,4 +100,20 @@ export async function login(
         response.mustChangePassword,
     },
   }
+}
+
+export async function changePassword(
+  token: string,
+  request: ChangePasswordRequest,
+  signal?: AbortSignal,
+): Promise<void> {
+  await apiRequest<void>(
+    '/api/auth/change-password',
+    {
+      method: 'POST',
+      token,
+      body: request,
+      signal,
+    },
+  )
 }

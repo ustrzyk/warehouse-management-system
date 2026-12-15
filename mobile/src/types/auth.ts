@@ -30,3 +30,9 @@ export type AuthSession = {
   expiresAtUtc: string
   user: CurrentUser
 }
+
+export type ChangePasswordRequest = {
+  currentPassword: string
+  newPassword: string
+  confirmPassword: string
+}
