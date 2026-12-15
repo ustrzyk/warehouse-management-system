@@ -4,10 +4,11 @@ import { StatusBar } from 'expo-status-bar'
 
 import { useAuthSession } from './src/auth/useAuthSession'
 
-import LoginScreen from './src/screens/LoginScreen'
+import WarehouseNavigator
+  from './src/navigation/WarehouseNavigator'
 
-import SessionScreen
-  from './src/screens/SessionScreen'
+import LoginScreen
+  from './src/screens/LoginScreen'
 
 import SessionLoadingScreen
   from './src/screens/SessionLoadingScreen'
@@ -59,7 +60,7 @@ function AuthenticatedScreen({
   }
 
   return (
-    <SessionScreen
+    <WarehouseNavigator
       session={session}
       onChangePassword={() => {
         setShowChangePassword(true)
