@@ -5,6 +5,9 @@ import {
   View,
 } from 'react-native'
 
+import ApiConnectionPanel
+  from '../components/ApiConnectionPanel'
+
 import { colors } from '../theme/colors'
 
 export default function WelcomeScreen() {
@@ -39,6 +42,14 @@ export default function WelcomeScreen() {
           magazynem i procesem kompletacji
           zamówień.
         </Text>
+
+        {__DEV__ && (
+          <>
+            <View style={styles.divider} />
+
+            <ApiConnectionPanel />
+          </>
+        )}
 
         <View style={styles.divider} />
 
