@@ -1,76 +1,71 @@
-import {
-  useEffect,
-  useState,
-} from 'react'
-
-import { AppState } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
+
+import { useAuthSession } from './src/auth/useAuthSession'
 
 import LoginScreen from './src/screens/LoginScreen'
 
 import SessionScreen
   from './src/screens/SessionScreen'
 
-import type {
-  AuthSession,
-} from './src/types/auth'
+import SessionLoadingScreen
+  from './src/screens/SessionLoadingScreen'
 
 export default function App() {
-  const [session, setSession] =
-    useState<AuthSession | null>(null)
+  const {
+    state,
+    signIn,
+    signOut,
+    restoreSession,
+  } = useAuthSession()
 
-  useEffect(() => {
-    if (!session) {
-      return
+  function renderScreen() {
+    switch (state.status) {
+      case 'loading':
+        return <SessionLoadingScreen />
+
+      case 'error':
+        return (
+          <SessionLoadingScreen
+            message={state.message}
+            onRetry={() => {
+              if (state.action === 'logout') {
+                void signOut()
+              } else {
+                void restoreSession()
+              }
+            }}
+            onLogout={
+              state.action === 'restore'
+                ? () => {
+                    void signOut()
+                  }
+                : undefined
+            }
+          />
+        )
+
+      case 'signed-in':
+        return (
+          <SessionScreen
+            session={state.session}
+            onLogout={() => {
+              void signOut()
+            }}
+          />
+        )
+
+      case 'signed-out':
+        return (
+          <LoginScreen
+            onLogin={signIn}
+          />
+        )
     }
-
-    const expiresAt = Date.parse(session.expiresAtUtc)
-    let timer: ReturnType<typeof setTimeout>
-
-    function checkExpiration() {
-      clearTimeout(timer)
-
-      const remaining = expiresAt - Date.now()
-
-      if (remaining <= 0) {
-        setSession(null)
-        return
-      }
-
-      timer = setTimeout(
-        checkExpiration,
-        Math.min(remaining, 2_147_483_647),
-      )
-    }
-
-    checkExpiration()
-
-    const subscription = AppState.addEventListener(
-      'change',
-      state => {
-        if (state === 'active') {
-          checkExpiration()
-        }
-      },
-    )
-
-    return () => {
-      clearTimeout(timer)
-      subscription.remove()
-    }
-  }, [session])
+  }
 
   return (
     <>
-      {session ? (
-        <SessionScreen
-          session={session}
-          onLogout={() => setSession(null)}
-        />
-      ) : (
-        <LoginScreen onLogin={setSession} />
-      )}
-
+      {renderScreen()}
       <StatusBar style="dark" />
     </>
   )

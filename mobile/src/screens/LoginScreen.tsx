@@ -28,7 +28,7 @@ import type {
 } from '../types/auth'
 
 type Props = {
-  onLogin: (session: AuthSession) => void
+  onLogin: (session: AuthSession) => Promise<void>
 }
 
 export default function LoginScreen({
@@ -103,7 +103,7 @@ export default function LoginScreen({
       setPassword('')
       setShowPassword(false)
 
-      onLogin(session)
+      await onLogin(session)
     } catch (error) {
       if (controller.signal.aborted) {
         return
@@ -127,6 +127,8 @@ export default function LoginScreen({
         } else {
           setErrorMessage(error.message)
         }
+      } else if (error instanceof Error) {
+        setErrorMessage(error.message)
       } else {
         setErrorMessage(
           'Wystąpił nieoczekiwany błąd.',
