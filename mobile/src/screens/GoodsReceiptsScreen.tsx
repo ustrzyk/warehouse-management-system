@@ -30,6 +30,9 @@ import GoodsReceiptCard
 import GoodsReceiptCreateForm
   from '../components/GoodsReceiptCreateForm'
 
+import GoodsReceiptItemForm
+  from '../components/GoodsReceiptItemForm'
+
 import type { PagedResult } from '../types/common'
 
 import type {
@@ -68,6 +71,10 @@ type ReceiptView =
   | { status: 'loading'; receiptId?: number }
   | { status: 'list' }
   | { status: 'create' }
+  | {
+      status: 'add-item'
+      details: GoodsReceiptDetails
+    }
   | {
       status: 'details'
       details: GoodsReceiptDetails
@@ -265,6 +272,35 @@ export default function GoodsReceiptsScreen({
   const totalPages = result
     ? Math.ceil(result.totalCount / result.pageSize)
     : 0
+
+  if (view.status === 'add-item') {
+    const receiptId = view.details.receipt.id
+
+    function reloadReceipt() {
+      setResult(null)
+
+      setView({
+        status: 'loading',
+        receiptId,
+      })
+    }
+
+    return (
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
+        <GoodsReceiptItemForm
+          token={token}
+          details={view.details}
+          onAdded={reloadReceipt}
+          onCancel={reloadReceipt}
+          onSessionInvalid={onSessionInvalid}
+        />
+      </ScrollView>
+    )
+  }
 
   if (view.status === 'create') {
     return (
@@ -470,7 +506,17 @@ export default function GoodsReceiptsScreen({
       ) : view.status === 'details' ? (
         <ReceiptDetails
           details={view.details}
+          onAddItem={() => {
+            setCameraOpen(false)
+
+            setView({
+              status: 'add-item',
+              details: view.details,
+            })
+          }}
           onRefresh={() => {
+            setResult(null)
+
             setView({
               status: 'loading',
               receiptId: view.details.receipt.id,
@@ -559,9 +605,14 @@ export default function GoodsReceiptsScreen({
 type DetailsProps = {
   details: GoodsReceiptDetails
   onRefresh: () => void
+  onAddItem: () => void
 }
 
-function ReceiptDetails({ details, onRefresh }: DetailsProps) {
+function ReceiptDetails({
+  details,
+  onRefresh,
+  onAddItem,
+}: DetailsProps) {
   const { receipt, items, logisticUnit } = details
   const status = getGoodsReceiptStatus(receipt.status)
 
@@ -643,6 +694,23 @@ function ReceiptDetails({ details, onRefresh }: DetailsProps) {
         <Text style={styles.description}>
           Liczba pozycji: {items.length}
         </Text>
+
+        {receipt.status === 'Draft' ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onAddItem}
+            style={styles.button}
+          >
+            <Text style={styles.buttonText}>
+              + Dodaj produkt
+            </Text>
+          </Pressable>
+        ) : (
+          <Text style={styles.description}>
+            Dokument został przyjęty.
+            Dodawanie pozycji jest niedostępne.
+          </Text>
+        )}
 
         {items.length === 0 ? (
           <Text style={styles.description}>

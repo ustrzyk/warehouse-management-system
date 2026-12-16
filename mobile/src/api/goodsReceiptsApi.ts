@@ -2,6 +2,9 @@ import { apiRequest } from './apiClient'
 import { ApiError } from './apiError'
 import { getLogisticUnit } from './logisticUnitsApi'
 import { validateBarcode } from '../utils/barcodeValidation'
+import {
+  isValidQuantity,
+} from '../utils/quantityValidation'
 
 import type { PagedResult } from '../types/common'
 
@@ -12,6 +15,7 @@ import type {
   GoodsReceiptListQuery,
   GoodsReceiptStatus,
   CreateGoodsReceiptRequest,
+  AddGoodsReceiptItemRequest,
 } from '../types/goodsReceipts'
 
 const statusValues: Record<GoodsReceiptStatus, number> = {
@@ -238,4 +242,67 @@ export async function createGoodsReceipt(
   }
 
   return receipt
+}
+
+export async function addGoodsReceiptItem(
+  token: string,
+  receiptId: number,
+  request: AddGoodsReceiptItemRequest,
+  signal?: AbortSignal,
+): Promise<GoodsReceiptItem> {
+  const path = receiptPath(receiptId)
+
+  if (!isValidId(request.productId)) {
+    throw new ApiError(
+      'configuration',
+      'Wybierz prawidłowy produkt.',
+    )
+  }
+
+  if (
+    request.productBatchId !== null &&
+    !isValidId(request.productBatchId)
+  ) {
+    throw new ApiError(
+      'configuration',
+      'Nieprawidłowy identyfikator partii.',
+    )
+  }
+
+  if (!isValidQuantity(request.quantity)) {
+    throw new ApiError(
+      'configuration',
+      'Nieprawidłowa ilość produktu.',
+    )
+  }
+
+  const item = await apiRequest<GoodsReceiptItem>(
+    `${path}/items`,
+    {
+      method: 'POST',
+      token,
+      signal,
+      body: {
+        productId: request.productId,
+        productBatchId: request.productBatchId,
+        quantity: request.quantity,
+      },
+    },
+  )
+
+  if (
+    !item ||
+    !isValidId(item.id) ||
+    item.goodsReceiptId !== receiptId ||
+    item.productId !== request.productId ||
+    item.productBatchId !== request.productBatchId ||
+    item.quantity !== request.quantity
+  ) {
+    throw new ApiError(
+      'invalid-response',
+      'Nie udało się potwierdzić zapisania pozycji.',
+    )
+  }
+
+  return item
 }

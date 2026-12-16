@@ -46,3 +46,9 @@ export type CreateGoodsReceiptRequest = {
   warehouseId: number
   supplierName: string | null
 }
+
+export type AddGoodsReceiptItemRequest = {
+  productId: number
+  productBatchId: number | null
+  quantity: number
+}

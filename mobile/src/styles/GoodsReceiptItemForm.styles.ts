@@ -1,0 +1,178 @@
+import { StyleSheet } from 'react-native'
+
+import { colors } from '../theme/colors'
+
+export const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 16,
+    padding: 18,
+    gap: 12,
+  },
+
+  title: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: colors.text,
+  },
+
+  description: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: colors.textSecondary,
+  },
+
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.text,
+    marginTop: 6,
+  },
+
+  input: {
+    minHeight: 52,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    backgroundColor: colors.surface,
+    color: colors.text,
+    paddingHorizontal: 14,
+    fontSize: 16,
+  },
+
+  buttonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+
+  flexButton: {
+    flex: 1,
+  },
+
+  button: {
+    minHeight: 50,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  buttonText: {
+    color: colors.white,
+    fontSize: 15,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+
+  secondaryButton: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  secondaryText: {
+    color: colors.primary,
+    fontSize: 13,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+
+  option: {
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    backgroundColor: colors.surface,
+    gap: 5,
+  },
+
+  selectedOption: {
+    borderColor: colors.primary,
+    backgroundColor: '#eff6ff',
+  },
+
+  optionCode: {
+    color: colors.primary,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+
+  value: {
+    color: colors.text,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+
+  selectedProduct: {
+    borderWidth: 1,
+    borderColor: '#bbf7d0',
+    borderRadius: 12,
+    padding: 14,
+    backgroundColor: '#f0fdf4',
+    gap: 10,
+  },
+
+  success: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.success,
+  },
+
+  quantityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+
+  quantityInput: {
+    flex: 1,
+    fontSize: 24,
+    fontWeight: '700',
+  },
+
+  unit: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+
+  loading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 12,
+  },
+
+  disabled: {
+    opacity: 0.45,
+  },
+
+  errorBox: {
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#fecaca',
+    borderRadius: 10,
+    backgroundColor: '#fef2f2',
+  },
+
+  errorText: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: colors.danger,
+  },
+
+  footer: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
+})
