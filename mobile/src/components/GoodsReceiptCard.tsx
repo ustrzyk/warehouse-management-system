@@ -12,6 +12,8 @@ import {
   getGoodsReceiptStatus,
 } from '../utils/goodsReceiptStatus'
 
+import { parseUtcDate } from '../utils/utcDate'
+
 import { styles }
   from '../styles/GoodsReceiptCard.styles'
 
@@ -104,7 +106,7 @@ export default function GoodsReceiptCard({
       </Text>
 
       <Text style={styles.value}>
-        {new Date(
+        {parseUtcDate(
           receipt.createdAtUtc,
         ).toLocaleString('pl-PL')}
       </Text>

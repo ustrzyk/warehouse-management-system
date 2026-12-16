@@ -33,6 +33,8 @@ import {
   validateBarcode,
 } from '../utils/barcodeValidation'
 
+import { parseUtcDate } from '../utils/utcDate'
+
 import { styles } from '../styles/ScannerScreen.styles'
 import { colors } from '../theme/colors'
 
@@ -187,7 +189,7 @@ export default function ScannerScreen({
             </Text>
 
             <Text style={styles.value}>
-              {new Date(
+              {parseUtcDate(
                 result.scannedAtUtc,
               ).toLocaleString('pl-PL')}
             </Text>

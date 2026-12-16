@@ -53,6 +53,8 @@ import {
   getGoodsReceiptStatus,
 } from '../utils/goodsReceiptStatus'
 
+import { parseUtcDate } from '../utils/utcDate'
+
 import {
   getLogisticUnitStatus,
 } from '../utils/logisticUnitStatus'
@@ -695,13 +697,13 @@ function ReceiptDetails({
 
         <Text style={styles.label}>Data utworzenia</Text>
         <Text style={styles.value}>
-          {new Date(receipt.createdAtUtc).toLocaleString('pl-PL')}
+          {parseUtcDate(receipt.createdAtUtc).toLocaleString('pl-PL')}
         </Text>
 
         <Text style={styles.label}>Data przyjęcia</Text>
         <Text style={styles.value}>
           {receipt.receivedAtUtc
-            ? new Date(receipt.receivedAtUtc).toLocaleString('pl-PL')
+            ? parseUtcDate(receipt.receivedAtUtc).toLocaleString('pl-PL')
             : 'Jeszcze nie przyjęto'}
         </Text>
 

@@ -56,6 +56,8 @@ import {
   getLogisticUnitStatus,
 } from '../utils/logisticUnitStatus'
 
+import { parseUtcDate } from '../utils/utcDate'
+
 import { colors } from '../theme/colors'
 
 import { styles }
@@ -608,7 +610,7 @@ export default function MovementsScreen({
           </Text>
 
           <Text style={styles.value}>
-            {new Date(
+            {parseUtcDate(
               movement.movedAtUtc,
             ).toLocaleString('pl-PL')}
           </Text>

@@ -50,6 +50,8 @@ import {
   getLogisticUnitStatus,
 } from '../utils/logisticUnitStatus'
 
+import { parseUtcDate } from '../utils/utcDate'
+
 import { styles } from '../styles/LogisticUnitsScreen.styles'
 import { colors } from '../theme/colors'
 
@@ -509,7 +511,7 @@ export default function LogisticUnitsScreen({
             </Text>
 
             <Text style={styles.value}>
-              {new Date(
+              {parseUtcDate(
                 details.unit.createdAtUtc,
               ).toLocaleString('pl-PL')}
             </Text>

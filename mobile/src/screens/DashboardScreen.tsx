@@ -20,6 +20,8 @@ import type {
   AuthSession,
 } from '../types/auth'
 
+import { parseUtcDate } from '../utils/utcDate'
+
 import { styles } from '../styles/DashboardScreen.styles'
 
 type Props = {
@@ -93,7 +95,7 @@ export default function DashboardScreen({
 
         <Text style={styles.expiration}>
           Sesja ważna do:{' '}
-          {new Date(
+          {parseUtcDate(
             session.expiresAtUtc,
           ).toLocaleTimeString('pl-PL')}
         </Text>

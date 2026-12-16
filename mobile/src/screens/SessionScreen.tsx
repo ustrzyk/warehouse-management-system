@@ -9,6 +9,8 @@ import type {
   AuthSession,
 } from '../types/auth'
 
+import { parseUtcDate } from '../utils/utcDate'
+
 import { styles } from '../styles/SessionScreen.styles'
 
 type Props = {
@@ -82,7 +84,7 @@ export default function SessionScreen({
         </Text>
 
         <Text style={styles.value}>
-          {new Date(
+          {parseUtcDate(
             session.expiresAtUtc,
           ).toLocaleString('pl-PL')}
         </Text>
