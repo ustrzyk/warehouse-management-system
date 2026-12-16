@@ -23,6 +23,9 @@ import ScannerScreen
 import SessionScreen
   from '../screens/SessionScreen'
 
+import GoodsReceiptsScreen
+  from '../screens/GoodsReceiptsScreen'
+
 import LogisticUnitsScreen
   from '../screens/LogisticUnitsScreen'
 
@@ -189,6 +192,14 @@ export default function WarehouseNavigator({
           <ScannerScreen
             token={session.accessToken}
             onOpenResult={openLookupResult}
+            onSessionInvalid={onLogout}
+          />
+        )
+
+      case 'receipts':
+        return (
+          <GoodsReceiptsScreen
+            token={session.accessToken}
             onSessionInvalid={onLogout}
           />
         )
