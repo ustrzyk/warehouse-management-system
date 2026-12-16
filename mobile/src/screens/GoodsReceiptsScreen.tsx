@@ -27,6 +27,9 @@ import BarcodeScanner
 import GoodsReceiptCard
   from '../components/GoodsReceiptCard'
 
+import GoodsReceiptCreateForm
+  from '../components/GoodsReceiptCreateForm'
+
 import type { PagedResult } from '../types/common'
 
 import type {
@@ -64,7 +67,11 @@ type ListQuery = GoodsReceiptListQuery & {
 type ReceiptView =
   | { status: 'loading'; receiptId?: number }
   | { status: 'list' }
-  | { status: 'details'; details: GoodsReceiptDetails }
+  | { status: 'create' }
+  | {
+      status: 'details'
+      details: GoodsReceiptDetails
+    }
   | {
       status: 'error'
       message: string
@@ -154,7 +161,13 @@ export default function GoodsReceiptsScreen({
         let message = 'Nie udało się pobrać danych przyjęcia.'
 
         if (error instanceof ApiError) {
-          if (error.status === 401) {
+          if (
+            error.status === 401 ||
+            (
+              error.status === 403 &&
+              error.code === 'PASSWORD_CHANGE_REQUIRED'
+            )
+          ) {
             invalidSessionRef.current()
             return
           }
@@ -215,10 +228,60 @@ export default function GoodsReceiptsScreen({
     })
   }
 
+  function openCreateForm() {
+    Keyboard.dismiss()
+
+    setCameraOpen(false)
+    setInputError('')
+
+    setView({ status: 'create' })
+  }
+
+  function handleReceiptCreated(
+    receipt: GoodsReceipt,
+  ) {
+    setSearch(receipt.number)
+
+    setQuery({
+      search: receipt.number,
+    })
+
+    setResult(null)
+    setInputError('')
+
+    setView({
+      status: 'loading',
+      receiptId: receipt.id,
+    })
+  }
+
+  function cancelCreateForm() {
+    setSearch('')
+
+    loadPage({})
+  }
+
   const currentPage = result?.page ?? 1
   const totalPages = result
     ? Math.ceil(result.totalCount / result.pageSize)
     : 0
+
+  if (view.status === 'create') {
+    return (
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
+        <GoodsReceiptCreateForm
+          token={token}
+          onCreated={handleReceiptCreated}
+          onCancel={cancelCreateForm}
+          onSessionInvalid={onSessionInvalid}
+        />
+      </ScrollView>
+    )
+  }
 
   return (
     <ScrollView
@@ -226,6 +289,16 @@ export default function GoodsReceiptsScreen({
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
+      <Pressable
+        accessibilityRole="button"
+        onPress={openCreateForm}
+        style={styles.button}
+      >
+        <Text style={styles.buttonText}>
+          + Nowe przyjęcie
+        </Text>
+      </Pressable>
+
       <View style={styles.card}>
         <Text style={styles.title}>
           Wyszukaj przyjęcie
@@ -342,10 +415,17 @@ export default function GoodsReceiptsScreen({
         )}
       </View>
 
-      {result && view.status !== 'list' && (
+      {view.status === 'details' && (
         <Pressable
           accessibilityRole="button"
-          onPress={() => setView({ status: 'list' })}
+          onPress={() => {
+            if (result) {
+              setView({ status: 'list' })
+            } else {
+              setSearch('')
+              loadPage({})
+            }
+          }}
           style={styles.secondaryButton}
         >
           <Text style={styles.secondaryText}>
@@ -468,8 +548,9 @@ export default function GoodsReceiptsScreen({
       )}
 
       <Text style={styles.footer}>
-        Przyjęcia są dostępne wyłącznie do odczytu.
-        Ten ekran nie zmienia stanu zapasów.
+        Dokumenty przyjęcia towaru.
+        Utworzenie dokumentu roboczego
+        nie zwiększa stanu magazynowego.
       </Text>
     </ScrollView>
   )

@@ -1,6 +1,7 @@
 import { apiRequest } from './apiClient'
 import { ApiError } from './apiError'
 import { getLogisticUnit } from './logisticUnitsApi'
+import { validateBarcode } from '../utils/barcodeValidation'
 
 import type { PagedResult } from '../types/common'
 
@@ -10,6 +11,7 @@ import type {
   GoodsReceiptItem,
   GoodsReceiptListQuery,
   GoodsReceiptStatus,
+  CreateGoodsReceiptRequest,
 } from '../types/goodsReceipts'
 
 const statusValues: Record<GoodsReceiptStatus, number> = {
@@ -171,4 +173,69 @@ export async function getGoodsReceiptDetails(
     : await getLogisticUnit(token, receipt.logisticUnitId, signal)
 
   return { receipt, items, logisticUnit }
+}
+
+export async function createGoodsReceipt(
+  token: string,
+  request: CreateGoodsReceiptRequest,
+  signal?: AbortSignal,
+): Promise<GoodsReceipt> {
+  const number =
+    request.number.trim().toUpperCase()
+
+  const supplierName =
+    request.supplierName?.trim() || null
+
+  if (number.length > 50 || validateBarcode(number) !== null) {
+    throw new ApiError(
+      'configuration',
+      'Numer dokumentu musi zawierać od 1 do 50 znaków.',
+    )
+  }
+
+  if (!isValidId(request.warehouseId)) {
+    throw new ApiError(
+      'configuration',
+      'Wybierz prawidłowy magazyn.',
+    )
+  }
+
+  if (
+    supplierName !== null &&
+    supplierName.length > 150
+  ) {
+    throw new ApiError(
+      'configuration',
+      'Nazwa dostawcy może mieć maksymalnie 150 znaków.',
+    )
+  }
+
+  const receipt = await apiRequest<GoodsReceipt>(
+    '/api/goods-receipts',
+    {
+      method: 'POST',
+      token,
+      signal,
+      body: {
+        number,
+        warehouseId: request.warehouseId,
+        supplierName,
+      },
+    },
+  )
+
+  if (
+    !receipt ||
+    !isValidId(receipt.id) ||
+    receipt.number !== number ||
+    receipt.warehouseId !== request.warehouseId ||
+    receipt.status !== 'Draft'
+  ) {
+    throw new ApiError(
+      'invalid-response',
+      'Nie udało się potwierdzić utworzenia dokumentu.',
+    )
+  }
+
+  return receipt
 }

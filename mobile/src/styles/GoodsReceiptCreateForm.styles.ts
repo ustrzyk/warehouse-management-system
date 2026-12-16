@@ -1,0 +1,166 @@
+import { StyleSheet } from 'react-native'
+
+import { colors } from '../theme/colors'
+
+export const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 16,
+    padding: 18,
+    gap: 12,
+  },
+
+  title: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: colors.text,
+  },
+
+  description: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: colors.textSecondary,
+  },
+
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.text,
+    marginTop: 6,
+  },
+
+  input: {
+    minHeight: 52,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    backgroundColor: colors.surface,
+    color: colors.text,
+    fontSize: 16,
+  },
+
+  warehouseOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 64,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    backgroundColor: colors.surface,
+  },
+
+  warehouseSelected: {
+    borderColor: colors.primary,
+    backgroundColor: '#eff6ff',
+  },
+
+  warehouseInfo: {
+    flex: 1,
+    gap: 4,
+  },
+
+  warehouseCode: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.text,
+  },
+
+  radio: {
+    width: 22,
+    height: 22,
+    borderWidth: 2,
+    borderColor: colors.textSecondary,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  radioSelected: {
+    borderColor: colors.primary,
+  },
+
+  radioDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.primary,
+  },
+
+  loading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 16,
+  },
+
+  button: {
+    minHeight: 50,
+    paddingHorizontal: 14,
+    backgroundColor: colors.primary,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+  },
+
+  buttonText: {
+    color: colors.white,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+
+  secondaryButton: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+
+  secondaryText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.primary,
+    textAlign: 'center',
+  },
+
+  savingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+
+  disabled: {
+    opacity: 0.45,
+  },
+
+  errorBox: {
+    padding: 14,
+    backgroundColor: '#fef2f2',
+    borderWidth: 1,
+    borderColor: '#fecaca',
+    borderRadius: 10,
+  },
+
+  errorText: {
+    color: colors.danger,
+    fontSize: 13,
+    lineHeight: 20,
+  },
+
+  footer: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 18,
+    marginTop: 4,
+  },
+})

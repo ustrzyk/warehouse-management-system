@@ -40,3 +40,9 @@ export type GoodsReceiptDetails = {
   items: GoodsReceiptItem[]
   logisticUnit: LogisticUnit | null
 }
+
+export type CreateGoodsReceiptRequest = {
+  number: string
+  warehouseId: number
+  supplierName: string | null
+}
