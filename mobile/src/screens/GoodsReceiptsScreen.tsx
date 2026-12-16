@@ -33,6 +33,9 @@ import GoodsReceiptCreateForm
 import GoodsReceiptItemForm
   from '../components/GoodsReceiptItemForm'
 
+import GoodsReceiptConfirmPanel
+  from '../components/GoodsReceiptConfirmPanel'
+
 import type { PagedResult } from '../types/common'
 
 import type {
@@ -73,6 +76,10 @@ type ReceiptView =
   | { status: 'create' }
   | {
       status: 'add-item'
+      details: GoodsReceiptDetails
+    }
+  | {
+      status: 'confirm'
       details: GoodsReceiptDetails
     }
   | {
@@ -272,6 +279,38 @@ export default function GoodsReceiptsScreen({
   const totalPages = result
     ? Math.ceil(result.totalCount / result.pageSize)
     : 0
+
+  if (view.status === 'confirm') {
+    const receiptId =
+      view.details.receipt.id
+
+    function reloadReceipt() {
+      setResult(null)
+
+      setView({
+        status: 'loading',
+        receiptId,
+      })
+    }
+
+    return (
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={
+          styles.container
+        }
+        keyboardShouldPersistTaps="handled"
+      >
+        <GoodsReceiptConfirmPanel
+          token={token}
+          details={view.details}
+          onConfirmed={reloadReceipt}
+          onCancel={reloadReceipt}
+          onSessionInvalid={onSessionInvalid}
+        />
+      </ScrollView>
+    )
+  }
 
   if (view.status === 'add-item') {
     const receiptId = view.details.receipt.id
@@ -514,6 +553,14 @@ export default function GoodsReceiptsScreen({
               details: view.details,
             })
           }}
+          onConfirm={() => {
+            setCameraOpen(false)
+
+            setView({
+              status: 'confirm',
+              details: view.details,
+            })
+          }}
           onRefresh={() => {
             setResult(null)
 
@@ -606,12 +653,14 @@ type DetailsProps = {
   details: GoodsReceiptDetails
   onRefresh: () => void
   onAddItem: () => void
+  onConfirm: () => void
 }
 
 function ReceiptDetails({
   details,
   onRefresh,
   onAddItem,
+  onConfirm,
 }: DetailsProps) {
   const { receipt, items, logisticUnit } = details
   const status = getGoodsReceiptStatus(receipt.status)
@@ -742,6 +791,82 @@ function ReceiptDetails({
           ))
         )}
       </View>
+
+      {receipt.status === 'Draft' &&
+        receipt.logisticUnitId === null && (
+          <View style={styles.card}>
+            <Text style={styles.title}>
+              Zakończenie przyjęcia
+            </Text>
+
+            <Text style={styles.description}>
+              Po sprawdzeniu wszystkich pozycji
+              możesz potwierdzić przyjęcie towaru.
+              System automatycznie utworzy paletę.
+            </Text>
+
+            {items.length === 0 && (
+              <Text style={styles.errorText}>
+                Dodaj co najmniej jeden produkt.
+              </Text>
+            )}
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{
+                disabled: items.length === 0,
+              }}
+              disabled={items.length === 0}
+              onPress={onConfirm}
+              style={[
+                styles.button,
+                items.length === 0 &&
+                  styles.disabled,
+              ]}
+            >
+              <Text style={styles.buttonText}>
+                Potwierdź przyjęcie
+              </Text>
+            </Pressable>
+          </View>
+        )}
+
+      {receipt.status === 'Received' &&
+        logisticUnit && (
+          <View style={styles.card}>
+            <Text style={styles.title}>
+              Przyjęcie zakończone
+            </Text>
+
+            <Text
+              style={[
+                styles.statusText,
+                { color: colors.success },
+              ]}
+            >
+              ✓ Towar został przyjęty
+            </Text>
+
+            <Text style={styles.label}>
+              Kod jednostki logistycznej
+            </Text>
+
+            <Text
+              selectable
+              style={styles.palletCode}
+            >
+              {logisticUnit.code}
+            </Text>
+
+            <Text style={styles.description}>
+              {logisticUnit.status === 'Created'
+                ? 'Paleta oczekuje na odłożenie ' +
+                  'do lokalizacji magazynowej.'
+                : 'Paleta została przekazana ' +
+                  'do dalszego procesu magazynowego.'}
+            </Text>
+          </View>
+        )}
     </>
   )
 }

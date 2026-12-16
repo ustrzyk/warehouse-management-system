@@ -306,3 +306,39 @@ export async function addGoodsReceiptItem(
 
   return item
 }
+
+export async function confirmGoodsReceipt(
+  token: string,
+  receiptId: number,
+  signal?: AbortSignal,
+): Promise<GoodsReceipt> {
+  const path = receiptPath(receiptId)
+
+  const receipt = await apiRequest<GoodsReceipt>(
+    `${path}/confirm`,
+    {
+      method: 'POST',
+      token,
+      signal,
+    },
+  )
+
+  if (
+    !receipt ||
+    receipt.id !== receiptId ||
+    receipt.status !== 'Received' ||
+    receipt.logisticUnitId === null ||
+    !isValidId(receipt.logisticUnitId) ||
+    typeof receipt.receivedAtUtc !== 'string' ||
+    !Number.isFinite(
+      Date.parse(receipt.receivedAtUtc),
+    )
+  ) {
+    throw new ApiError(
+      'invalid-response',
+      'Nie udało się potwierdzić wyniku przyjęcia.',
+    )
+  }
+
+  return receipt
+}
