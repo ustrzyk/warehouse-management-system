@@ -27,6 +27,9 @@ import SessionScreen
 import LogisticUnitsScreen
   from '../screens/LogisticUnitsScreen'
 
+import ProductsScreen
+  from '../screens/ProductsScreen'
+
 import {
   canAccessWarehouse,
   routeTitles,
@@ -145,6 +148,14 @@ export default function WarehouseNavigator({
           />
         )
 
+      case 'products':
+        return (
+          <ProductsScreen
+            token={session.accessToken}
+            onSessionInvalid={onLogout}
+          />
+        )
+
       case 'account':
         return (
           <SessionScreen
@@ -167,7 +178,9 @@ export default function WarehouseNavigator({
         <View style={styles.toolbar}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Wróć do ekranu głównego"
+            accessibilityLabel={
+              'Wróć do ekranu głównego'
+            }
             onPress={() => {
               navigate('dashboard')
             }}
