@@ -18,6 +18,9 @@ import DashboardScreen
 import ModuleScreen
   from '../screens/ModuleScreen'
 
+import ScannerScreen
+  from '../screens/ScannerScreen'
+
 import SessionScreen
   from '../screens/SessionScreen'
 
@@ -127,6 +130,9 @@ export default function WarehouseNavigator({
             onNavigate={navigate}
           />
         )
+
+      case 'scanner':
+        return <ScannerScreen />
 
       case 'account':
         return (
