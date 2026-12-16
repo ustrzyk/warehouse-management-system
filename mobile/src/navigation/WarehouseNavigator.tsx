@@ -24,6 +24,9 @@ import ScannerScreen
 import SessionScreen
   from '../screens/SessionScreen'
 
+import LogisticUnitsScreen
+  from '../screens/LogisticUnitsScreen'
+
 import {
   canAccessWarehouse,
   routeTitles,
@@ -133,6 +136,14 @@ export default function WarehouseNavigator({
 
       case 'scanner':
         return <ScannerScreen />
+
+      case 'logistic-units':
+        return (
+          <LogisticUnitsScreen
+            token={session.accessToken}
+            onSessionInvalid={onLogout}
+          />
+        )
 
       case 'account':
         return (
