@@ -37,3 +37,7 @@ export type LogisticUnitDetails = {
   unit: LogisticUnit
   items: LogisticUnitItem[]
 }
+
+export type StoreLogisticUnitRequest = {
+  storageLocationId: number
+}

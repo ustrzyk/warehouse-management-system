@@ -1,6 +1,15 @@
 import { apiRequest } from './apiClient'
 import { ApiError } from './apiError'
 
+import {
+  collectPagedResults,
+} from '../utils/collectPagedResults'
+
+import {
+  normalizeBarcode,
+  validateBarcode,
+} from '../utils/barcodeValidation'
+
 import type { PagedResult } from '../types/common'
 
 import type {
@@ -8,6 +17,7 @@ import type {
   LogisticUnitItem,
   LogisticUnitDetails,
   LogisticUnitListQuery,
+  StoreLogisticUnitRequest,
 } from '../types/logisticUnits'
 
 export async function getLogisticUnits(
@@ -110,4 +120,98 @@ export async function getLogisticUnitDetails(
     unit,
     items,
   }
+}
+
+export async function findLogisticUnitsByCode(
+  token: string,
+  value: string,
+  signal?: AbortSignal,
+): Promise<LogisticUnit[]> {
+  const code = normalizeBarcode(value)
+  const error = validateBarcode(code)
+
+  if (error || code.length > 100) {
+    throw new ApiError(
+      'configuration',
+      error ?? 'Kod może mieć maksymalnie 100 znaków.',
+    )
+  }
+
+  return collectPagedResults(
+    (page, pageSize) =>
+      getLogisticUnits(
+        token,
+        {
+          search: code,
+          page,
+          pageSize,
+        },
+        signal,
+      ),
+
+    unit =>
+      typeof unit.code === 'string' &&
+      unit.code.toUpperCase() ===
+        code.toUpperCase(),
+
+    signal,
+  )
+}
+
+export async function storeLogisticUnit(
+  token: string,
+  unitId: number,
+  request: StoreLogisticUnitRequest,
+  signal?: AbortSignal,
+): Promise<LogisticUnit> {
+  if (
+    !Number.isInteger(unitId) ||
+    unitId <= 0 ||
+    unitId > 2147483647
+  ) {
+    throw new ApiError(
+      'configuration',
+      'Nieprawidłowy identyfikator palety.',
+    )
+  }
+
+  if (
+    !Number.isInteger(request.storageLocationId) ||
+    request.storageLocationId <= 0 ||
+    request.storageLocationId > 2147483647
+  ) {
+    throw new ApiError(
+      'configuration',
+      'Nieprawidłowy identyfikator lokalizacji.',
+    )
+  }
+
+  const unit = await apiRequest<LogisticUnit>(
+    `/api/logistic-units/${unitId}/store`,
+    {
+      method: 'POST',
+      token,
+      signal,
+      body: {
+        storageLocationId:
+          request.storageLocationId,
+      },
+    },
+  )
+
+  if (
+    !unit ||
+    unit.id !== unitId ||
+    unit.status !== 'Stored' ||
+    unit.storageLocationId !==
+      request.storageLocationId ||
+    typeof unit.storageLocationCode !== 'string'
+  ) {
+    throw new ApiError(
+      'invalid-response',
+      'Nie udało się potwierdzić odłożenia palety.',
+    )
+  }
+
+  return unit
 }
