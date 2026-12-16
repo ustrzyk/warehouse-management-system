@@ -6,6 +6,7 @@ using Warehouse.Application.DTOs.Common;
 using Warehouse.Application.DTOs.LogisticUnits;
 using Warehouse.Application.DTOs.LogisticUnitMovements;
 using Warehouse.Application.DTOs.LogisticUnitEvents;
+using Warehouse.Application.Exceptions;
 using Warehouse.Application.Interfaces.Services;
 using Warehouse.Infrastructure.Identity;
 
@@ -85,12 +86,34 @@ public class LogisticUnitsController : ControllerBase
         if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
-        var unit = await _service.StoreAsync(
-            id, request, userId, cancellationToken);
+        // Odrzucenie odłożenia to oczekiwany wynik biznesowy, dlatego
+        // obsługuję je tutaj. Wyjątek przechwycony dopiero przez MVC
+        // zatrzymuje debugger Visual Studio jako "user-unhandled".
+        try
+        {
+            var unit = await _service.StoreAsync(
+                id, request, userId, cancellationToken);
 
-        return unit is null
-            ? NotFound()
-            : Ok(unit);
+            return unit is null
+                ? NotFound()
+                : Ok(unit);
+        }
+        catch (InvalidLogisticUnitException exception)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Invalid request",
+                detail: exception.Message,
+                instance: HttpContext.Request.Path.Value);
+        }
+        catch (ConcurrentLogisticUnitModificationException exception)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Conflict",
+                detail: exception.Message,
+                instance: HttpContext.Request.Path.Value);
+        }
     }
 
     [Authorize(Roles = WarehouseRoles.LogisticsOperators)]
