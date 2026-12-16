@@ -13,6 +13,9 @@ import {
 import BarcodeScanner
   from '../components/BarcodeScanner'
 
+import WarehouseLookupPanel
+  from '../components/WarehouseLookupPanel'
+
 import {
   barcodeFormatNames,
 } from '../types/scanner'
@@ -20,6 +23,10 @@ import {
 import type {
   ScanResult,
 } from '../types/scanner'
+
+import type {
+  WarehouseLookupTarget,
+} from '../types/warehouseLookup'
 
 import {
   MAX_BARCODE_LENGTH,
@@ -29,7 +36,19 @@ import {
 
 import { colors } from '../theme/colors'
 
-export default function ScannerScreen() {
+type Props = {
+  token: string
+  onOpenResult: (
+    target: WarehouseLookupTarget,
+  ) => void
+  onSessionInvalid: () => void
+}
+
+export default function ScannerScreen({
+  token,
+  onOpenResult,
+  onSessionInvalid,
+}: Props) {
   const [cameraOpen, setCameraOpen] =
     useState(false)
 
@@ -42,6 +61,9 @@ export default function ScannerScreen() {
   const [errorMessage, setErrorMessage] =
     useState('')
 
+  const [scanSequence, setScanSequence] =
+    useState(0)
+
   function handleScan(
     scanResult: ScanResult,
   ) {
@@ -49,6 +71,8 @@ export default function ScannerScreen() {
     setResult(scanResult)
     setErrorMessage('')
     setManualCode('')
+
+    setScanSequence(previous => previous + 1)
   }
 
   function openScanner() {
@@ -98,8 +122,9 @@ export default function ScannerScreen() {
         </Text>
 
         <Text style={styles.description}>
-          Zeskanuj etykietę palety, produktu
-          lub lokalizacji magazynowej.
+          Zeskanuj etykietę palety lub
+          produktu. Aplikacja automatycznie
+          sprawdzi kod w systemie magazynowym.
         </Text>
 
         {cameraOpen ? (
@@ -113,10 +138,7 @@ export default function ScannerScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={openScanner}
-            style={({ pressed }) => [
-              styles.button,
-              pressed && styles.pressed,
-            ]}
+            style={styles.button}
           >
             <Text style={styles.buttonText}>
               Uruchom aparat
@@ -126,48 +148,58 @@ export default function ScannerScreen() {
       </View>
 
       {result && (
-        <View style={styles.resultCard}>
-          <Text style={styles.success}>
-            ✓ Odczytano kod
-          </Text>
+        <>
+          <View style={styles.resultCard}>
+            <Text style={styles.success}>
+              ✓ Odczytano kod
+            </Text>
 
-          <Text
-            selectable
-            style={styles.resultCode}
-          >
-            {result.code}
-          </Text>
+            <Text
+              selectable
+              style={styles.resultCode}
+            >
+              {result.code}
+            </Text>
 
-          <View style={styles.divider} />
+            <View style={styles.divider} />
 
-          <Text style={styles.label}>
-            Format
-          </Text>
+            <Text style={styles.label}>
+              Format
+            </Text>
 
-          <Text style={styles.value}>
-            {barcodeFormatNames[result.format]
-              ?? result.format}
-          </Text>
+            <Text style={styles.value}>
+              {barcodeFormatNames[result.format]
+                ?? result.format}
+            </Text>
 
-          <Text style={styles.label}>
-            Źródło odczytu
-          </Text>
+            <Text style={styles.label}>
+              Źródło odczytu
+            </Text>
 
-          <Text style={styles.value}>
-            {result.source === 'camera'
-              ? 'Aparat'
-              : 'Wprowadzanie ręczne'}
-          </Text>
+            <Text style={styles.value}>
+              {result.source === 'camera'
+                ? 'Aparat'
+                : 'Wprowadzanie ręczne'}
+            </Text>
 
-          <Text style={styles.label}>
-            Czas odczytu
-          </Text>
+            <Text style={styles.label}>
+              Czas odczytu
+            </Text>
 
-          <Text style={styles.value}>
-            {new Date(
-              result.scannedAtUtc,
-            ).toLocaleString('pl-PL')}
-          </Text>
+            <Text style={styles.value}>
+              {new Date(
+                result.scannedAtUtc,
+              ).toLocaleString('pl-PL')}
+            </Text>
+          </View>
+
+          <WarehouseLookupPanel
+            key={scanSequence}
+            token={token}
+            code={result.code}
+            onOpen={onOpenResult}
+            onSessionInvalid={onSessionInvalid}
+          />
 
           <Pressable
             accessibilityRole="button"
@@ -188,7 +220,7 @@ export default function ScannerScreen() {
               Wyczyść wynik
             </Text>
           </Pressable>
-        </View>
+        </>
       )}
 
       {!cameraOpen && (
@@ -233,10 +265,7 @@ export default function ScannerScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={handleManualCode}
-            style={({ pressed }) => [
-              styles.button,
-              pressed && styles.pressed,
-            ]}
+            style={styles.button}
           >
             <Text style={styles.buttonText}>
               Zatwierdź kod
@@ -246,7 +275,7 @@ export default function ScannerScreen() {
       )}
 
       <Text style={styles.footer}>
-        Odczyt kodu nie powoduje jeszcze
+        Rozpoznawanie kodu nie powoduje
         zmian w stanie magazynowym.
       </Text>
     </ScrollView>
@@ -293,10 +322,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-
-  pressed: {
-    backgroundColor: colors.primaryDark,
   },
 
   buttonText: {

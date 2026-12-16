@@ -43,6 +43,10 @@ import type {
   AuthSession,
 } from '../types/auth'
 
+import type {
+  WarehouseLookupTarget,
+} from '../types/warehouseLookup'
+
 import { colors } from '../theme/colors'
 
 type Props = {
@@ -83,6 +87,11 @@ export default function WarehouseNavigator({
   const [route, setRoute] =
     useState<WarehouseRoute>('dashboard')
 
+  const [lookupTarget, setLookupTarget] =
+    useState<WarehouseLookupTarget | null>(
+      null,
+    )
+
   const hasWarehouseAccess =
     canAccessWarehouse(session.user.roles)
 
@@ -92,6 +101,12 @@ export default function WarehouseNavigator({
     route !== 'account'
       ? 'dashboard'
       : route
+
+  const activeLookupTarget =
+    hasWarehouseAccess &&
+    lookupTarget?.route === activeRoute
+      ? lookupTarget
+      : null
 
   const navigate = useCallback(
     (nextRoute: WarehouseRoute) => {
@@ -103,10 +118,43 @@ export default function WarehouseNavigator({
         return
       }
 
+      setLookupTarget(null)
       setRoute(nextRoute)
     },
     [hasWarehouseAccess],
   )
+
+  const openLookupResult = useCallback(
+    (target: WarehouseLookupTarget) => {
+      if (!hasWarehouseAccess) {
+        return
+      }
+
+      setLookupTarget(target)
+      setRoute(target.route)
+    },
+    [hasWarehouseAccess],
+  )
+
+  const goBack = useCallback(() => {
+    if (activeLookupTarget) {
+      navigate('scanner')
+    } else {
+      navigate('dashboard')
+    }
+  }, [activeLookupTarget, navigate])
+
+  useEffect(() => {
+    if (!hasWarehouseAccess) {
+      setLookupTarget(null)
+
+      setRoute(current =>
+        current === 'account'
+          ? 'account'
+          : 'dashboard',
+      )
+    }
+  }, [hasWarehouseAccess])
 
   useEffect(() => {
     const subscription =
@@ -117,7 +165,7 @@ export default function WarehouseNavigator({
             return false
           }
 
-          setRoute('dashboard')
+          goBack()
           return true
         },
       )
@@ -125,7 +173,7 @@ export default function WarehouseNavigator({
     return () => {
       subscription.remove()
     }
-  }, [activeRoute])
+  }, [activeRoute, goBack])
 
   function renderScreen() {
     switch (activeRoute) {
@@ -138,23 +186,57 @@ export default function WarehouseNavigator({
         )
 
       case 'scanner':
-        return <ScannerScreen />
+        return (
+          <ScannerScreen
+            token={session.accessToken}
+            onOpenResult={openLookupResult}
+            onSessionInvalid={onLogout}
+          />
+        )
 
-      case 'logistic-units':
+      case 'logistic-units': {
+        const target =
+          activeLookupTarget?.route ===
+            'logistic-units'
+            ? activeLookupTarget
+            : null
+
         return (
           <LogisticUnitsScreen
+            key={
+              target
+                ? `unit-${target.id}`
+                : 'units-list'
+            }
             token={session.accessToken}
             onSessionInvalid={onLogout}
+            initialId={target?.id}
+            initialCode={target?.code}
           />
         )
+      }
 
-      case 'products':
+      case 'products': {
+        const target =
+          activeLookupTarget?.route ===
+            'products'
+            ? activeLookupTarget
+            : null
+
         return (
           <ProductsScreen
+            key={
+              target
+                ? `product-${target.id}`
+                : 'products-list'
+            }
             token={session.accessToken}
             onSessionInvalid={onLogout}
+            initialId={target?.id}
+            initialCode={target?.code}
           />
         )
+      }
 
       case 'account':
         return (
@@ -179,12 +261,15 @@ export default function WarehouseNavigator({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={
-              'Wróć do ekranu głównego'
+              activeLookupTarget
+                ? 'Wróć do skanera'
+                : 'Wróć do ekranu głównego'
             }
-            onPress={() => {
-              navigate('dashboard')
-            }}
-            style={styles.backButton}
+            onPress={goBack}
+            style={({ pressed }) => [
+              styles.backButton,
+              pressed && styles.backPressed,
+            ]}
           >
             <Text style={styles.backIcon}>
               ‹
@@ -212,9 +297,14 @@ export default function WarehouseNavigator({
             const active =
               activeRoute === tab.route ||
               (
+                tab.route === 'scanner' &&
+                activeLookupTarget !== null
+              ) ||
+              (
                 tab.route === 'dashboard' &&
                 activeRoute !== 'scanner' &&
-                activeRoute !== 'account'
+                activeRoute !== 'account' &&
+                activeLookupTarget === null
               )
 
             return (
@@ -227,9 +317,10 @@ export default function WarehouseNavigator({
                 onPress={() => {
                   navigate(tab.route)
                 }}
-                style={[
+                style={({ pressed }) => [
                   styles.tab,
                   active && styles.activeTab,
+                  pressed && styles.tabPressed,
                 ]}
               >
                 <Text
@@ -280,6 +371,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 8,
+    borderRadius: 10,
+  },
+
+  backPressed: {
+    backgroundColor: colors.background,
   },
 
   backIcon: {
@@ -320,6 +416,10 @@ const styles = StyleSheet.create({
 
   activeTab: {
     backgroundColor: '#eff6ff',
+  },
+
+  tabPressed: {
+    opacity: 0.75,
   },
 
   tabIcon: {

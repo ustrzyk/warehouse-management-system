@@ -56,6 +56,8 @@ import { colors } from '../theme/colors'
 type Props = {
   token: string
   onSessionInvalid: () => void
+  initialId?: number
+  initialCode?: string
 }
 
 const PAGE_SIZE = 20
@@ -63,8 +65,11 @@ const PAGE_SIZE = 20
 export default function LogisticUnitsScreen({
   token,
   onSessionInvalid,
+  initialId,
+  initialCode = '',
 }: Props) {
-  const [search, setSearch] = useState('')
+  const [search, setSearch] =
+    useState(initialCode)
 
   const [activeSearch, setActiveSearch] =
     useState('')
@@ -260,14 +265,28 @@ export default function LogisticUnitsScreen({
   )
 
   useEffect(() => {
-    void loadPage('')
+    setSearch(initialCode)
+
+    if (initialId !== undefined) {
+      setActiveSearch(initialCode)
+      setResult(null)
+
+      void loadDetails(initialId)
+    } else {
+      void loadPage('')
+    }
 
     return () => {
       const controller = requestRef.current
       requestRef.current = null
       controller?.abort()
     }
-  }, [loadPage])
+  }, [
+    initialId,
+    initialCode,
+    loadPage,
+    loadDetails,
+  ])
 
   function submitSearch(value: string) {
     const code = normalizeBarcode(value)
@@ -314,6 +333,10 @@ export default function LogisticUnitsScreen({
   function returnToList() {
     setDetails(null)
     setErrorMessage('')
+
+    if (!result) {
+      void loadPage(activeSearch)
+    }
   }
 
   const totalPages = result

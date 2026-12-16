@@ -52,6 +52,8 @@ import { colors } from '../theme/colors'
 type Props = {
   token: string
   onSessionInvalid: () => void
+  initialId?: number
+  initialCode?: string
 }
 
 const PAGE_SIZE = 20
@@ -59,14 +61,17 @@ const PAGE_SIZE = 20
 export default function ProductsScreen({
   token,
   onSessionInvalid,
+  initialId,
+  initialCode = '',
 }: Props) {
-  const [search, setSearch] = useState('')
+  const [search, setSearch] =
+    useState(initialCode)
 
   const [activeSearch, setActiveSearch] =
-    useState('')
+    useState(initialCode)
 
   const [onlyActive, setOnlyActive] =
-    useState(true)
+    useState(initialId === undefined)
 
   const [cameraOpen, setCameraOpen] =
     useState(false)
@@ -270,7 +275,17 @@ export default function ProductsScreen({
   )
 
   useEffect(() => {
-    void loadPage('')
+    setSearch(initialCode)
+    setOnlyActive(initialId === undefined)
+
+    if (initialId !== undefined) {
+      setActiveSearch(initialCode)
+      setResult(null)
+
+      void loadDetails(initialId)
+    } else {
+      void loadPage('')
+    }
 
     return () => {
       const controller = requestRef.current
@@ -279,7 +294,12 @@ export default function ProductsScreen({
 
       controller?.abort()
     }
-  }, [loadPage])
+  }, [
+    initialId,
+    initialCode,
+    loadPage,
+    loadDetails,
+  ])
 
   function submitSearch(value: string) {
     const code = normalizeBarcode(value)
@@ -351,6 +371,14 @@ export default function ProductsScreen({
   function returnToList() {
     setDetails(null)
     setErrorMessage('')
+
+    if (!result) {
+      void loadPage(
+        activeSearch,
+        1,
+        onlyActive,
+      )
+    }
   }
 
   const totalPages = result
