@@ -20,6 +20,11 @@ import type {
   StoreLogisticUnitRequest,
 } from '../types/logisticUnits'
 
+import type {
+  MoveLogisticUnitRequest,
+  LogisticUnitMovement,
+} from '../types/logisticUnitMovements'
+
 export async function getLogisticUnits(
   token: string,
   query: LogisticUnitListQuery = {},
@@ -214,4 +219,88 @@ export async function storeLogisticUnit(
   }
 
   return unit
+}
+
+export async function moveLogisticUnit(
+  token: string,
+  unitId: number,
+  request: MoveLogisticUnitRequest,
+  signal?: AbortSignal,
+): Promise<LogisticUnitMovement> {
+  if (
+    !Number.isInteger(unitId) ||
+    unitId <= 0 ||
+    unitId > 2147483647
+  ) {
+    throw new ApiError(
+      'configuration',
+      'Nieprawidłowy identyfikator palety.',
+    )
+  }
+
+  if (
+    !Number.isInteger(
+      request.toStorageLocationId,
+    ) ||
+    request.toStorageLocationId <= 0 ||
+    request.toStorageLocationId > 2147483647
+  ) {
+    throw new ApiError(
+      'configuration',
+      'Nieprawidłowa lokalizacja docelowa.',
+    )
+  }
+
+  const note = request.note?.trim() || null
+
+  if (note !== null && note.length > 250) {
+    throw new ApiError(
+      'configuration',
+      'Notatka może mieć maksymalnie 250 znaków.',
+    )
+  }
+
+  const movement =
+    await apiRequest<LogisticUnitMovement>(
+      `/api/logistic-units/${unitId}/move`,
+      {
+        method: 'POST',
+        token,
+        signal,
+        body: {
+          toStorageLocationId:
+            request.toStorageLocationId,
+          note,
+        },
+      },
+    )
+
+  if (
+    !movement ||
+    !Number.isInteger(movement.id) ||
+    movement.id <= 0 ||
+    movement.logisticUnitId !== unitId ||
+    movement.toStorageLocationId !==
+      request.toStorageLocationId ||
+    !Number.isInteger(
+      movement.fromStorageLocationId,
+    ) ||
+    movement.fromStorageLocationId <= 0 ||
+    movement.fromStorageLocationId ===
+      movement.toStorageLocationId ||
+    typeof movement.fromLocationCode !== 'string' ||
+    typeof movement.toLocationCode !== 'string' ||
+    typeof movement.logisticUnitCode !== 'string' ||
+    typeof movement.movedAtUtc !== 'string' ||
+    !Number.isFinite(
+      Date.parse(movement.movedAtUtc),
+    )
+  ) {
+    throw new ApiError(
+      'invalid-response',
+      'Nie udało się potwierdzić przemieszczenia palety.',
+    )
+  }
+
+  return movement
 }

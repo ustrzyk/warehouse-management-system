@@ -29,6 +29,9 @@ import GoodsReceiptsScreen
 import PutawayScreen
   from '../screens/PutawayScreen'
 
+import MovementsScreen
+  from '../screens/MovementsScreen'
+
 import LogisticUnitsScreen
   from '../screens/LogisticUnitsScreen'
 
@@ -210,6 +213,14 @@ export default function WarehouseNavigator({
       case 'putaway':
         return (
           <PutawayScreen
+            token={session.accessToken}
+            onSessionInvalid={onLogout}
+          />
+        )
+
+      case 'movements':
+        return (
+          <MovementsScreen
             token={session.accessToken}
             onSessionInvalid={onLogout}
           />
