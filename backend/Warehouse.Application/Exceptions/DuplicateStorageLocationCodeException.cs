@@ -10,7 +10,7 @@ public sealed class DuplicateStorageLocationCodeException : Exception
     public DuplicateStorageLocationCodeException(
         Exception? innerException = null)
         : base(
-            "Lokalizacja o podanym kodzie juz istnieje w tej strefie.",
+            "Lokalizacja o podanym kodzie już istnieje w tej strefie.",
             innerException)
     {
     }

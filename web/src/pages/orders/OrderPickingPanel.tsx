@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import PageNavigation from '../shared/PageNavigation'
 import { useScreenView } from '../shared/useScreenView'
 import { usePagination } from '../shared/usePagination'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   formatDate,
   readApiError,
@@ -15,6 +15,7 @@ type OrderLine = {
   productId: number
   productCode: string
   productName: string
+  unitOfMeasureSymbol: string
   productBatchId: number | null
   batchNumber: string | null
   quantityRequested: number
@@ -136,9 +137,7 @@ export default function OrderPickingPanel({
           return
         }
 
-        setError(err instanceof Error
-          ? err.message
-          : 'Nie udało się pobrać historii kompletacji.')
+        setError(getUserFacingErrorMessage(err, 'Nie udało się pobrać historii kompletacji.'))
       } finally {
         if (!controller.signal.aborted) {
           setHistoryLoading(false)
@@ -262,9 +261,7 @@ export default function OrderPickingPanel({
         return
       }
 
-      setError(err instanceof Error
-        ? err.message
-        : 'Błąd wyszukiwania palety.')
+      setError(getUserFacingErrorMessage(err, 'Błąd wyszukiwania palety.'))
     } finally {
       setSearching(false)
     }
@@ -292,7 +289,8 @@ export default function OrderPickingPanel({
 
     if (amount > remaining) {
       setError(
-        `Do pobrania pozostało tylko ${formatQty(remaining)} szt.`,
+        `Do pobrania pozostało tylko ${formatQty(remaining)} ` +
+        `${selectedLine.unitOfMeasureSymbol}.`,
       )
       return
     }
@@ -300,7 +298,8 @@ export default function OrderPickingPanel({
     if (amount > selectedPalletItem.quantity) {
       setError(
         `Na wybranej pozycji palety dostępne jest ` +
-        `${formatQty(selectedPalletItem.quantity)} szt.`,
+        `${formatQty(selectedPalletItem.quantity)} ` +
+        `${selectedLine.unitOfMeasureSymbol}.`,
       )
       return
     }
@@ -310,7 +309,7 @@ export default function OrderPickingPanel({
       `Produkt: ${selectedLine.productCode}\n` +
       `Paleta: ${pallet.code}\n` +
       `Partia: ${selectedPalletItem.batchNumber ?? 'Bez partii'}\n` +
-      `Ilość: ${formatQty(amount)}`,
+      `Ilość: ${formatQty(amount)} ${selectedLine.unitOfMeasureSymbol}`,
     )
 
     if (!confirmed) return
@@ -376,7 +375,8 @@ export default function OrderPickingPanel({
       pendingRequest.current = null
       setView('history')
       setSuccess(
-        `Zapisano pobranie ${formatQty(saved.quantity)} szt. ` +
+        `Zapisano pobranie ${formatQty(saved.quantity)} ` +
+        `${selectedLine.unitOfMeasureSymbol} ` +
         `z palety ${saved.logisticUnitCode}.`,
       )
 
@@ -394,9 +394,7 @@ export default function OrderPickingPanel({
       setReload(value => value + 1)
       onChanged()
     } catch (err) {
-      setError(err instanceof Error
-        ? err.message
-        : 'Błąd podczas potwierdzania kompletacji.')
+      setError(getUserFacingErrorMessage(err, 'Błąd podczas potwierdzania kompletacji.'))
     } finally {
       setWorking(false)
       onBusyChange(false)
@@ -454,11 +452,18 @@ export default function OrderPickingPanel({
                 <tr key={line.id}>
                   <td><strong>{line.productCode}</strong></td>
                   <td>{line.batchNumber ?? 'Dowolna'}</td>
-                  <td>{formatQty(line.quantityRequested)}</td>
-                  <td>{formatQty(pickedQuantity(line.id))}</td>
+                  <td>
+                    {formatQty(line.quantityRequested)}{' '}
+                    {line.unitOfMeasureSymbol}
+                  </td>
+                  <td>
+                    {formatQty(pickedQuantity(line.id))}{' '}
+                    {line.unitOfMeasureSymbol}
+                  </td>
                   <td>
                     <strong>
                       {formatQty(remainingQuantity(line))}
+                      {' '}{line.unitOfMeasureSymbol}
                     </strong>
                   </td>
                 </tr>
@@ -497,6 +502,7 @@ export default function OrderPickingPanel({
                   {line.productCode} — {line.productName}
                   {' '}({line.batchNumber ?? 'dowolna partia'})
                   {' '}— pozostało {formatQty(remainingQuantity(line))}
+                  {' '}{line.unitOfMeasureSymbol}
                 </option>
               ))}
             </select>
@@ -598,7 +604,10 @@ export default function OrderPickingPanel({
                   </div>
 
                   <p className="receipt-hint">
-                    Pozostało do pobrania: {formatQty(remaining)}.
+                    Pozostało do pobrania: {formatQty(remaining)}
+                    {selectedLine
+                      ? ` ${selectedLine.unitOfMeasureSymbol}`
+                      : ''}.
                   </p>
 
                   <div className="receipt-actions">
@@ -667,7 +676,12 @@ export default function OrderPickingPanel({
                   <td>{pick.sourceLocationCode}</td>
                   <td>{pick.productCode}</td>
                   <td>{pick.batchNumber ?? '—'}</td>
-                  <td>{formatQty(pick.quantity)}</td>
+                  <td>
+                    {formatQty(pick.quantity)}{' '}
+                    {items.find(item =>
+                      item.id === pick.warehouseOrderItemId,
+                    )?.unitOfMeasureSymbol}
+                  </td>
                 </tr>
               ))}
             </tbody>

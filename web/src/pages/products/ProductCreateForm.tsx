@@ -6,7 +6,7 @@ import {
   type FormEvent,
 } from 'react'
 import './ProductCreateForm.css'
-import { readApiError } from '../shared/goodsReceiptsApi'
+import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import ScreenTabs from '../shared/ScreenTabs'
 import { useScreenView } from '../shared/useScreenView'
 
@@ -158,9 +158,7 @@ export default function ProductCreateForm({
         }
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać kategorii lub jednostek miary.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać kategorii lub jednostek miary.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -265,9 +263,7 @@ export default function ProductCreateForm({
         setView('product')
       } else {
         setCategoryError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd dodawania kategorii.',
+          getUserFacingErrorMessage(err, 'Błąd dodawania kategorii.'),
         )
       }
     } finally {
@@ -361,9 +357,7 @@ export default function ProductCreateForm({
       setError(
         productSaved
           ? 'Produkt został zapisany, ale nie można otworzyć jego szczegółów. Sprawdź go na liście produktów.'
-          : err instanceof Error
-            ? err.message
-            : 'Nieznany błąd zapisu.',
+          : getUserFacingErrorMessage(err, 'Nieznany błąd zapisu.'),
       )
     } finally {
       mutationPending.current = false

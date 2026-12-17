@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { readApiError } from '../shared/goodsReceiptsApi'
+import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import './WarehousesPage.css'
 
 type Warehouse = {
@@ -83,9 +83,7 @@ export default function WarehouseDetailsPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania szczegółów magazynu.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania szczegółów magazynu.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)

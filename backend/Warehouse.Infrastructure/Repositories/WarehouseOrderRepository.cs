@@ -231,6 +231,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
         return await _context.WarehouseOrderItems
             .AsNoTracking()
             .Include(x => x.Product)
+                .ThenInclude(x => x.UnitOfMeasure)
             .Include(x => x.ProductBatch)
             .Where(x => x.WarehouseOrderId == orderId)
             .OrderBy(x => x.Product.Code)
@@ -246,6 +247,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
         return _context.WarehouseOrderItems
             .AsNoTracking()
             .Include(x => x.Product)
+                .ThenInclude(x => x.UnitOfMeasure)
             .Include(x => x.ProductBatch)
             .FirstOrDefaultAsync(
                 x => x.WarehouseOrderId == orderId

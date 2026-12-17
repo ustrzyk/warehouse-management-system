@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   readApiError,
   SessionExpiredError,
@@ -70,9 +70,7 @@ export default function GoodsReceiptCreatePage({
         }
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać magazynów.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać magazynów.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -166,9 +164,7 @@ export default function GoodsReceiptCreatePage({
         )
       } else {
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd tworzenia przyjęcia.',
+          getUserFacingErrorMessage(err, 'Błąd tworzenia przyjęcia.'),
         )
       }
     } finally {

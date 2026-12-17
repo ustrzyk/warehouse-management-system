@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   readApiError,
   SessionExpiredError,
@@ -124,9 +124,7 @@ export default function ProductBatchFormPage({
         }
 
         setLoadError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać danych.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać danych.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -258,9 +256,7 @@ export default function ProductBatchFormPage({
         )
       } else {
         setSaveError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd zapisywania partii.',
+          getUserFacingErrorMessage(err, 'Błąd zapisywania partii.'),
         )
       }
     } finally {

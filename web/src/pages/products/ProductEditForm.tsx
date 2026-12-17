@@ -1,7 +1,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import './ProductCreateForm.css'
-import { readApiError } from '../shared/goodsReceiptsApi'
+import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 
 type ProductDetail = {
   id: number
@@ -159,9 +159,7 @@ export default function ProductEditForm({
         }
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się załadować formularza.'
+          getUserFacingErrorMessage(err, 'Nie udało się załadować formularza.')
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -254,9 +252,7 @@ export default function ProductEditForm({
       onSaved()
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Wystąpił błąd zapisu.'
+        getUserFacingErrorMessage(err, 'Wystąpił błąd zapisu.')
       )
     } finally {
       setSaving(false)

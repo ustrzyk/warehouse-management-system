@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { readApiError } from '../shared/goodsReceiptsApi'
+import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 
 type Unit = {
   id: number
@@ -52,7 +52,7 @@ export default function UnitDetailsPage({ token, canEditUnits, onUnauthorized }:
         if (!controller.signal.aborted) setUnit(result)
       } catch (err) {
         if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Błąd pobierania jednostki.')
+          setError(getUserFacingErrorMessage(err, 'Błąd pobierania jednostki.'))
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false)

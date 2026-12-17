@@ -6,7 +6,7 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   readApiError,
   SessionExpiredError,
@@ -122,9 +122,7 @@ export default function StorageLocationFormPage({
         }
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać magazynów.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać magazynów.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -179,9 +177,7 @@ export default function StorageLocationFormPage({
         }
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać stref.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać stref.'),
         )
       } finally {
         if (!controller.signal.aborted) setZonesLoading(false)
@@ -248,9 +244,7 @@ export default function StorageLocationFormPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania lokalizacji.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania lokalizacji.'),
         )
       } finally {
         if (!controller.signal.aborted) setDetailsLoading(false)
@@ -397,9 +391,7 @@ export default function StorageLocationFormPage({
         )
       } else {
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd zapisywania lokalizacji.',
+          getUserFacingErrorMessage(err, 'Błąd zapisywania lokalizacji.'),
         )
       }
     } finally {

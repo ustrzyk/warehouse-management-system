@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { readApiError } from '../shared/goodsReceiptsApi'
+import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import '../receipts/GoodsReceiptsPage.css'
 
 type Zone = {
@@ -85,9 +85,7 @@ export default function WarehouseZoneDetailsPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania strefy.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania strefy.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)

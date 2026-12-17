@@ -1,3 +1,4 @@
+import { getUserFacingErrorMessage } from '../shared/goodsReceiptsApi'
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
@@ -127,9 +128,7 @@ export default function ProductsPage({
       } catch (err) {
         if (!controller.signal.aborted) {
           setError(
-            err instanceof Error
-              ? err.message
-              : 'Wystąpił błąd pobierania produktów.'
+            getUserFacingErrorMessage(err, 'Wystąpił błąd pobierania produktów.')
           )
         }
       } finally {
@@ -215,9 +214,7 @@ export default function ProductsPage({
       refreshProducts()
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Wystąpił błąd dezaktywacji.'
+        getUserFacingErrorMessage(err, 'Wystąpił błąd dezaktywacji.')
       )
     } finally {
       setBusyId(null)
@@ -315,9 +312,7 @@ export default function ProductsPage({
       refreshProducts()
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Wystąpił błąd aktywacji produktu.'
+        getUserFacingErrorMessage(err, 'Wystąpił błąd aktywacji produktu.')
       )
     } finally {
       setBusyId(null)

@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { readApiError } from '../shared/goodsReceiptsApi'
+import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import '../products/ProductDetailsPage.css'
 import '../products/ProductCreateForm.css'
 import '../products/ProductsPage.css'
@@ -86,9 +86,7 @@ export default function ProductCategoryDetailsPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania kategorii.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania kategorii.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)

@@ -109,7 +109,7 @@ public class UsersController : ControllerBase
                 is not null)
             {
                 return Conflict(
-                    "User with this email already exists.");
+                    "Użytkownik o podanym adresie e-mail już istnieje.");
             }
 
             var user = new ApplicationUser

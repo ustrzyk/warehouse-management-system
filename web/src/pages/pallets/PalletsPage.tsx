@@ -1,3 +1,4 @@
+import { getUserFacingErrorMessage } from '../shared/goodsReceiptsApi'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import ScreenTabs from '../shared/ScreenTabs'
@@ -239,7 +240,7 @@ export default function PalletsPage({
         setData(result)
       } catch (err) {
         if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Błąd listy palet.')
+          setError(getUserFacingErrorMessage(err, 'Błąd listy palet.'))
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false)
@@ -311,7 +312,7 @@ export default function PalletsPage({
         }
       } catch (err) {
         if (!controller.signal.aborted) {
-          setDetailsError(err instanceof Error ? err.message : 'Błąd szczegółów.')
+          setDetailsError(getUserFacingErrorMessage(err, 'Błąd szczegółów.'))
         }
       } finally {
         if (!controller.signal.aborted) setDetailsLoading(false)
@@ -355,7 +356,7 @@ export default function PalletsPage({
         setProductsTotal(result.totalCount)
       } catch (err) {
         if (!controller.signal.aborted) {
-          setProductsError(err instanceof Error ? err.message : 'Błąd produktów.')
+          setProductsError(getUserFacingErrorMessage(err, 'Błąd produktów.'))
         }
       } finally {
         if (!controller.signal.aborted) setProductsLoading(false)
@@ -397,7 +398,7 @@ export default function PalletsPage({
         setBatches(result.items)
       } catch (err) {
         if (!controller.signal.aborted) {
-          setBatchesError(err instanceof Error ? err.message : 'Błąd partii.')
+          setBatchesError(getUserFacingErrorMessage(err, 'Błąd partii.'))
         }
       } finally {
         if (!controller.signal.aborted) setBatchesLoading(false)
@@ -463,7 +464,7 @@ export default function PalletsPage({
         setLocationsTotal(result.totalCount)
       } catch (err) {
         if (!controller.signal.aborted) {
-          setLocationsError(err instanceof Error ? err.message : 'Błąd lokalizacji.')
+          setLocationsError(getUserFacingErrorMessage(err, 'Błąd lokalizacji.'))
         }
       } finally {
         if (!controller.signal.aborted) setLocationsLoading(false)
@@ -526,7 +527,7 @@ export default function PalletsPage({
         },
       })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Błąd tworzenia palety.')
+      setError(getUserFacingErrorMessage(err, 'Błąd tworzenia palety.'))
     } finally {
       setCreating(false)
     }
@@ -577,7 +578,7 @@ export default function PalletsPage({
       setQuantity('1')
       refreshDetails()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Błąd dodawania pozycji.')
+      setError(getUserFacingErrorMessage(err, 'Błąd dodawania pozycji.'))
     } finally {
       setWorking(false)
     }
@@ -654,9 +655,7 @@ export default function PalletsPage({
       setLocationId(0)
       refreshDetails()
     } catch (err) {
-      const message = err instanceof Error
-        ? err.message
-        : 'Błąd odkładania palety.'
+      const message = getUserFacingErrorMessage(err, 'Błąd odkładania palety.')
 
       storeCheckPending.current = selectedPallet.id
       setStoreWarning({

@@ -1,7 +1,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   formatDate,
   readApiError,
@@ -71,9 +71,7 @@ export default function GoodsReceiptsPage({
         }
 
         setLookupError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać magazynów.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać magazynów.'),
         )
       }
     }
@@ -152,9 +150,7 @@ export default function GoodsReceiptsPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania listy przyjęć.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania listy przyjęć.'),
         )
       } finally {
         if (!controller.signal.aborted) {

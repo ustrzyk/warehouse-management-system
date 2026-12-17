@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   readApiError,
   SessionExpiredError,
@@ -178,9 +178,7 @@ export default function ProductBatchesPage({
         if (controller.signal.aborted) return
 
         setListError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania partii.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania partii.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -320,9 +318,7 @@ export default function ProductBatchesPage({
         err instanceof TypeError
           ? 'Połączenie zostało przerwane. ' +
             'Sprawdź status partii przed ponowieniem.'
-          : err instanceof Error
-            ? err.message
-            : 'Błąd zmiany statusu partii.',
+          : getUserFacingErrorMessage(err, 'Błąd zmiany statusu partii.'),
       )
     } finally {
       mutationPending.current = false

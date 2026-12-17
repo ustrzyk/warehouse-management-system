@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { readApiError } from '../shared/goodsReceiptsApi'
+import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import './ProductDetailsPage.css'
 
 type ProductDetail = {
@@ -96,9 +96,7 @@ export default function ProductDetailsPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania szczegółów produktu.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania szczegółów produktu.'),
         )
       } finally {
         if (!controller.signal.aborted) {

@@ -1,3 +1,4 @@
+import { getUserFacingErrorMessage } from '../shared/goodsReceiptsApi'
 
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -144,9 +145,7 @@ export default function UserCreatePage({
         )
       } else {
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd tworzenia użytkownika.',
+          getUserFacingErrorMessage(err, 'Błąd tworzenia użytkownika.'),
         )
       }
     } finally {

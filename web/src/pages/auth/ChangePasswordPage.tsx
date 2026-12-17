@@ -1,3 +1,4 @@
+import { getUserFacingErrorMessage } from '../shared/goodsReceiptsApi'
 import {
   useRef,
   useState,
@@ -191,9 +192,7 @@ export default function ChangePasswordPage({
       }
 
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Wystąpił błąd zmiany hasła.',
+        getUserFacingErrorMessage(err, 'Wystąpił błąd zmiany hasła.'),
       )
     } finally {
       requestInProgress.current = false

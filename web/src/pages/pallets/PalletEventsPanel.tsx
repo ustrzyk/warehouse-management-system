@@ -1,3 +1,4 @@
+import { getUserFacingErrorMessage } from '../shared/goodsReceiptsApi'
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { formatDate, withUtcOffset } from '../shared/utcDate'
@@ -205,9 +206,7 @@ export default function PalletEventsPanel({
       } catch (err) {
         if (!controller.signal.aborted) {
           setError(
-            err instanceof Error
-              ? err.message
-              : 'Nie udało się pobrać historii.'
+            getUserFacingErrorMessage(err, 'Nie udało się pobrać historii.')
           )
         }
       } finally {

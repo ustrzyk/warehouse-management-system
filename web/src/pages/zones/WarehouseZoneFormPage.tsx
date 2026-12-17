@@ -6,7 +6,7 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   readApiError,
   SessionExpiredError,
@@ -105,9 +105,7 @@ export default function WarehouseZoneFormPage({
         }
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać magazynów.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać magazynów.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)
@@ -165,9 +163,7 @@ export default function WarehouseZoneFormPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania strefy.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania strefy.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)
@@ -287,9 +283,7 @@ export default function WarehouseZoneFormPage({
         )
       } else {
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd zapisywania strefy.',
+          getUserFacingErrorMessage(err, 'Błąd zapisywania strefy.'),
         )
       }
     } finally {

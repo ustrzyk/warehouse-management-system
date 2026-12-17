@@ -1,7 +1,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   formatDate,
   SessionExpiredError,
@@ -84,9 +84,7 @@ export default function ShipmentsPage({
         }
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać danych wysyłek.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać danych wysyłek.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)

@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router'
 import ScreenTabs from '../shared/ScreenTabs'
 import { useScreenView } from '../shared/useScreenView'
 import OrderPickingPanel from './OrderPickingPanel'
-import { readApiError, formatDate } from '../shared/goodsReceiptsApi'
+import { getUserFacingErrorMessage, readApiError, formatDate } from '../shared/goodsReceiptsApi'
 import type { Order } from './OrdersPage'
 import { orderStatus } from './orderStatus'
 import '../receipts/GoodsReceiptsPage.css'
@@ -14,6 +14,7 @@ type OrderLine = {
   productId: number
   productCode: string
   productName: string
+  unitOfMeasureSymbol: string
   productBatchId: number | null
   batchNumber: string | null
   quantityRequested: number
@@ -117,9 +118,7 @@ export default function OrderPickingRoute({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się odświeżyć zamówienia.',
+          getUserFacingErrorMessage(err, 'Nie udało się odświeżyć zamówienia.'),
         )
       } finally {
         if (!controller.signal.aborted) {

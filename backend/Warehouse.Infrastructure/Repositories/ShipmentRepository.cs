@@ -151,7 +151,7 @@ public class ShipmentRepository : IShipmentRepository
             { Number: 2601 or 2627 })
         {
             throw new ShipmentConflictException(
-                "Wysylka dla tego zamowienia juz istnieje " +
+                "Wysyłka dla tego zamówienia już istnieje " +
                 "lub jej numer jest zajety.",
                 ex);
         }

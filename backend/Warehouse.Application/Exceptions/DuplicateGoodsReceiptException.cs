@@ -10,7 +10,7 @@ public sealed class DuplicateGoodsReceiptException : Exception
     public DuplicateGoodsReceiptException(
         Exception? innerException = null)
         : base(
-            "Dokument o tym numerze lub taka pozycja juz istnieje.",
+            "Dokument o tym numerze lub taka pozycja już istnieje.",
             innerException)
     {
     }

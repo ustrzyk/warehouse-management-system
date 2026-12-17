@@ -326,9 +326,9 @@ public class WarehouseOrderService : IWarehouseOrderService
             if (availableForNewOrder < totalRequested)
             {
                 throw new InsufficientWarehouseStockException(
-                    $"Za malo towaru dla produktu ID {productGroup.Key}. " +
-                    $"Dostepne: {totalAvailable}, " +
-                    $"zamowione: {totalRequested}.");
+                    $"Za mało towaru dla produktu ID {productGroup.Key}. " +
+                    $"Dostępne: {totalAvailable}, " +
+                    $"zamówione: {totalRequested}.");
             }
 
             // Jesli zamowienie wskazuje konkretna partie,
@@ -369,11 +369,11 @@ public class WarehouseOrderService : IWarehouseOrderService
                 if (remainingBatch < requestedForBatch)
                 {
                     throw new InsufficientWarehouseStockException(
-                        $"Za malo towaru produktu ID {productGroup.Key}, " +
+                        $"Za mało towaru produktu ID {productGroup.Key}, " +
                         $"partia ID {batchId}. " +
-                        $"Dostepne po rezerwacjach: " +
+                        $"Dostępne po rezerwacjach: " +
                         $"{Math.Max(0m, remainingBatch)}, " +
-                        $"zamowione: {requestedForBatch}.");
+                        $"zamówione: {requestedForBatch}.");
                 }
             }
         }
@@ -474,6 +474,7 @@ public class WarehouseOrderService : IWarehouseOrderService
             item.ProductId,
             item.Product.Code,
             item.Product.Name,
+            item.Product.UnitOfMeasure.Symbol,
             item.ProductBatchId,
             item.ProductBatch?.BatchNumber,
             item.QuantityRequested);

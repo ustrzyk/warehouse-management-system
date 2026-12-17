@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { orderStatus } from './orderStatus'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   formatDate,
   readApiError,
@@ -84,9 +84,7 @@ export default function OrdersPage({
         }
 
         setWarehouseError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać magazynów.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać magazynów.'),
         )
       }
     }
@@ -171,9 +169,7 @@ export default function OrdersPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Wystąpił błąd pobierania zamówień.',
+          getUserFacingErrorMessage(err, 'Wystąpił błąd pobierania zamówień.'),
         )
       } finally {
         if (!controller.signal.aborted) {

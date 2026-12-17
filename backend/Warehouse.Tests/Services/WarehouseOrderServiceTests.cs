@@ -252,6 +252,7 @@ public class WarehouseOrderServiceTests
         Assert.NotNull(result);
         Assert.Equal(ItemId, result!.Id);
         Assert.Equal(ProductId, result.ProductId);
+        Assert.Equal("pcs", result.UnitOfMeasureSymbol);
         Assert.Equal(10m, result.QuantityRequested);
         Assert.Equal(3, order.Revision);
 
@@ -305,10 +306,12 @@ public class WarehouseOrderServiceTests
             order,
             new WarehouseStockBalance(ProductId, null, 4m));
 
-        await Assert.ThrowsAsync<InsufficientWarehouseStockException>(
+        var exception = await Assert.ThrowsAsync<InsufficientWarehouseStockException>(
             () => _service.ReleaseAsync(
                 OrderId, CancellationToken.None));
 
+        Assert.Contains("Za mało towaru", exception.Message);
+        Assert.Contains("zamówione", exception.Message);
         Assert.Equal(WarehouseOrderStatus.Draft, order.Status);
         Assert.Null(order.ReleasedAtUtc);
 
@@ -738,6 +741,13 @@ public class WarehouseOrderServiceTests
             Id = ProductId,
             Code = "SKU-001",
             Name = "Test Product",
+            UnitOfMeasure = new UnitOfMeasure
+            {
+                Id = 1,
+                Code = "PCS",
+                Name = "Pieces",
+                Symbol = "pcs"
+            },
             IsActive = true
         };
     }

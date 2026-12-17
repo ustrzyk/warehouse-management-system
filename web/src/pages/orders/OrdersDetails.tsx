@@ -5,7 +5,7 @@ import ScreenTabs from '../shared/ScreenTabs'
 import PageNavigation from '../shared/PageNavigation'
 import { useScreenView } from '../shared/useScreenView'
 import { usePagination } from '../shared/usePagination'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   formatDate,
   readApiError,
@@ -22,6 +22,7 @@ type OrderItem = {
   productId: number
   productCode: string
   productName: string
+  unitOfMeasureSymbol: string
   productBatchId: number | null
   batchNumber: string | null
   quantityRequested: number
@@ -111,9 +112,7 @@ export default function OrdersDetails({
         setItems([])
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania szczegółów.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania szczegółów.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)
@@ -155,8 +154,7 @@ export default function OrdersDetails({
           onUnauthorized()
           return
         }
-        setError(err instanceof Error
-          ? err.message : 'Błąd pobierania produktów.')
+        setError(getUserFacingErrorMessage(err, 'Błąd pobierania produktów.'))
       } finally {
         if (!controller.signal.aborted) setProductsLoading(false)
       }
@@ -191,8 +189,7 @@ export default function OrdersDetails({
           onUnauthorized()
           return
         }
-        setError(err instanceof Error
-          ? err.message : 'Błąd pobierania partii.')
+        setError(getUserFacingErrorMessage(err, 'Błąd pobierania partii.'))
       } finally {
         if (!controller.signal.aborted) setBatchesLoading(false)
       }
@@ -274,8 +271,7 @@ export default function OrdersDetails({
       setQuantity('1')
       setReload(value => value + 1)
     } catch (err) {
-      setError(err instanceof Error
-        ? err.message : 'Błąd dodawania produktu.')
+      setError(getUserFacingErrorMessage(err, 'Błąd dodawania produktu.'))
     } finally {
       setWorking(false)
     }
@@ -339,9 +335,7 @@ export default function OrdersDetails({
       setReload(value => value + 1)
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Wystąpił błąd podczas zwalniania zamówienia.',
+        getUserFacingErrorMessage(err, 'Wystąpił błąd podczas zwalniania zamówienia.'),
       )
     } finally {
       setWorking(false)
@@ -419,7 +413,7 @@ export default function OrdersDetails({
                       <td>
                         {item.quantityRequested.toLocaleString('pl-PL', {
                           maximumFractionDigits: 3,
-                        })}
+                        })}{' '}{item.unitOfMeasureSymbol}
                       </td>
                     </tr>
                   ))}

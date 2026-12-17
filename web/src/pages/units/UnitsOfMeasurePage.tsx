@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   readApiError,
   type PagedResult,
 } from '../shared/goodsReceiptsApi'
@@ -125,9 +125,7 @@ export default function UnitsOfMeasurePage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania jednostek miary.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania jednostek miary.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -272,9 +270,7 @@ export default function UnitsOfMeasurePage({
         err instanceof TypeError
           ? 'Połączenie zostało przerwane. ' +
             'Sprawdź status jednostki przed ponowieniem.'
-          : err instanceof Error
-            ? err.message
-            : 'Błąd zmiany statusu.',
+          : getUserFacingErrorMessage(err, 'Błąd zmiany statusu.'),
       )
     } finally {
       mutationInProgress.current = false

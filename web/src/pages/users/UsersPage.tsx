@@ -1,3 +1,4 @@
+import { getUserFacingErrorMessage } from '../shared/goodsReceiptsApi'
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
@@ -86,9 +87,7 @@ export default function UsersPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Wystąpił błąd pobierania użytkowników.',
+          getUserFacingErrorMessage(err, 'Wystąpił błąd pobierania użytkowników.'),
         )
       } finally {
         if (!controller.signal.aborted) {

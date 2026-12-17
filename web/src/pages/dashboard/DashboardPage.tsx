@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import NavigationIcon, { type IconName } from '../../NavigationIcon'
 import ScreenTabs from '../shared/ScreenTabs'
 import { useScreenView } from '../shared/useScreenView'
-import {
+import { getUserFacingErrorMessage,
   formatDate,
   readApiError,
   SessionExpiredError,
@@ -181,9 +181,7 @@ export default function DashboardPage({
         if (controller.signal.aborted) return
 
         setWarning(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się wczytać pulpitu.',
+          getUserFacingErrorMessage(err, 'Nie udało się wczytać pulpitu.'),
         )
       } finally {
         if (!controller.signal.aborted) {

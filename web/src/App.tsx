@@ -1,3 +1,4 @@
+import { getUserFacingErrorMessage } from './pages/shared/goodsReceiptsApi'
 import {
   useCallback,
   useEffect,
@@ -442,7 +443,7 @@ function App() {
       })
       setPassword('')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Nieznany błąd logowania.')
+      setError(getUserFacingErrorMessage(err, 'Nieznany błąd logowania.'))
     } finally {
       setIsLoading(false)
     }

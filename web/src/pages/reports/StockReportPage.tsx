@@ -1,7 +1,7 @@
 import ReportNavigation from './ReportNavigation'
 import { useScreenView } from '../shared/useScreenView'
 import { useEffect, useState, type FormEvent } from 'react'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   readApiError,
   SessionExpiredError,
@@ -191,9 +191,7 @@ export default function StockReportPage({
         }
 
         setWarehouseError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać magazynów.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać magazynów.'),
         )
       }
     }
@@ -246,9 +244,7 @@ export default function StockReportPage({
         }
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania raportu.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania raportu.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)
@@ -283,7 +279,7 @@ export default function StockReportPage({
       printStockReport(snapshot.rows, snapshot.info)
     } catch (err) {
       setExportError(
-        err instanceof Error ? err.message : 'Błąd wydruku.',
+        getUserFacingErrorMessage(err, 'Błąd wydruku.'),
       )
     }
   }
@@ -301,9 +297,7 @@ export default function StockReportPage({
       }
     } catch (err) {
       setExportError(
-        err instanceof Error
-          ? err.message
-          : 'Nie udało się wyeksportować raportu.',
+        getUserFacingErrorMessage(err, 'Nie udało się wyeksportować raportu.'),
       )
     } finally {
       setExporting(false)

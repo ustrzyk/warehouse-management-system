@@ -3,7 +3,7 @@ import { useScreenView } from '../shared/useScreenView'
 import { formatDate as dateLabel, parseUtc } from '../shared/utcDate'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   readApiError,
   SessionExpiredError,
@@ -342,9 +342,7 @@ export default function PickingOperationsReportPage({
         }
 
         setWarehouseError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania magazynów.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania magazynów.'),
         )
       }
     }
@@ -387,9 +385,7 @@ export default function PickingOperationsReportPage({
         }
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania raportu.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania raportu.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -487,9 +483,7 @@ export default function PickingOperationsReportPage({
       }
     } catch (err) {
       setExportError(
-        err instanceof Error
-          ? err.message
-          : 'Błąd eksportu raportu.',
+        getUserFacingErrorMessage(err, 'Błąd eksportu raportu.'),
       )
     }
   }

@@ -1,3 +1,4 @@
+import { getUserFacingErrorMessage } from '../shared/goodsReceiptsApi'
 import { useEffect, useState, type FormEvent } from 'react'
 import { formatDate } from '../shared/utcDate'
 import './PalletMovementsPanel.css'
@@ -147,7 +148,7 @@ export default function PalletMovementsPanel({
       } catch (err) {
         if (!controller.signal.aborted) {
           setLocationError(
-            err instanceof Error ? err.message : 'Błąd lokalizacji źródłowej.'
+            getUserFacingErrorMessage(err, 'Błąd lokalizacji źródłowej.')
           )
         }
       } finally {
@@ -217,7 +218,7 @@ export default function PalletMovementsPanel({
       } catch (err) {
         if (!controller.signal.aborted) {
           setLocationError(
-            err instanceof Error ? err.message : 'Błąd listy lokalizacji.'
+            getUserFacingErrorMessage(err, 'Błąd listy lokalizacji.')
           )
         }
       } finally {
@@ -274,7 +275,7 @@ export default function PalletMovementsPanel({
       } catch (err) {
         if (!controller.signal.aborted) {
           setHistoryError(
-            err instanceof Error ? err.message : 'Błąd historii palety.'
+            getUserFacingErrorMessage(err, 'Błąd historii palety.')
           )
         }
       } finally {
@@ -341,7 +342,7 @@ export default function PalletMovementsPanel({
       onMoved()
     } catch (err) {
       setMoveError(
-        err instanceof Error ? err.message : 'Wystąpił błąd przesunięcia.'
+        getUserFacingErrorMessage(err, 'Wystąpił błąd przesunięcia.')
       )
     } finally {
       setMoving(false)

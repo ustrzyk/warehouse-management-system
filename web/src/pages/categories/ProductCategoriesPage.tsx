@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
-import { readApiError, type PagedResult } from '../shared/goodsReceiptsApi'
+import { getUserFacingErrorMessage, readApiError, type PagedResult } from '../shared/goodsReceiptsApi'
 import '../products/ProductsPage.css'
 import '../products/ProductCreateForm.css'
 
@@ -109,9 +109,7 @@ export default function ProductCategoriesPage({
         if (controller.signal.aborted) return
 
         setListError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać kategorii.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać kategorii.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)
@@ -228,9 +226,7 @@ export default function ProductCategoriesPage({
       setActionError(
         err instanceof TypeError
           ? 'Utracono połączenie. Sprawdź status kategorii przed ponowieniem operacji.'
-          : err instanceof Error
-            ? err.message
-            : 'Nie udało się zmienić statusu kategorii.',
+          : getUserFacingErrorMessage(err, 'Nie udało się zmienić statusu kategorii.'),
       )
     } finally {
       mutationInProgress.current = false

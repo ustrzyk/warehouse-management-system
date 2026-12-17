@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   readApiError,
   SessionExpiredError,
@@ -83,9 +83,7 @@ export default function OrderCreatePage({
         setWarehouseId(0)
 
         setLookupError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać magazynów.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać magazynów.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -209,9 +207,7 @@ export default function OrderCreatePage({
         )
       } else {
         setSaveError(
-          err instanceof Error
-            ? err.message
-            : 'Wystąpił błąd tworzenia zamówienia.',
+          getUserFacingErrorMessage(err, 'Wystąpił błąd tworzenia zamówienia.'),
         )
       }
     } finally {

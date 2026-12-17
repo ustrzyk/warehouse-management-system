@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { readApiError } from '../shared/goodsReceiptsApi'
+import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import type { Order } from '../orders/OrdersPage'
 import { validShipmentId, type Shipment } from './shipmentTypes'
 import '../receipts/GoodsReceiptsPage.css'
@@ -113,9 +113,7 @@ export default function ShipmentOrderPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania danych.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania danych.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)
@@ -220,9 +218,7 @@ export default function ShipmentOrderPage({
         )
       } else {
         setSaveError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd tworzenia wysyłki.',
+          getUserFacingErrorMessage(err, 'Błąd tworzenia wysyłki.'),
         )
       }
     } finally {

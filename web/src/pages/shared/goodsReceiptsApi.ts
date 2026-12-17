@@ -62,6 +62,24 @@ export class SessionExpiredError extends Error {
   }
 }
 
+export function getUserFacingErrorMessage(
+  error: unknown,
+  fallback: string,
+): string {
+  if (!(error instanceof Error)) return fallback
+
+  if (
+    error instanceof TypeError &&
+    /^(failed to fetch|load failed|networkerror when attempting to fetch resource\.)$/i
+      .test(error.message.trim())
+  ) {
+    return 'Nie udało się połączyć z serwerem. ' +
+      'Sprawdź połączenie i spróbuj ponownie.'
+  }
+
+  return error.message || fallback
+}
+
 export async function readApiError(
   response: Response,
   fallback: string,

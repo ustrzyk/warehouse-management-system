@@ -10,7 +10,7 @@ public sealed class DuplicateWarehouseCodeException : Exception
     public DuplicateWarehouseCodeException(
         Exception? innerException = null)
         : base(
-            "Magazyn o podanym kodzie juz istnieje.",
+            "Magazyn o podanym kodzie już istnieje.",
             innerException)
     {
     }

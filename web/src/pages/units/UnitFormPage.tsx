@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { readApiError } from '../shared/goodsReceiptsApi'
+import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import '../products/ProductCreateForm.css'
 
 type Unit = {
@@ -105,9 +105,7 @@ export default function UnitFormPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania jednostki.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania jednostki.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -229,9 +227,7 @@ export default function UnitFormPage({
         )
       } else {
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd zapisywania jednostki.',
+          getUserFacingErrorMessage(err, 'Błąd zapisywania jednostki.'),
         )
       }
     } finally {

@@ -1,3 +1,4 @@
+import { getUserFacingErrorMessage } from '../shared/goodsReceiptsApi'
 
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -117,9 +118,7 @@ export default function UserDetailsPage({
         if (controller.signal.aborted) return
 
         setLoadError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania konta.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania konta.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -229,9 +228,7 @@ export default function UserDetailsPage({
         )
       } else {
         setActionError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd zmiany konta.',
+          getUserFacingErrorMessage(err, 'Błąd zmiany konta.'),
         )
       }
     } finally {

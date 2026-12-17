@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   readApiError,
   SessionExpiredError,
@@ -151,9 +151,7 @@ export default function StorageLocationsPage({
         }
 
         setLookupError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać magazynów.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać magazynów.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -228,9 +226,7 @@ export default function StorageLocationsPage({
         }
 
         setLookupError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać stref.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać stref.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -315,9 +311,7 @@ export default function StorageLocationsPage({
         if (controller.signal.aborted) return
 
         setListError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania lokalizacji.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania lokalizacji.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)
@@ -466,9 +460,7 @@ export default function StorageLocationsPage({
       setActionError(
         err instanceof TypeError
           ? 'Utracono połączenie. Sprawdź aktualny status lokalizacji przed ponowieniem.'
-          : err instanceof Error
-            ? err.message
-            : 'Błąd zmiany statusu lokalizacji.',
+          : getUserFacingErrorMessage(err, 'Błąd zmiany statusu lokalizacji.'),
       )
     } finally {
       mutationInProgress.current = false

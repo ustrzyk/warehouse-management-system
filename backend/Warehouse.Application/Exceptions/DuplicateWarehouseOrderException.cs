@@ -10,7 +10,7 @@ public sealed class DuplicateWarehouseOrderException : Exception
     public DuplicateWarehouseOrderException(
         Exception? innerException = null)
         : base(
-            "Zamowienie o podanym numerze lub taka pozycja juz istnieje.",
+            "Zamówienie o podanym numerze lub taka pozycja już istnieje.",
             innerException)
     {
     }

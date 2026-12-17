@@ -3,7 +3,7 @@ import { useScreenView } from '../shared/useScreenView'
 import { formatDate as dateLabel, parseUtc } from '../shared/utcDate'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   readApiError,
   SessionExpiredError,
@@ -265,8 +265,7 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
           onUnauthorized()
           return
         }
-        setWarehouseError(err instanceof Error
-          ? err.message : 'Błąd pobierania magazynów.')
+        setWarehouseError(getUserFacingErrorMessage(err, 'Błąd pobierania magazynów.'))
       }
     }
     void loadWarehouses()
@@ -293,7 +292,7 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
           onUnauthorized()
           return
         }
-        setError(err instanceof Error ? err.message : 'Błąd pobierania raportu.')
+        setError(getUserFacingErrorMessage(err, 'Błąd pobierania raportu.'))
       } finally {
         if (!controller.signal.aborted) setLoading(false)
       }
@@ -331,7 +330,7 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
       else if (format === 'csv') downloadTabularCsv(report)
       else printTabularReport(report)
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : 'Błąd eksportu raportu.')
+      setExportError(getUserFacingErrorMessage(err, 'Błąd eksportu raportu.'))
     }
   }
 

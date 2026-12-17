@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   readApiError,
   SessionExpiredError,
@@ -104,9 +104,7 @@ export default function WarehouseZonesPage({
         }
 
         setWarehousesError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać magazynów.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać magazynów.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -190,9 +188,7 @@ export default function WarehouseZonesPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania stref.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania stref.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)
@@ -340,9 +336,7 @@ export default function WarehouseZonesPage({
       setActionError(
         err instanceof TypeError
           ? 'Utracono połączenie. Sprawdź aktualny status przed ponowieniem.'
-          : err instanceof Error
-            ? err.message
-            : 'Błąd zmiany statusu strefy.',
+          : getUserFacingErrorMessage(err, 'Błąd zmiany statusu strefy.'),
       )
     } finally {
       mutationInProgress.current = false

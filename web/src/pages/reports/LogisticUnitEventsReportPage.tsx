@@ -5,7 +5,7 @@ import { formatDate as dateLabel, parseUtc } from '../shared/utcDate'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 
-import {
+import { getUserFacingErrorMessage,
   readApiError,
   SessionExpiredError,
   type PagedResult,
@@ -401,9 +401,7 @@ export default function LogisticUnitEventsReportPage({
         }
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania raportu.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania raportu.'),
         )
       } finally {
         if (!controller.signal.aborted) {
@@ -551,9 +549,7 @@ export default function LogisticUnitEventsReportPage({
       }
     } catch (err) {
       setExportError(
-        err instanceof Error
-          ? err.message
-          : 'Błąd eksportu raportu.',
+        getUserFacingErrorMessage(err, 'Błąd eksportu raportu.'),
       )
     }
   }

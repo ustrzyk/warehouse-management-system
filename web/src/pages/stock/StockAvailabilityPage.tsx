@@ -1,6 +1,6 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages,
   readApiError,
   SessionExpiredError,
@@ -91,9 +91,7 @@ export default function StockAvailabilityPage({
         }
 
         setWarehouseError(
-          err instanceof Error
-            ? err.message
-            : 'Nie udało się pobrać magazynów.',
+          getUserFacingErrorMessage(err, 'Nie udało się pobrać magazynów.'),
         )
       }
     }
@@ -172,9 +170,7 @@ export default function StockAvailabilityPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Wystąpił błąd pobierania danych.',
+          getUserFacingErrorMessage(err, 'Wystąpił błąd pobierania danych.'),
         )
       } finally {
         if (!controller.signal.aborted) {

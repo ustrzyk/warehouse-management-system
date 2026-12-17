@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
-import { readApiError, type PagedResult } from '../shared/goodsReceiptsApi'
+import { getUserFacingErrorMessage, readApiError, type PagedResult } from '../shared/goodsReceiptsApi'
 import './WarehousesPage.css'
 
 type Warehouse = {
@@ -111,9 +111,7 @@ export default function WarehousesListPage({
         if (controller.signal.aborted) return
 
         setListError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania magazynów.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania magazynów.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)
@@ -235,9 +233,7 @@ export default function WarehousesListPage({
       setActionError(
         err instanceof TypeError
           ? 'Utracono połączenie. Sprawdź aktualny status magazynu przed ponowieniem operacji.'
-          : err instanceof Error
-            ? err.message
-            : 'Błąd zmiany statusu magazynu.',
+          : getUserFacingErrorMessage(err, 'Błąd zmiany statusu magazynu.'),
       )
     } finally {
       mutationInProgress.current = false

@@ -1,3 +1,4 @@
+import { getUserFacingErrorMessage } from '../shared/goodsReceiptsApi'
 import {
   useRef,
   useState,
@@ -236,9 +237,7 @@ export default function UserSecurityPanel({
       }
 
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Wystąpił błąd operacji bezpieczeństwa.',
+        getUserFacingErrorMessage(err, 'Wystąpił błąd operacji bezpieczeństwa.'),
       )
     } finally {
       mutationInProgress.current = false

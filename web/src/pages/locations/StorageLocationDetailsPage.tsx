@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { readApiError } from '../shared/goodsReceiptsApi'
+import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import '../receipts/GoodsReceiptsPage.css'
 
 type StorageLocation = {
@@ -93,9 +93,7 @@ export default function StorageLocationDetailsPage({
         if (controller.signal.aborted) return
 
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania szczegółów lokalizacji.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania szczegółów lokalizacji.'),
         )
       } finally {
         if (!controller.signal.aborted) {

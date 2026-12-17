@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import {
+import { getUserFacingErrorMessage,
   formatDate,
   readApiError,
 } from '../shared/goodsReceiptsApi'
@@ -95,9 +95,7 @@ export default function ShipmentDetailsPage({
         if (controller.signal.aborted) return
 
         setLoadError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd pobierania wysyłki.',
+          getUserFacingErrorMessage(err, 'Błąd pobierania wysyłki.'),
         )
       } finally {
         if (!controller.signal.aborted) setLoading(false)
@@ -197,9 +195,7 @@ export default function ShipmentDetailsPage({
         )
       } else {
         setActionError(
-          err instanceof Error
-            ? err.message
-            : 'Błąd potwierdzania wysyłki.',
+          getUserFacingErrorMessage(err, 'Błąd potwierdzania wysyłki.'),
         )
       }
     } finally {

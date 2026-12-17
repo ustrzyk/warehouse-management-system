@@ -3,7 +3,7 @@ import ScreenTabs from '../shared/ScreenTabs'
 import PageNavigation from '../shared/PageNavigation'
 import { useScreenView } from '../shared/useScreenView'
 import { usePagination } from '../shared/usePagination'
-import {
+import { getUserFacingErrorMessage,
   fetchAllPages, formatDate, readApiError, receiptStatus,
   SessionExpiredError,
   type GoodsReceipt, type GoodsReceiptItem, type Product, type ProductBatch,
@@ -103,9 +103,7 @@ export default function GoodsReceiptDetails({
           setItems([])
 
           setDetailsError(
-            err instanceof Error
-              ? err.message
-              : 'Nie udało się pobrać przyjęcia.',
+            getUserFacingErrorMessage(err, 'Nie udało się pobrać przyjęcia.'),
           )
         }
       } finally {
@@ -145,7 +143,7 @@ export default function GoodsReceiptDetails({
           onUnauthorized()
           return
         }
-        setProductsError(err instanceof Error ? err.message : 'Błąd listy produktów.')
+        setProductsError(getUserFacingErrorMessage(err, 'Błąd listy produktów.'))
       } finally {
         if (!controller.signal.aborted) setProductsLoading(false)
       }
@@ -178,7 +176,7 @@ export default function GoodsReceiptDetails({
           onUnauthorized()
           return
         }
-        setBatchesError(err instanceof Error ? err.message : 'Błąd listy partii.')
+        setBatchesError(getUserFacingErrorMessage(err, 'Błąd listy partii.'))
       } finally {
         if (!controller.signal.aborted) setBatchesLoading(false)
       }
@@ -240,7 +238,7 @@ export default function GoodsReceiptDetails({
       setQuantity('1')
       setRefresh(current => current + 1)
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Błąd dodawania pozycji.')
+      setActionError(getUserFacingErrorMessage(err, 'Błąd dodawania pozycji.'))
     } finally {
       setWorking(false)
     }
@@ -285,9 +283,7 @@ export default function GoodsReceiptDetails({
       setSuccess(`Przyjęcie zatwierdzone. Utworzono paletę ${formatReceiptPalletCode(confirmedReceipt.id)}.`)
       setRefresh(current => current + 1)
     } catch (err) {
-      const message = err instanceof Error
-        ? err.message
-        : 'Błąd zatwierdzania przyjęcia.'
+      const message = getUserFacingErrorMessage(err, 'Błąd zatwierdzania przyjęcia.')
 
       confirmationNeedsCheck.current = true
       setActionError(

@@ -11,6 +11,7 @@ public record WarehouseOrderItemDto(
     int ProductId,
     string ProductCode,
     string ProductName,
+    string UnitOfMeasureSymbol,
     int? ProductBatchId,
     string? BatchNumber,
     decimal QuantityRequested
