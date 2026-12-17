@@ -1,0 +1,10 @@
+{
+  "name": "qa-eslint-mobile",
+  "private": true,
+  "description": "Isolated ESLint toolchain used by QA to lint mobile/ without changing mobile/package.json",
+  "devDependencies": {
+    "eslint": "^9.39.0",
+    "eslint-config-expo": "58.0.4",
+    "typescript": "6.0.3"
+  }
+}

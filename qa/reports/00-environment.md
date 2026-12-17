@@ -29,16 +29,16 @@ Raport nie zawiera haseł, tokenów ani innych sekretów. Wszystkie operacje zap
 | ENV-10 | `adb reverse` tcp:7163 i tcp:8081 | PASS | `artifacts/logs/emulator-state.txt` |
 | ENV-11 | Aplikacja mobilna → API przez HTTPS (diagnostyka w aplikacji) | PASS | `artifacts/screenshots/00-emulator-api-diagnostics.png` |
 | ENV-12 | Certyfikaty TLS i zaufanie CA | PASS | `artifacts/logs/tls-info.txt` |
-| ENV-13 | Zapis haseł kont testowych w magazynie DPAPI | NOT RUN | sekcja 11 – hasła nie zostały jeszcze wprowadzone |
-| ENV-14 | Logowanie kont admin / manager / worker do backendu QA | BLOCKED | zależy od ENV-13 |
+| ENV-13 | Zapis haseł kont testowych w magazynie DPAPI | PASS | sekcja 11 (aktualizacja 19:50) |
+| ENV-14 | Logowanie kont admin / manager / worker do backendu QA | PASS | `artifacts/api/credential-check-20261217-195053.json` |
 | ENV-15 | Playwright | NOT RUN | niezainstalowany – instalacja odrzucona decyzją właściciela projektu |
 | ENV-16 | Maestro | NOT RUN | niezainstalowany – instalacja odrzucona decyzją właściciela projektu |
 | ENV-17 | Zamiennik E2E web: zintegrowana przeglądarka (Chromium) | PASS | `artifacts/screenshots/00-web-login.png` |
 | ENV-18 | Zamiennik E2E mobile: `qa/scripts/QaAndroidUi.psm1` (adb + uiautomator) | PASS | `artifacts/screenshots/00-emulator-api-diagnostics.png` |
 
-**Wynik:** 14 × PASS, 0 × FAIL, 1 × BLOCKED, 3 × NOT RUN.
+**Wynik:** 16 × PASS, 0 × FAIL, 0 × BLOCKED, 2 × NOT RUN (stan po aktualizacji z 17.12.2026, 19:50; pierwotnie 14 × PASS, 1 × BLOCKED, 3 × NOT RUN).
 
-Środowisko jest gotowe do testów niewymagających logowania. Testy wymagające logowania pozostają zablokowane do czasu zapisania haseł (sekcja 11).
+Środowisko jest gotowe do testów, również wymagających logowania. Hasła kont testowych zapisano i zweryfikowano o 19:50 (sekcja 11).
 
 ---
 
@@ -291,6 +291,16 @@ cd C:\git\warehouse-management-system
 
 **Stan po potwierdzeniu właściciela (sprawdzono o 19:32).** Magazyn jest pusty: katalog `%LOCALAPPDATA%\WarehouseQa` nie istnieje, nie ma pliku `credential-check-*.json`, a w `WarehouseDb_QA` nie pojawiły się zdarzenia logowania. ENV-13 = NOT RUN, ENV-14 = BLOCKED.
 
+**Aktualizacja (19:50).** Właściciel projektu przekazał hasła. Zapisano je w magazynie DPAPI (`admin.clixml`, `manager.clixml`, `worker.clixml`) i zweryfikowano logowaniem do backendu QA (PID 36508):
+
+| Rola | Konto | Wynik | Szczegóły |
+|---|---|---|---|
+| admin | admin@warehouse.test | PASS | 200 OK; roles=Administrator; mustChangePassword=False; tokenType=Bearer |
+| manager | manager@warehouse.test | PASS | 200 OK; roles=Manager; mustChangePassword=False; tokenType=Bearer |
+| worker | worker@warehouse.test | PASS | 200 OK; roles=WarehouseWorker; mustChangePassword=False; tokenType=Bearer |
+
+Nowe zdarzenia logowania pojawiły się wyłącznie w `WarehouseDb_QA`. ENV-13 = PASS, ENV-14 = PASS. Wszystkie trzy konta mają to samo hasło i zostało ono przekazane w rozmowie, dlatego po zakończeniu testów należy je zmienić (rekomendacja R10).
+
 Po wprowadzeniu haseł weryfikację wykonuje `.\qa\scripts\Test-QaCredential.ps1`. Skrypt loguje się do backendu QA i wypisuje wyłącznie PASS/FAIL, role, `mustChangePassword`, typ i długość tokenu oraz czas wygaśnięcia. Wynik zapisuje w `artifacts/api/credential-check-<czas>.json`. Każde logowanie zapisuje zdarzenie audytowe wyłącznie w `WarehouseDb_QA`.
 
 ---
@@ -299,15 +309,16 @@ Po wprowadzeniu haseł weryfikację wykonuje `.\qa\scripts\Test-QaCredential.ps1
 
 | # | Obserwacja | Wpływ na testy | Rekomendacja |
 |---|---|---|---|
-| R1 | Hasła kont testowych nie są zapisane | Testy z logowaniem (web, mobile, API) są zablokowane | Uruchomić `Set-QaCredential.ps1 -Verify` |
+| R1 | ~~Hasła kont testowych nie są zapisane~~ – rozwiązane o 19:50 (ENV-13, ENV-14 = PASS) | brak | — |
 | R2 | Usługi QA zajmują porty 7163, 5065, 5173 i 8081 | Uruchomienie backendu z Visual Studio (F5) lub drugiego `expo start` zakończy się konfliktem portów albo połączy z inną bazą | Przed pracą deweloperską zatrzymać usługi QA (sekcja 13) |
 | R3 | Android Studio okresowo przeciąża emulator poleceniami `dumpsys` | Spowolnienia i przekroczenia czasu w testach UI | Zamknąć panele Device Explorer / App Inspection lub Android Studio na czas testów; w razie degradacji zimny restart AVD |
 | R4 | Certyfikat dev ma SAN wyłącznie `localhost`, bez CRL/AIA; CA zaufane tylko dla bieżącego użytkownika | `https://127.0.0.1` lub `https://10.0.2.2` nie przejdą walidacji; `curl.exe` wymaga `--ssl-no-revoke`; narzędzia działające na innym koncie nie ufają CA | W testach używać `https://localhost:7163` i `adb reverse` |
 | R5 | SQL Server nasłuchuje TCP tylko na porcie 1434, a SQL Browser jest wyłączony | Narzędzia wymagające TCP muszą używać `localhost,1434`; `localhost` działa przez shared memory | Brak działań; odnotowane do konfiguracji narzędzi |
 | R6 | API celowo nie zapisuje adresu e-mail przy nieudanym logowaniu na nieistniejące konto (`AuthController.cs`, wiersze 49–52) | Ograniczona możliwość odtworzenia prób logowania na nieistniejące konta z audytu | Obserwacja do oceny w testach bezpieczeństwa; nie jest to błąd funkcjonalny |
-| R7 | Projekt mobile nie ma konfiguracji ani skryptu ESLint; `npx expo lint` utworzyłby `eslint.config.js` i zmienił `package.json` | Lint mobile nie może być wykonany bez zmiany repozytorium | W etapie jakości kodu uruchamiać lint z konfiguracją tymczasową poza repozytorium albo uzgodnić dodanie konfiguracji |
+| R7 | Projekt mobile nie ma konfiguracji ani skryptu ESLint; `npx expo lint` utworzyłby `eslint.config.js` i zmienił `package.json` | Lint mobile nie może być wykonany bez zmiany repozytorium | W etapie jakości kodu uruchamiać lint z konfiguracją tymczasową poza repozytorium albo uzgodnić dodanie konfiguracji. Wykonano w etapie 01 przez `qa/tools/eslint-mobile` (raport `01-build-and-dependencies.md`) |
 | R8 | Sesja web istnieje tylko w stanie React; przeładowanie strony wylogowuje | Scenariusze E2E web muszą logować się po każdym przeładowaniu i przy linkach bezpośrednich | Uwzględnić w scenariuszach |
 | R9 | `WarehouseDb_QA` jest kopią danych z 19:13 i przyrasta w trakcie testów | Wyniki kolejnych etapów zależą od stanu po wcześniejszych testach | Przed etapami wymagającymi stanu początkowego odtworzyć bazę (sekcja 13) |
+| R10 | Konta admin, manager i worker mają to samo hasło, przekazane w rozmowie | Ujawnienie jednego hasła daje dostęp do wszystkich ról | Po zakończeniu QA zmienić hasła (osobne dla każdego konta) i zaktualizować magazyn DPAPI skryptem `Set-QaCredential.ps1 -Verify` |
 
 ---
 
@@ -325,10 +336,10 @@ cd C:\git\warehouse-management-system
 .\qa\scripts\Test-QaIsolation.ps1    # dowód, że zapisy trafiają tylko do WarehouseDb_QA
 .\qa\scripts\Test-QaCredential.ps1   # logowanie kont testowych (bez ujawniania sekretów)
 
-# Stop (konkretne PID-y z tego raportu)
+# Stop (konkretne PID-y; web i Metro uruchomiono ponownie w etapie 01 po `npm ci`)
 Stop-Process -Id 36508   # backend (Warehouse.Api.exe)
-Stop-Process -Id 48512   # web (node.exe / Vite)
-Stop-Process -Id 17324   # Metro (node.exe)
+Stop-Process -Id 32084   # web (node.exe / Vite), wcześniej 48512
+Stop-Process -Id 76604   # Metro (node.exe), wcześniej 17324
 
 # Odtworzenie bazy QA z tej samej kopii bazowej (nadpisuje wyłącznie WarehouseDb_QA)
 # Wcześniej zatrzymać backend QA.
