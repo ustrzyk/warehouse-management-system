@@ -27,6 +27,9 @@ import BarcodeScanner
 import PickingItemForm
   from '../components/PickingItemForm'
 
+import PickingCompletionPanel
+  from '../components/PickingCompletionPanel'
+
 import type {
   PagedResult,
 } from '../types/common'
@@ -361,6 +364,16 @@ export default function PickingScreen({
     })
   }
 
+  function openNextOrder() {
+    setSearch('')
+
+    loadPage({
+      status: 'Released',
+      warehouseId: query.warehouseId,
+      page: 1,
+    })
+  }
+
   const currentPage =
     result?.page ?? 1
 
@@ -626,6 +639,7 @@ export default function PickingScreen({
           <OrderDetails
             details={view.details}
             progress={view.progress}
+            onNextOrder={openNextOrder}
             onPickItem={line => {
               setCameraOpen(false)
 
@@ -847,6 +861,7 @@ type OrderDetailsProps = {
   details: WarehouseOrderDetails
   progress: PickingProgress
   onRefresh: () => void
+  onNextOrder: () => void
   onPickItem: (
     line: PickingItemProgress,
   ) => void
@@ -856,6 +871,7 @@ function OrderDetails({
   details,
   progress,
   onRefresh,
+  onNextOrder,
   onPickItem,
 }: OrderDetailsProps) {
   const { order, picks } = details
@@ -872,6 +888,100 @@ function OrderDetails({
 
   const [showHistory, setShowHistory] =
     useState(false)
+
+  if (
+    order.status === 'Completed' ||
+    order.status === 'Shipped'
+  ) {
+    return (
+      <>
+        <PickingCompletionPanel
+          details={details}
+          onNextOrder={onNextOrder}
+          onRefresh={onRefresh}
+        />
+
+        <View style={styles.card}>
+          <Text style={styles.title}>
+            Historia kompletacji
+          </Text>
+
+          <Text style={styles.description}>
+            Liczba operacji: {picks.length}
+          </Text>
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setShowHistory(previous =>
+                !previous,
+              )
+            }}
+            style={styles.secondaryButton}
+          >
+            <Text style={styles.secondaryText}>
+              {showHistory
+                ? 'Ukryj historię'
+                : 'Pokaż ostatnie pobrania'}
+            </Text>
+          </Pressable>
+
+          {showHistory &&
+            sortedPicks.slice(0, 20).map(pick => (
+              <View
+                key={pick.id}
+                style={styles.itemCard}
+              >
+                <Text style={styles.productCode}>
+                  {pick.productCode}
+                </Text>
+
+                <Text style={styles.description}>
+                  Paleta: {pick.logisticUnitCode}
+                </Text>
+
+                <Text style={styles.description}>
+                  Lokalizacja: {
+                    pick.sourceLocationCode
+                  }
+                </Text>
+
+                <Text style={styles.description}>
+                  Partia: {
+                    pick.batchNumber ?? 'Brak'
+                  }
+                </Text>
+
+                <View style={styles.quantityRow}>
+                  <Text style={styles.label}>
+                    Pobrano
+                  </Text>
+
+                  <Text style={styles.value}>
+                    {formatQuantity(pick.quantity)}
+                  </Text>
+                </View>
+
+                <Text style={styles.description}>
+                  {parseUtcDate(
+                    pick.pickedAtUtc,
+                  ).toLocaleString('pl-PL')}
+                </Text>
+              </View>
+            ))}
+
+          {showHistory &&
+            picks.length > 20 && (
+              <Text style={styles.description}>
+                Wyświetlono 20 ostatnich operacji.
+                Podsumowanie uwzględnia wszystkie
+                pobrania.
+              </Text>
+            )}
+        </View>
+      </>
+    )
+  }
 
   return (
     <>
