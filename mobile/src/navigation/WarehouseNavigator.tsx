@@ -32,8 +32,8 @@ import PutawayScreen
 import MovementsScreen
   from '../screens/MovementsScreen'
 
-import PickingScreen
-  from '../screens/PickingScreen'
+import PickingModuleScreen
+  from '../screens/PickingModuleScreen'
 
 import StockModuleScreen
   from '../screens/StockModuleScreen'
@@ -234,8 +234,9 @@ export default function WarehouseNavigator({
 
       case 'picking':
         return (
-          <PickingScreen
-            token={session.accessToken}
+          <PickingModuleScreen
+            key={session.user.id}
+            session={session}
             onSessionInvalid={onLogout}
           />
         )

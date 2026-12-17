@@ -29,8 +29,8 @@ import {
 import { getProduct } from '../api/productsApi'
 
 import {
-  createPickingOperation,
-} from '../api/pickingApi'
+  submitDurablePicking,
+} from '../services/durablePickingService'
 
 import BarcodeScanner from './BarcodeScanner'
 
@@ -75,10 +75,12 @@ import { styles }
 
 type Props = {
   token: string
+  userId: string
   order: WarehouseOrder
   line: PickingItemProgress
   onPicked: (operation: PickingOperation) => void
   onCancel: () => void
+  onRecoveryRequired: () => void
   onSessionInvalid: () => void
 }
 
@@ -89,10 +91,12 @@ type CameraMode =
 
 export default function PickingItemForm({
   token,
+  userId,
   order,
   line,
   onPicked,
   onCancel,
+  onRecoveryRequired,
   onSessionInvalid,
 }: Props) {
   const [palletCode, setPalletCode] =
@@ -235,9 +239,9 @@ export default function PickingItemForm({
       if (saving) {
         setErrorMessage(
           'Nie udało się potwierdzić zapisu. ' +
-            'Ponów tę samą operację. ' +
-            'Identyfikator RequestId pozostanie ' +
-            'bez zmian, aby uniknąć podwójnego pobrania.',
+            'Przejdź do odzyskiwania operacji ' +
+            'i sprawdź jej status. Nie pobieraj ' +
+            'ponownie towaru.',
         )
 
         return
@@ -499,8 +503,9 @@ export default function PickingItemForm({
 
     void runRequest(async signal => {
       const operation =
-        await createPickingOperation(
+        await submitDurablePicking(
           token,
+          userId,
           order.id,
           request,
           signal,
@@ -552,18 +557,6 @@ export default function PickingItemForm({
     setPending(request)
 
     sendRequest(request)
-  }
-
-  function retryPicking() {
-    if (
-      requestRef.current ||
-      requiresRefresh ||
-      !pendingRef.current
-    ) {
-      return
-    }
-
-    sendRequest(pendingRef.current)
   }
 
   return (
@@ -1007,25 +1000,20 @@ export default function PickingItemForm({
         </View>
       )}
 
-      {pending && !busy && !requiresRefresh && (
+      {pending && !busy && (
         <View style={styles.warningBox}>
           <Text style={styles.warningText}>
-            Wynik pobrania jest niepewny.
-            Ponowienie użyje tego samego
-            identyfikatora operacji.
-          </Text>
-
-          <Text selectable style={styles.description}>
-            {pending.requestId}
+            Operacja wymaga weryfikacji.
+            Nie pobieraj ponownie towaru.
           </Text>
 
           <Pressable
             accessibilityRole="button"
-            onPress={retryPicking}
+            onPress={onRecoveryRequired}
             style={styles.button}
           >
             <Text style={styles.buttonText}>
-              Ponów tę samą operację
+              Przejdź do odzyskiwania
             </Text>
           </Pressable>
         </View>
@@ -1040,7 +1028,13 @@ export default function PickingItemForm({
             !requiresRefresh
           )
         }
-        onPress={onCancel}
+        onPress={() => {
+          if (pendingRef.current) {
+            onRecoveryRequired()
+          } else {
+            onCancel()
+          }
+        }}
         style={[
           styles.secondaryButton,
           (

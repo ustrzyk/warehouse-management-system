@@ -68,6 +68,9 @@ import { styles }
 
 type Props = {
   token: string
+  userId: string
+  initialOrderId?: number
+  onRecoveryRequired: () => void
   onSessionInvalid: () => void
 }
 
@@ -128,6 +131,9 @@ function formatQuantity(
 
 export default function PickingScreen({
   token,
+  userId,
+  initialOrderId,
+  onRecoveryRequired,
   onSessionInvalid,
 }: Props) {
   const [search, setSearch] =
@@ -150,9 +156,10 @@ export default function PickingScreen({
     )
 
   const [view, setView] =
-    useState<PickingView>({
+    useState<PickingView>(() => ({
       status: 'loading',
-    })
+      orderId: initialOrderId,
+    }))
 
   const invalidSessionRef =
     useRef(onSessionInvalid)
@@ -411,10 +418,12 @@ export default function PickingScreen({
       >
         <PickingItemForm
           token={token}
+          userId={userId}
           order={view.details.order}
           line={view.line}
           onPicked={reloadOrder}
           onCancel={reloadOrder}
+          onRecoveryRequired={onRecoveryRequired}
           onSessionInvalid={onSessionInvalid}
         />
       </ScrollView>
