@@ -6,6 +6,8 @@ import type { PagedResult } from '../types/common'
 import type {
   StockPosition,
   StockPositionQuery,
+  StockAvailability,
+  StockAvailabilityQuery,
 } from '../types/stock'
 
 export async function getStockPositions(
@@ -107,6 +109,99 @@ export async function getStockPositions(
     throw new ApiError(
       'invalid-response',
       'Serwer zwrócił nieprawidłowe dane stanów magazynowych.',
+    )
+  }
+
+  return result
+}
+
+export async function getStockAvailability(
+  token: string,
+  query: StockAvailabilityQuery = {},
+  signal?: AbortSignal,
+): Promise<PagedResult<StockAvailability>> {
+  const page = query.page ?? 1
+  const pageSize = query.pageSize ?? 20
+  const search = query.search?.trim() ?? ''
+
+  if (
+    !Number.isInteger(page) ||
+    page < 1 ||
+    page > 100000 ||
+    !Number.isInteger(pageSize) ||
+    pageSize < 1 ||
+    pageSize > 100 ||
+    search.length > 100
+  ) {
+    throw new ApiError(
+      'configuration',
+      'Nieprawidłowe parametry dostępności.',
+    )
+  }
+
+  const parameters = [
+    `Page=${page}`,
+    `PageSize=${pageSize}`,
+  ]
+
+  if (search) {
+    parameters.push(
+      `Search=${encodeURIComponent(search)}`,
+    )
+  }
+
+  if (query.warehouseId !== undefined) {
+    if (
+      !Number.isInteger(query.warehouseId) ||
+      query.warehouseId <= 0 ||
+      query.warehouseId > 2147483647
+    ) {
+      throw new ApiError(
+        'configuration',
+        'Nieprawidłowy identyfikator magazynu.',
+      )
+    }
+
+    parameters.push(
+      `WarehouseId=${query.warehouseId}`,
+    )
+  }
+
+  const result =
+    await apiRequest<PagedResult<StockAvailability>>(
+      `/api/stock/availability?${parameters.join('&')}`,
+      {
+        token,
+        signal,
+      },
+    )
+
+  if (
+    !Array.isArray(result?.items) ||
+    !Number.isInteger(result.totalCount) ||
+    result.totalCount < 0 ||
+    result.page !== page ||
+    result.pageSize !== pageSize ||
+    result.items.some(item =>
+      !item ||
+      !Number.isInteger(item.warehouseId) ||
+      item.warehouseId <= 0 ||
+      !Number.isInteger(item.productId) ||
+      item.productId <= 0 ||
+      typeof item.warehouseCode !== 'string' ||
+      typeof item.productCode !== 'string' ||
+      typeof item.productName !== 'string' ||
+      typeof item.unitSymbol !== 'string' ||
+      !Number.isFinite(item.physicalQuantity) ||
+      !Number.isFinite(item.outstandingQuantity) ||
+      !Number.isFinite(item.freeQuantity) ||
+      item.physicalQuantity < 0 ||
+      item.outstandingQuantity < 0,
+    )
+  ) {
+    throw new ApiError(
+      'invalid-response',
+      'Serwer zwrócił nieprawidłowe dane dostępności.',
     )
   }
 

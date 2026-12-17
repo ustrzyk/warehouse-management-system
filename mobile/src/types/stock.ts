@@ -29,3 +29,24 @@ export type StockPositionQuery =
     batchNumber?: string
     locationCode?: string
   }
+
+export type StockAvailability = {
+  warehouseId: number
+  warehouseCode: string
+
+  productId: number
+  productCode: string
+  productName: string
+
+  unitSymbol: string
+
+  physicalQuantity: number
+  outstandingQuantity: number
+  freeQuantity: number
+}
+
+export type StockAvailabilityQuery =
+  PaginationQuery & {
+    warehouseId?: number
+    search?: string
+  }

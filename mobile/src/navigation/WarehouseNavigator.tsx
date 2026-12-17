@@ -35,8 +35,8 @@ import MovementsScreen
 import PickingScreen
   from '../screens/PickingScreen'
 
-import StockScreen
-  from '../screens/StockScreen'
+import StockModuleScreen
+  from '../screens/StockModuleScreen'
 
 import LogisticUnitsScreen
   from '../screens/LogisticUnitsScreen'
@@ -242,7 +242,7 @@ export default function WarehouseNavigator({
 
       case 'stock':
         return (
-          <StockScreen
+          <StockModuleScreen
             token={session.accessToken}
             onSessionInvalid={onLogout}
           />
