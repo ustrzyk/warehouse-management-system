@@ -32,6 +32,9 @@ import PutawayScreen
 import MovementsScreen
   from '../screens/MovementsScreen'
 
+import PickingScreen
+  from '../screens/PickingScreen'
+
 import LogisticUnitsScreen
   from '../screens/LogisticUnitsScreen'
 
@@ -221,6 +224,14 @@ export default function WarehouseNavigator({
       case 'movements':
         return (
           <MovementsScreen
+            token={session.accessToken}
+            onSessionInvalid={onLogout}
+          />
+        )
+
+      case 'picking':
+        return (
+          <PickingScreen
             token={session.accessToken}
             onSessionInvalid={onLogout}
           />

@@ -1,0 +1,42 @@
+import type {
+  WarehouseOrderItem,
+} from './warehouseOrders'
+
+export type PickingOperation = {
+  id: number
+  requestId: string
+
+  warehouseOrderId: number
+  warehouseOrderItemId: number
+
+  logisticUnitId: number
+  logisticUnitItemId: number
+
+  logisticUnitCode: string
+  productCode: string
+  batchNumber: string | null
+
+  sourceLocationCode: string
+  quantity: number
+  pickedAtUtc: string
+}
+
+export type PickingItemProgress = {
+  item: WarehouseOrderItem
+  quantityRequested: number
+  quantityPicked: number
+  quantityRemaining: number
+  percentage: number
+  isCompleted: boolean
+}
+
+export type PickingProgress = {
+  items: PickingItemProgress[]
+
+  totalItems: number
+  completedItems: number
+  remainingItems: number
+
+  percentage: number
+  isCompleted: boolean
+}

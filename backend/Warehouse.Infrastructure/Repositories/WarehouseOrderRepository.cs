@@ -21,16 +21,38 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
         _context = context;
     }
 
-    public async Task<T> ExecuteWithWarehouseReleaseLockAsync<T>(
+    public Task<T> ExecuteWithWarehouseReleaseLockAsync<T>(
         int warehouseId,
         Func<CancellationToken, Task<T>> operation,
         CancellationToken cancellationToken)
     {
-        await using var transaction =
-            await _context.Database.BeginTransactionAsync(
-                IsolationLevel.ReadCommitted,
-                cancellationToken);
+        var strategy = _context.Database.CreateExecutionStrategy();
+        var retry = false;
 
+        return strategy.ExecuteAsync(async ct =>
+        {
+            // Po wycofaniu transakcji odczytuję zamówienie ponownie z bazy.
+            if (retry)
+                _context.ChangeTracker.Clear();
+
+            retry = true;
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(
+                    IsolationLevel.ReadCommitted, ct);
+
+            await AcquireWarehouseReleaseLockAsync(warehouseId, ct);
+            var value = await operation(ct);
+            await transaction.CommitAsync(ct);
+
+            return value;
+        }, cancellationToken);
+    }
+
+    private async Task AcquireWarehouseReleaseLockAsync(
+        int warehouseId,
+        CancellationToken cancellationToken)
+    {
         var resourceParameter = new SqlParameter(
             "@LockResource", SqlDbType.NVarChar, 255)
         {
@@ -65,12 +87,6 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
                     $"Nie udało się uzyskać blokady magazynu. " +
                     $"Kod SQL Server: {resultParameter.Value}"));
         }
-
-        var value = await operation(cancellationToken);
-
-        await transaction.CommitAsync(cancellationToken);
-
-        return value;
     }
 
     public async Task<(

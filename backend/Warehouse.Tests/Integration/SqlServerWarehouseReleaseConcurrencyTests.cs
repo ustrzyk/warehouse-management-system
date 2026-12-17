@@ -150,6 +150,53 @@ public class SqlServerWarehouseReleaseConcurrencyTests
     }
 
     [Fact]
+    public async Task ReleaseLock_TransientFailure_RetriesFromCommittedState()
+    {
+        await WithDatabaseAsync(async options =>
+        {
+            await using var context = new WarehouseDbContext(options);
+            var order = new WarehouseOrder
+            {
+                Number = "ORD-RETRY",
+                Warehouse = new WarehouseEntity
+                {
+                    Code = "WH-RETRY",
+                    Name = "Retry Warehouse"
+                },
+                Status = WarehouseOrderStatus.Draft
+            };
+            context.WarehouseOrders.Add(order);
+            await context.SaveChangesAsync();
+
+            var repository = new WarehouseOrderRepository(context);
+            var attempts = 0;
+
+            await repository.ExecuteWithWarehouseReleaseLockAsync(
+                order.WarehouseId,
+                async ct =>
+                {
+                    var current = await context.WarehouseOrders
+                        .SingleAsync(x => x.Id == order.Id, ct);
+                    Assert.Equal(WarehouseOrderStatus.Draft, current.Status);
+
+                    current.Status = WarehouseOrderStatus.Released;
+                    await context.SaveChangesAsync(ct);
+
+                    if (++attempts == 1)
+                        throw new TimeoutException();
+
+                    return current.Id;
+                },
+                CancellationToken.None);
+
+            Assert.Equal(2, attempts);
+            var saved = await context.WarehouseOrders.AsNoTracking()
+                .SingleAsync(x => x.Id == order.Id);
+            Assert.Equal(WarehouseOrderStatus.Released, saved.Status);
+        });
+    }
+
+    [Fact]
     public async Task Lock_SecondOperationWaitsForFirst()
     {
         await WithDatabaseAsync(async options =>
@@ -232,7 +279,7 @@ public class SqlServerWarehouseReleaseConcurrencyTests
         }.ConnectionString;
 
         var options = new DbContextOptionsBuilder<WarehouseDbContext>()
-            .UseSqlServer(connectionString)
+            .UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure())
             .Options;
 
         var migrated = false;
