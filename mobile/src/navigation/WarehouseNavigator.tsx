@@ -35,6 +35,9 @@ import MovementsScreen
 import PickingScreen
   from '../screens/PickingScreen'
 
+import StockScreen
+  from '../screens/StockScreen'
+
 import LogisticUnitsScreen
   from '../screens/LogisticUnitsScreen'
 
@@ -232,6 +235,14 @@ export default function WarehouseNavigator({
       case 'picking':
         return (
           <PickingScreen
+            token={session.accessToken}
+            onSessionInvalid={onLogout}
+          />
+        )
+
+      case 'stock':
+        return (
+          <StockScreen
             token={session.accessToken}
             onSessionInvalid={onLogout}
           />
