@@ -32,14 +32,30 @@ type AuthState =
       action: 'restore' | 'logout'
     }
 
+export type SessionVerificationState =
+  | { status: 'idle' }
+  | { status: 'checking' }
+  | {
+      status: 'error'
+      message: string
+    }
+
 export function useAuthSession() {
   const [state, setState] = useState<AuthState>({
     status: 'loading',
   })
 
+  const [verification, setVerification] =
+    useState<SessionVerificationState>({
+      status: 'idle',
+    })
+
   const operationRef = useRef(0)
 
   const controllerRef =
+    useRef<AbortController | null>(null)
+
+  const verificationRef =
     useRef<AbortController | null>(null)
 
   const storageQueueRef =
@@ -62,12 +78,16 @@ export function useAuthSession() {
 
   const beginOperation = useCallback(() => {
     controllerRef.current?.abort()
+    verificationRef.current?.abort()
+    verificationRef.current = null
 
     const controller = new AbortController()
 
     controllerRef.current = controller
 
     const id = ++operationRef.current
+
+    setVerification({ status: 'idle' })
 
     return { id, controller }
   }, [])
@@ -147,7 +167,10 @@ export function useAuthSession() {
 
       if (
         error instanceof ApiError &&
-        error.status === 401
+        (
+          error.status === 401 ||
+          error.status === 403
+        )
       ) {
         await signOut()
         return
@@ -202,12 +225,109 @@ export function useAuthSession() {
     ],
   )
 
+  const verifySession = useCallback(
+    async (session: AuthSession): Promise<void> => {
+      if (verificationRef.current) {
+        return
+      }
+
+      if (isSessionExpired(session.expiresAtUtc)) {
+        await signOut()
+        return
+      }
+
+      const controller = new AbortController()
+      verificationRef.current = controller
+
+      const operationId = operationRef.current
+
+      function canApplyResult() {
+        return (
+          !controller.signal.aborted &&
+          isCurrent(operationId) &&
+          verificationRef.current === controller
+        )
+      }
+
+      setVerification({ status: 'checking' })
+
+      try {
+        const user = await getCurrentUser(
+          session.accessToken,
+          controller.signal,
+        )
+
+        if (!canApplyResult()) {
+          return
+        }
+
+        if (
+          user.id !== session.user.id ||
+          isSessionExpired(session.expiresAtUtc)
+        ) {
+          await signOut()
+          return
+        }
+
+        setState(previous => {
+          if (
+            previous.status !== 'signed-in' ||
+            previous.session.accessToken !==
+              session.accessToken
+          ) {
+            return previous
+          }
+
+          return {
+            status: 'signed-in',
+            session: {
+              ...previous.session,
+              user,
+            },
+          }
+        })
+
+        setVerification({ status: 'idle' })
+      } catch (error) {
+        if (!canApplyResult()) {
+          return
+        }
+
+        if (
+          error instanceof ApiError &&
+          (
+            error.status === 401 ||
+            error.status === 403
+          )
+        ) {
+          await signOut()
+          return
+        }
+
+        setVerification({
+          status: 'error',
+          message:
+            'Nie udało się potwierdzić ważności sesji. ' +
+            'Sprawdź połączenie z serwerem. ' +
+            'Rozpoczęta operacja została zachowana.',
+        })
+      } finally {
+        if (verificationRef.current === controller) {
+          verificationRef.current = null
+        }
+      }
+    },
+    [isCurrent, signOut],
+  )
+
   useEffect(() => {
     void restoreSession()
 
     return () => {
       operationRef.current += 1
       controllerRef.current?.abort()
+      verificationRef.current?.abort()
+      verificationRef.current = null
     }
   }, [restoreSession])
 
@@ -252,14 +372,15 @@ export function useAuthSession() {
   }, [session, signOut])
 
   useEffect(() => {
+    if (!session) {
+      return
+    }
+
     const subscription = AppState.addEventListener(
       'change',
       nextState => {
-        if (
-          nextState === 'active' &&
-          state.status === 'signed-in'
-        ) {
-          void restoreSession()
+        if (nextState === 'active') {
+          void verifySession(session)
         }
       },
     )
@@ -267,12 +388,20 @@ export function useAuthSession() {
     return () => {
       subscription.remove()
     }
-  }, [state.status, restoreSession])
+  }, [session, verifySession])
+
+  const retryVerification = useCallback(() => {
+    if (state.status === 'signed-in') {
+      void verifySession(state.session)
+    }
+  }, [state, verifySession])
 
   return {
     state,
+    verification,
     signIn,
     signOut,
     restoreSession,
+    retryVerification,
   }
 }

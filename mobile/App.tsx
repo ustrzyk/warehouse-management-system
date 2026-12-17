@@ -16,6 +16,9 @@ import SessionLoadingScreen
 import ChangePasswordScreen
   from './src/screens/ChangePasswordScreen'
 
+import SessionVerificationModal
+  from './src/components/SessionVerificationModal'
+
 import type {
   AuthSession,
 } from './src/types/auth'
@@ -78,6 +81,8 @@ export default function App() {
     signIn,
     signOut,
     restoreSession,
+    verification,
+    retryVerification,
   } = useAuthSession()
 
   function renderScreen() {
@@ -108,11 +113,21 @@ export default function App() {
 
       case 'signed-in':
         return (
-          <AuthenticatedScreen
-            key={state.session.user.id}
-            session={state.session}
-            onLogout={signOut}
-          />
+          <>
+            <AuthenticatedScreen
+              key={state.session.user.id}
+              session={state.session}
+              onLogout={signOut}
+            />
+
+            <SessionVerificationModal
+              verification={verification}
+              onRetry={retryVerification}
+              onLogout={() => {
+                void signOut()
+              }}
+            />
+          </>
         )
 
       case 'signed-out':
