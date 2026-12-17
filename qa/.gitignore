@@ -1,0 +1,15 @@
+# Local configuration. Secrets are never stored in the repository.
+.env
+.env.*
+!.env.example
+
+# Evidence collected during test runs (screenshots, logs, API responses, SQL results).
+# It may contain business data, so it stays local. Reports quote sanitized excerpts.
+artifacts/
+
+# Test tooling
+node_modules/
+test-results/
+playwright-report/
+playwright/.auth/
+.maestro/
