@@ -1,5 +1,6 @@
 import ReportNavigation from './ReportNavigation'
 import { useScreenView } from '../shared/useScreenView'
+import { formatDate as dateLabel, parseUtc } from '../shared/utcDate'
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   fetchAllPages,
@@ -72,23 +73,6 @@ const columns = [
   'Pierwsze pobranie',
   'Ostatnie pobranie',
 ]
-
-function parseUtc(value: string): number {
-  const hasOffset =
-    /(?:Z|[+-]\d{2}:\d{2})$/i.test(value)
-
-  return Date.parse(
-    hasOffset ? value : `${value}Z`,
-  )
-}
-
-function dateLabel(value: string): string {
-  const timestamp = parseUtc(value)
-
-  return Number.isFinite(timestamp)
-    ? new Date(timestamp).toLocaleString('pl-PL')
-    : '—'
-}
 
 function workerName(row: WorkerRow): string {
   return row.fullName?.trim() ||

@@ -4,6 +4,7 @@ import ScreenTabs from '../shared/ScreenTabs'
 import PageNavigation from '../shared/PageNavigation'
 import { useScreenView } from '../shared/useScreenView'
 import { usePagination } from '../shared/usePagination'
+import { formatDate } from '../shared/utcDate'
 import PalletMovementsPanel from './PalletMovementsPanel.tsx'
 import PalletEventsPanel from './PalletEventsPanel'
 import './PalletsPage.css'
@@ -93,13 +94,6 @@ function statusClass(status: string): string {
     case 'Shipped': return 'pallet-status-shipped'
     default: return 'pallet-status-default'
   }
-}
-
-function formatDate(value: string): string {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime())
-    ? '—'
-    : date.toLocaleString('pl-PL')
 }
 
 async function apiError(

@@ -1,5 +1,6 @@
 import ReportNavigation from './ReportNavigation'
 import { useScreenView } from '../shared/useScreenView'
+import { formatDate as dateLabel, parseUtc } from '../shared/utcDate'
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -102,19 +103,6 @@ function eventLabel(value: string): string {
   )?.label ?? value
 }
 
-function dateLabel(value: string): string {
-  const hasOffset =
-    /(?:Z|[+-]\d{2}:\d{2})$/i.test(value)
-
-  const date = new Date(
-    hasOffset ? value : `${value}Z`
-  )
-
-  return Number.isNaN(date.getTime())
-    ? '—'
-    : date.toLocaleString('pl-PL')
-}
-
 function isPositiveId(value: number): boolean {
   return Number.isSafeInteger(value) &&
     value > 0
@@ -132,7 +120,7 @@ function isValidRow(row: EventRow): boolean {
     typeof row.logisticUnitCode === 'string' &&
     typeof row.eventType === 'string' &&
     typeof row.occurredAtUtc === 'string' &&
-    Number.isFinite(Date.parse(row.occurredAtUtc)) &&
+    Number.isFinite(parseUtc(row.occurredAtUtc)) &&
     typeof row.performedByUserId === 'string' &&
     row.performedByUserId.length > 0 &&
     isNullableString(row.performedByUserName) &&

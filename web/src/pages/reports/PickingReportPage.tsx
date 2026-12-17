@@ -1,6 +1,7 @@
 import ReportNavigation from './ReportNavigation'
 import { orderStatus } from '../orders/orderStatus'
 import { useScreenView } from '../shared/useScreenView'
+import { formatDate as dateLabel, parseUtc } from '../shared/utcDate'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import {
@@ -63,24 +64,14 @@ const emptyFilters: Filters = {
   dateTo: '',
 }
 
-function dateLabel(value: string | null): string {
-  if (!value) return '—'
-
-  const date = new Date(value)
-
-  return Number.isNaN(date.getTime())
-    ? '—'
-    : date.toLocaleString('pl-PL')
-}
-
 function durationMinutes(order: Order): number | null {
   if (!order.releasedAtUtc || !order.completedAtUtc) {
     return null
   }
 
   const duration =
-    Date.parse(order.completedAtUtc) -
-    Date.parse(order.releasedAtUtc)
+    parseUtc(order.completedAtUtc) -
+    parseUtc(order.releasedAtUtc)
 
   if (!Number.isFinite(duration) || duration < 0) {
     return null
@@ -220,7 +211,7 @@ async function loadOrders(
     if (!order.releasedAtUtc) return false
     if (order.status === 'Draft') return false
 
-    const released = Date.parse(order.releasedAtUtc)
+    const released = parseUtc(order.releasedAtUtc)
 
     return released >= from && released < before
   })

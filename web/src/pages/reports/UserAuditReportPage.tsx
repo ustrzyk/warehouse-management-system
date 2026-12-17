@@ -1,5 +1,6 @@
 import ReportNavigation from './ReportNavigation'
 import { useScreenView } from '../shared/useScreenView'
+import { formatDate as dateLabel, parseUtc } from '../shared/utcDate'
 
 import {
   useEffect,
@@ -175,14 +176,6 @@ function eventLabel(
   )?.label ?? code
 }
 
-function dateLabel(value: string): string {
-  const date = new Date(value)
-
-  return Number.isNaN(date.getTime())
-    ? '—'
-    : date.toLocaleString('pl-PL')
-}
-
 function isNullableString(
   value: unknown,
 ): boolean {
@@ -199,7 +192,7 @@ function isValidRow(row: AuditRow): boolean {
     ) &&
     typeof row.occurredAtUtc === 'string' &&
     Number.isFinite(
-      Date.parse(row.occurredAtUtc)
+      parseUtc(row.occurredAtUtc)
     ) &&
     typeof row.performedByUserId === 'string' &&
     isNullableString(row.performedByEmail) &&

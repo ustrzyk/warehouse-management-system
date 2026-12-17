@@ -24,6 +24,9 @@ import {
 import BarcodeScanner
   from '../components/BarcodeScanner'
 
+import PickingItemForm
+  from '../components/PickingItemForm'
+
 import type {
   PagedResult,
 } from '../types/common'
@@ -37,6 +40,7 @@ import type {
 
 import type {
   PickingProgress,
+  PickingItemProgress,
 } from '../types/picking'
 
 import {
@@ -81,6 +85,11 @@ type PickingView =
       status: 'details'
       details: WarehouseOrderDetails
       progress: PickingProgress
+    }
+  | {
+      status: 'pick-item'
+      details: WarehouseOrderDetails
+      line: PickingItemProgress
     }
   | {
       status: 'error'
@@ -365,6 +374,40 @@ export default function PickingScreen({
       )
     : 1
 
+  if (view.status === 'pick-item') {
+    const orderId =
+      view.details.order.id
+
+    function reloadOrder() {
+      setResult(null)
+
+      setView({
+        status: 'loading',
+        orderId,
+      })
+    }
+
+    return (
+      <ScrollView
+        key="pick-item"
+        style={styles.screen}
+        contentContainerStyle={
+          styles.container
+        }
+        keyboardShouldPersistTaps="handled"
+      >
+        <PickingItemForm
+          token={token}
+          order={view.details.order}
+          line={view.line}
+          onPicked={reloadOrder}
+          onCancel={reloadOrder}
+          onSessionInvalid={onSessionInvalid}
+        />
+      </ScrollView>
+    )
+  }
+
   return (
     <ScrollView
       style={styles.screen}
@@ -583,6 +626,15 @@ export default function PickingScreen({
           <OrderDetails
             details={view.details}
             progress={view.progress}
+            onPickItem={line => {
+              setCameraOpen(false)
+
+              setView({
+                status: 'pick-item',
+                details: view.details,
+                line,
+              })
+            }}
             onRefresh={() => {
               setView({
                 status: 'loading',
@@ -795,12 +847,16 @@ type OrderDetailsProps = {
   details: WarehouseOrderDetails
   progress: PickingProgress
   onRefresh: () => void
+  onPickItem: (
+    line: PickingItemProgress,
+  ) => void
 }
 
 function OrderDetails({
   details,
   progress,
   onRefresh,
+  onPickItem,
 }: OrderDetailsProps) {
   const { order, picks } = details
 
@@ -1073,6 +1129,22 @@ function OrderDetails({
                   ? '✓ Skompletowano'
                   : 'Oczekuje na pobranie'}
               </Text>
+
+              {order.status === 'Released' &&
+                !line.isCompleted &&
+                line.quantityRemaining > 0 && (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      onPickItem(line)
+                    }}
+                    style={styles.button}
+                  >
+                    <Text style={styles.buttonText}>
+                      Pobierz produkt
+                    </Text>
+                  </Pressable>
+                )}
             </View>
           ))
         )}

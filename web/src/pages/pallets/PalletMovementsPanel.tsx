@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { formatDate } from '../shared/utcDate'
 import './PalletMovementsPanel.css'
 
 type PalletSummary = {
@@ -53,13 +54,6 @@ type Props = {
 
 const PAGE_SIZE = 5
 const LOOKUP_SIZE = 100
-
-function formatDate(value: string): string {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime())
-    ? '—'
-    : date.toLocaleString('pl-PL')
-}
 
 async function apiError(
   response: Response,

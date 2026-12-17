@@ -40,3 +40,10 @@ export type PickingProgress = {
   percentage: number
   isCompleted: boolean
 }
+
+export type CreatePickingRequest = {
+  requestId: string
+  warehouseOrderItemId: number
+  logisticUnitItemId: number
+  quantity: number
+}

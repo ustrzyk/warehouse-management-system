@@ -14,6 +14,8 @@ Desktop views target a 1920 × 1080 display at 100% zoom, with room for browser 
 
 The signed-in app footer shows the browser's local date and time and the remaining session time, updated every second. A warning appears during the last five minutes. The footer stays in normal document flow so it does not cover page content.
 
+Warehouse screens and reports display timestamps in the browser's local time zone. API timestamps in `*AtUtc` fields are UTC even when the server omits `Z`. Explicit offsets are respected, and report date filters use local calendar days.
+
 The sidebar links to `/reports`, where users choose from the reports allowed by their role. Report filters, results and the worker activity chart are separate sections. Pagination affects the preview only; exports still include every matching row.
 
 After creating or editing a record, the app opens its details with a confirmation message. Adding a document or pallet item opens the items section; recording a pick opens its history. Units of measure also have a details page at `/units/:id`.

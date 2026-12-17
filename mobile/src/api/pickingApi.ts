@@ -5,6 +5,10 @@ import {
   collectPagedResults,
 } from '../utils/collectPagedResults'
 
+import {
+  isValidQuantity,
+} from '../utils/quantityValidation'
+
 import type {
   PaginationQuery,
   PagedResult,
@@ -12,6 +16,7 @@ import type {
 
 import type {
   PickingOperation,
+  CreatePickingRequest,
 } from '../types/picking'
 
 function isValidId(id: number): boolean {
@@ -110,4 +115,71 @@ export async function getAllPickingOperations(
 
     signal,
   )
+}
+
+export async function createPickingOperation(
+  token: string,
+  orderId: number,
+  request: CreatePickingRequest,
+  signal?: AbortSignal,
+): Promise<PickingOperation> {
+  const validUuid =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
+  if (
+    !isValidId(orderId) ||
+    !isValidId(request.warehouseOrderItemId) ||
+    !isValidId(request.logisticUnitItemId)
+  ) {
+    throw new ApiError(
+      'configuration',
+      'Nieprawidłowe identyfikatory kompletacji.',
+    )
+  }
+
+  if (!validUuid.test(request.requestId)) {
+    throw new ApiError(
+      'configuration',
+      'Nieprawidłowy identyfikator operacji.',
+    )
+  }
+
+  if (!isValidQuantity(request.quantity)) {
+    throw new ApiError(
+      'configuration',
+      'Nieprawidłowa ilość pobrania.',
+    )
+  }
+
+  const result =
+    await apiRequest<PickingOperation>(
+      `/api/warehouse-orders/${orderId}/picks`,
+      {
+        method: 'POST',
+        token,
+        signal,
+        body: request,
+      },
+    )
+
+  if (
+    !result ||
+    !isValidId(result.id) ||
+    typeof result.requestId !== 'string' ||
+    result.requestId.toLowerCase() !==
+      request.requestId.toLowerCase() ||
+    result.warehouseOrderId !== orderId ||
+    result.warehouseOrderItemId !==
+      request.warehouseOrderItemId ||
+    result.logisticUnitItemId !==
+      request.logisticUnitItemId ||
+    result.quantity !== request.quantity
+  ) {
+    throw new ApiError(
+      'invalid-response',
+      'Nie udało się potwierdzić zapisu pobrania.',
+    )
+  }
+
+  return result
 }

@@ -1,5 +1,6 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
+import { formatDate, withUtcOffset } from '../shared/utcDate'
 import './PalletEventsPanel.css'
 
 type LogisticUnitEvent = {
@@ -63,14 +64,6 @@ const EVENT_TYPES = [
 function eventLabel(value: string): string {
   return EVENT_TYPES.find(item => item.value === value)?.label
     ?? value
-}
-
-function formatDate(value: string): string {
-  const date = new Date(value)
-
-  return Number.isNaN(date.getTime())
-    ? '—'
-    : date.toLocaleString('pl-PL')
 }
 
 function dateToUtc(
@@ -224,7 +217,10 @@ export default function PalletEventsPanel({
       }
     }
 
-    void load()
+    // StrictMode może od razu wycofać pierwszy efekt przed ponownym montażem.
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) void load()
+    })
 
     return () => controller.abort()
   }, [
@@ -439,7 +435,7 @@ export default function PalletEventsPanel({
                         {eventLabel(item.eventType)}
                       </strong>
 
-                      <time dateTime={item.occurredAtUtc}>
+                      <time dateTime={withUtcOffset(item.occurredAtUtc)}>
                         {formatDate(item.occurredAtUtc)}
                       </time>
                     </div>

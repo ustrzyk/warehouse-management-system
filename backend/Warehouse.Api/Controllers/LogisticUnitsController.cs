@@ -196,13 +196,23 @@ public class LogisticUnitsController : ControllerBase
         if (id <= 0)
             return BadRequest("Invalid logistic unit ID.");
 
-        var result = await _service.GetEventsPageAsync(
-            id,
-            query,
-            cancellationToken);
+        if (cancellationToken.IsCancellationRequested)
+            return StatusCode(StatusCodes.Status499ClientClosedRequest);
 
-        return result is null
-            ? NotFound()
-            : Ok(result);
+        try
+        {
+            var result = await _service.GetEventsPageAsync(
+                id,
+                query,
+                cancellationToken);
+
+            return result is null
+                ? NotFound()
+                : Ok(result);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return StatusCode(StatusCodes.Status499ClientClosedRequest);
+        }
     }
 }

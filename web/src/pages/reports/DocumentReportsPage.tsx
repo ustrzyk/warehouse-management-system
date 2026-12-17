@@ -1,5 +1,6 @@
 import ReportNavigation from './ReportNavigation'
 import { useScreenView } from '../shared/useScreenView'
+import { formatDate as dateLabel, parseUtc } from '../shared/utcDate'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import {
@@ -85,7 +86,7 @@ function isValidRow(row: DocumentRow, kind: Kind): boolean {
     !Number.isSafeInteger(row.id) || row.id <= 0 ||
     typeof row.number !== 'string' || typeof row.status !== 'string' ||
     typeof row.createdAtUtc !== 'string' ||
-    !Number.isFinite(Date.parse(row.createdAtUtc))) return false
+    !Number.isFinite(parseUtc(row.createdAtUtc))) return false
 
   if (kind === 'receipts') {
     return isReceipt(row) && typeof row.warehouseCode === 'string'
@@ -94,12 +95,6 @@ function isValidRow(row: DocumentRow, kind: Kind): boolean {
   return !isReceipt(row) && 'warehouseOrderNumber' in row
     && typeof row.warehouseOrderNumber === 'string'
     && typeof row.carrierName === 'string'
-}
-
-function dateLabel(value: string | null): string {
-  if (!value) return '—'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('pl-PL')
 }
 
 function statusLabel(kind: Kind, status: string): string {
@@ -129,7 +124,7 @@ function filterByDates<T extends DocumentRow>(rows: T[], filters: Filters): T[] 
     before = nextDay.getTime()
   }
   return rows.filter(row => {
-    const timestamp = Date.parse(row.createdAtUtc)
+    const timestamp = parseUtc(row.createdAtUtc)
     return timestamp >= from && timestamp < before
   })
 }
