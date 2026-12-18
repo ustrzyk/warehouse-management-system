@@ -56,7 +56,7 @@ export const styles = StyleSheet.create({
 
   warehouseSelected: {
     borderColor: colors.primary,
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.primarySoft,
   },
 
   warehouseInfo: {
@@ -144,9 +144,9 @@ export const styles = StyleSheet.create({
 
   errorBox: {
     padding: 14,
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.dangerSoft,
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: colors.dangerBorder,
     borderRadius: 10,
   },
 

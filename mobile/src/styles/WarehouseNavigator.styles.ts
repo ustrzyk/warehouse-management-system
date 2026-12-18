@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native'
+
 import { colors } from '../theme/colors'
 
 export const styles = StyleSheet.create({
@@ -9,26 +10,26 @@ export const styles = StyleSheet.create({
   },
 
   toolbar: {
-    minHeight: 56,
+    minHeight: 60,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     backgroundColor: colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
 
   backButton: {
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 8,
-    borderRadius: 10,
+    borderRadius: 8,
   },
 
   backPressed: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.primarySoft,
   },
 
   backIcon: {
@@ -53,22 +54,23 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingTop: 8,
     paddingBottom: 24,
+    gap: 4,
   },
 
   tab: {
     flex: 1,
-    minHeight: 56,
+    minHeight: 58,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: 8,
     gap: 3,
   },
 
   activeTab: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.primarySoft,
   },
 
   tabPressed: {
@@ -81,12 +83,13 @@ export const styles = StyleSheet.create({
   },
 
   tabTitle: {
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textSecondary,
     fontWeight: '600',
   },
 
   activeText: {
     color: colors.primary,
+    fontWeight: '700',
   },
 })

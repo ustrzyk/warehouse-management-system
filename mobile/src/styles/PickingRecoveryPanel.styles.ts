@@ -67,9 +67,9 @@ export const styles = StyleSheet.create({
   },
 
   warningBox: {
-    backgroundColor: '#fffbeb',
+    backgroundColor: colors.warningSoft,
     borderWidth: 1,
-    borderColor: '#fde68a',
+    borderColor: colors.warningBorder,
     borderRadius: 10,
     padding: 14,
     gap: 8,
@@ -78,13 +78,13 @@ export const styles = StyleSheet.create({
   warningText: {
     fontSize: 13,
     lineHeight: 20,
-    color: '#92400e',
+    color: colors.warning,
   },
 
   errorBox: {
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.dangerSoft,
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: colors.dangerBorder,
     borderRadius: 10,
     padding: 14,
   },

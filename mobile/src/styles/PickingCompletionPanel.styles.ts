@@ -6,7 +6,7 @@ export const styles = StyleSheet.create({
   successCard: {
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#bbf7d0',
+    borderColor: colors.successBorder,
     borderRadius: 16,
     padding: 22,
     alignItems: 'center',
@@ -140,9 +140,9 @@ export const styles = StyleSheet.create({
   },
 
   productCard: {
-    backgroundColor: '#f0fdf4',
+    backgroundColor: colors.successSoft,
     borderWidth: 1,
-    borderColor: '#bbf7d0',
+    borderColor: colors.successBorder,
     borderRadius: 12,
     padding: 14,
     gap: 10,
@@ -224,22 +224,22 @@ export const styles = StyleSheet.create({
   },
 
   warningBox: {
-    backgroundColor: '#fffbeb',
+    backgroundColor: colors.warningSoft,
     borderWidth: 1,
-    borderColor: '#fde68a',
+    borderColor: colors.warningBorder,
     borderRadius: 12,
     padding: 16,
     gap: 12,
   },
 
   warningTitle: {
-    color: '#92400e',
+    color: colors.warning,
     fontSize: 16,
     fontWeight: '700',
   },
 
   warningText: {
-    color: '#92400e',
+    color: colors.warning,
     fontSize: 13,
     lineHeight: 20,
   },

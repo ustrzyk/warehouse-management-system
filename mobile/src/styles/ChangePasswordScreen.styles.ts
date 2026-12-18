@@ -59,7 +59,7 @@ export const styles = StyleSheet.create({
   warningBox: {
     padding: 14,
     borderRadius: 10,
-    backgroundColor: '#fffbeb',
+    backgroundColor: colors.warningSoft,
     marginBottom: 16,
   },
 
@@ -141,7 +141,7 @@ export const styles = StyleSheet.create({
   },
 
   errorBox: {
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.dangerSoft,
     padding: 12,
     borderRadius: 8,
     marginBottom: 16,

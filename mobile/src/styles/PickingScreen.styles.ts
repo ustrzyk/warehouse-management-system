@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
   },
 
   cardPressed: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.primarySoft,
   },
 
   cardHeader: {
@@ -217,8 +217,8 @@ export const styles = StyleSheet.create({
   },
 
   itemCompleted: {
-    backgroundColor: '#f0fdf4',
-    borderColor: '#bbf7d0',
+    backgroundColor: colors.successSoft,
+    borderColor: colors.successBorder,
   },
 
   productCode: {

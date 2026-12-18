@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native'
+
 import { colors } from '../theme/colors'
 
 export const styles = StyleSheet.create({
@@ -12,23 +13,25 @@ export const styles = StyleSheet.create({
   },
 
   header: {
-    backgroundColor: colors.text,
-    paddingHorizontal: 24,
-    paddingTop: 24,
-    paddingBottom: 26,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
 
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    marginBottom: 24,
+    marginBottom: 20,
   },
 
   logo: {
     width: 48,
     height: 48,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -45,53 +48,60 @@ export const styles = StyleSheet.create({
   },
 
   brandTitle: {
-    color: colors.white,
+    color: colors.primaryDark,
     fontSize: 18,
     fontWeight: '700',
   },
 
   brandSubtitle: {
-    color: '#bfdbfe',
-    fontSize: 12,
+    color: colors.textSecondary,
+    fontSize: 13,
     marginTop: 3,
   },
 
   welcome: {
-    color: colors.white,
+    color: colors.text,
     fontSize: 24,
     fontWeight: '700',
-    marginBottom: 8,
+    marginBottom: 6,
   },
 
   roles: {
-    color: '#bfdbfe',
+    color: colors.textSecondary,
     fontSize: 14,
   },
 
   sessionRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'flex-start',
     gap: 8,
-    marginTop: 18,
+    marginTop: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 8,
+    backgroundColor: colors.successSoft,
+    borderWidth: 1,
+    borderColor: colors.successBorder,
   },
 
   statusDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#4ade80',
+    backgroundColor: colors.success,
   },
 
   sessionText: {
-    color: '#dcfce7',
+    color: colors.success,
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 
   expiration: {
-    color: '#bfdbfe',
+    color: colors.textSecondary,
     fontSize: 12,
-    marginTop: 6,
+    marginTop: 8,
   },
 
   content: {
@@ -99,7 +109,7 @@ export const styles = StyleSheet.create({
     maxWidth: 700,
     alignSelf: 'center',
     paddingHorizontal: 16,
-    paddingTop: 24,
+    paddingTop: 20,
     paddingBottom: 16,
   },
 
@@ -113,7 +123,7 @@ export const styles = StyleSheet.create({
   sectionDescription: {
     color: colors.textSecondary,
     fontSize: 13,
-    marginBottom: 20,
+    marginBottom: 16,
   },
 
   grid: {
@@ -124,8 +134,10 @@ export const styles = StyleSheet.create({
 
   warning: {
     padding: 14,
-    borderRadius: 10,
-    backgroundColor: '#fffbeb',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.warningBorder,
+    backgroundColor: colors.warningSoft,
     marginBottom: 16,
   },
 

@@ -63,7 +63,7 @@ export const styles = StyleSheet.create({
     padding: 18,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#bbf7d0',
+    borderColor: colors.successBorder,
     backgroundColor: colors.surface,
     gap: 10,
   },

@@ -96,7 +96,7 @@ export const styles = StyleSheet.create({
 
   selectedOption: {
     borderColor: colors.primary,
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.primarySoft,
   },
 
   optionCode: {
@@ -113,10 +113,10 @@ export const styles = StyleSheet.create({
 
   selectedProduct: {
     borderWidth: 1,
-    borderColor: '#bbf7d0',
+    borderColor: colors.successBorder,
     borderRadius: 12,
     padding: 14,
-    backgroundColor: '#f0fdf4',
+    backgroundColor: colors.successSoft,
     gap: 10,
   },
 
@@ -158,9 +158,9 @@ export const styles = StyleSheet.create({
   errorBox: {
     padding: 14,
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: colors.dangerBorder,
     borderRadius: 10,
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.dangerSoft,
   },
 
   errorText: {
@@ -172,7 +172,7 @@ export const styles = StyleSheet.create({
   submitHint: {
     fontSize: 13,
     lineHeight: 19,
-    color: '#92400e',
+    color: colors.warning,
   },
 
   footer: {

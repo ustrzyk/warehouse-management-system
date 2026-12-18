@@ -98,7 +98,7 @@ export const styles = StyleSheet.create({
 
   errorBox: {
     padding: 14,
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.dangerSoft,
     borderRadius: 10,
   },
 

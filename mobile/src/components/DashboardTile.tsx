@@ -8,7 +8,8 @@ import type {
   WarehouseModule,
 } from '../navigation/routes'
 
-import { styles } from '../styles/DashboardTile.styles'
+import { styles }
+  from '../styles/DashboardTile.styles'
 
 type Props = {
   module: WarehouseModule
@@ -30,14 +31,7 @@ export default function DashboardTile({
         pressed && styles.pressed,
       ]}
     >
-      <View
-        style={[
-          styles.iconContainer,
-          {
-            backgroundColor: module.color,
-          },
-        ]}
-      >
+      <View style={styles.iconContainer}>
         <Text style={styles.icon}>
           {module.icon}
         </Text>

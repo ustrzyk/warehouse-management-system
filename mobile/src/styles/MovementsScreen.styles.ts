@@ -208,7 +208,7 @@ export const styles = StyleSheet.create({
   },
 
   locationSelected: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.primarySoft,
     borderColor: colors.primary,
   },
 
@@ -272,10 +272,10 @@ export const styles = StyleSheet.create({
 
   errorBox: {
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: colors.dangerBorder,
     borderRadius: 10,
     padding: 14,
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.dangerSoft,
   },
 
   errorText: {

@@ -75,7 +75,7 @@ export const styles = StyleSheet.create({
   },
 
   physicalMetric: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.primarySoft,
   },
 
   physicalValue: {
@@ -83,7 +83,7 @@ export const styles = StyleSheet.create({
   },
 
   reservedMetric: {
-    backgroundColor: '#fffbeb',
+    backgroundColor: colors.warningSoft,
   },
 
   reservedValue: {
@@ -91,7 +91,7 @@ export const styles = StyleSheet.create({
   },
 
   freeMetric: {
-    backgroundColor: '#f0fdf4',
+    backgroundColor: colors.successSoft,
   },
 
   freeValue: {
@@ -99,7 +99,7 @@ export const styles = StyleSheet.create({
   },
 
   shortageMetric: {
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.dangerSoft,
   },
 
   shortageValue: {

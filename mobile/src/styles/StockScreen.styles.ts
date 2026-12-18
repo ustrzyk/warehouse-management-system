@@ -124,12 +124,12 @@ export const styles = StyleSheet.create({
   },
 
   optionSelected: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.primarySoft,
     borderColor: colors.primary,
   },
 
   infoBox: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.primarySoft,
     borderWidth: 1,
     borderColor: '#bfdbfe',
     borderRadius: 12,
@@ -163,9 +163,9 @@ export const styles = StyleSheet.create({
   },
 
   errorBox: {
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.dangerSoft,
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: colors.dangerBorder,
     borderRadius: 10,
     padding: 14,
   },

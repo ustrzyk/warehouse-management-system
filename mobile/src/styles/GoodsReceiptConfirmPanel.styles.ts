@@ -87,8 +87,8 @@ export const styles = StyleSheet.create({
   },
 
   warningBox: {
-    backgroundColor: '#fffbeb',
-    borderColor: '#fde68a',
+    backgroundColor: colors.warningSoft,
+    borderColor: colors.warningBorder,
     borderWidth: 1,
     borderRadius: 12,
     padding: 14,
@@ -96,13 +96,13 @@ export const styles = StyleSheet.create({
   },
 
   warningTitle: {
-    color: '#92400e',
+    color: colors.warning,
     fontSize: 15,
     fontWeight: '700',
   },
 
   warningText: {
-    color: '#92400e',
+    color: colors.warning,
     fontSize: 13,
     lineHeight: 20,
   },
@@ -187,9 +187,9 @@ export const styles = StyleSheet.create({
   },
 
   errorBox: {
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.dangerSoft,
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: colors.dangerBorder,
     borderRadius: 10,
     padding: 14,
   },

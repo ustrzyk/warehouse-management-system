@@ -28,7 +28,7 @@ export const styles = StyleSheet.create({
     height: 64,
     alignSelf: 'center',
     borderRadius: 16,
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -13,7 +13,7 @@ export const styles = StyleSheet.create({
   },
 
   pressed: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.primarySoft,
   },
 
   header: {

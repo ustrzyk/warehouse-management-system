@@ -150,7 +150,7 @@ export const styles = StyleSheet.create({
   errorBox: {
     padding: 12,
     borderRadius: 8,
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.dangerSoft,
     marginBottom: 16,
   },
 
@@ -163,16 +163,16 @@ export const styles = StyleSheet.create({
   noticeBox: {
     padding: 12,
     borderRadius: 8,
-    backgroundColor: '#fffbeb',
+    backgroundColor: colors.warningSoft,
     borderWidth: 1,
-    borderColor: '#fde68a',
+    borderColor: colors.warningBorder,
     marginBottom: 16,
   },
 
   noticeText: {
     fontSize: 13,
     lineHeight: 20,
-    color: '#92400e',
+    color: colors.warning,
   },
 
   diagnostics: {

@@ -21,6 +21,13 @@ export type WarehouseModule = {
 export const warehouseModules:
   readonly WarehouseModule[] = [
   {
+    route: 'picking',
+    title: 'Kompletacja',
+    description: 'Kompletacja zamówień',
+    icon: '✓',
+    color: '#d97706',
+  },
+  {
     route: 'receipts',
     title: 'Przyjęcia',
     description: 'Przyjmowanie towaru',
@@ -40,13 +47,6 @@ export const warehouseModules:
     description: 'Zmiana lokalizacji',
     icon: '↔',
     color: '#7c3aed',
-  },
-  {
-    route: 'picking',
-    title: 'Kompletacja',
-    description: 'Kompletacja zamówień',
-    icon: '✓',
-    color: '#d97706',
   },
   {
     route: 'logistic-units',
