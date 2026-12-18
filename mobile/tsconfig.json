@@ -11,5 +11,6 @@
     "resolveJsonModule": true,
     "noEmit": true,
     "isolatedModules": true
-  }
+  },
+  "extends": "expo/tsconfig.base"
 }
