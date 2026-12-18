@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native'
+
 import { colors } from '../theme/colors'
 
 export const styles = StyleSheet.create({
@@ -8,7 +9,7 @@ export const styles = StyleSheet.create({
 
   cameraContainer: {
     height: 280,
-    borderRadius: 16,
+    borderRadius: 12,
     backgroundColor: '#111827',
     overflow: 'hidden',
   },
@@ -46,19 +47,19 @@ export const styles = StyleSheet.create({
 
   cameraHintText: {
     color: colors.white,
-    fontSize: 12,
+    fontSize: 13,
     textAlign: 'center',
   },
 
   permissionBox: {
     padding: 16,
     backgroundColor: colors.background,
-    borderRadius: 12,
+    borderRadius: 10,
     gap: 12,
   },
 
   title: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '700',
     color: colors.text,
   },
@@ -70,44 +71,52 @@ export const styles = StyleSheet.create({
   },
 
   button: {
-    minHeight: 48,
+    minHeight: 56,
     backgroundColor: colors.primary,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 12,
+    paddingVertical: 10,
   },
 
   buttonText: {
     color: colors.white,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '700',
+    textAlign: 'center',
   },
 
   torchButton: {
-    minHeight: 44,
+    minHeight: 52,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   cancelButton: {
-    minHeight: 44,
+    minHeight: 52,
+    backgroundColor: colors.surface,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   secondaryText: {
     color: colors.primary,
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
+    textAlign: 'center',
   },
 
   error: {
     color: colors.danger,
-    fontSize: 13,
-    lineHeight: 20,
+    fontSize: 14,
+    lineHeight: 21,
   },
 })

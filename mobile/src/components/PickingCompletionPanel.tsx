@@ -340,7 +340,7 @@ export default function PickingCompletionPanel({
         style={styles.button}
       >
         <Text style={styles.buttonText}>
-          Przejdź do kolejnego zamówienia
+          Wróć do listy zamówień
         </Text>
       </Pressable>
 

@@ -32,14 +32,14 @@ export const styles = StyleSheet.create({
   },
 
   input: {
-    minHeight: 52,
+    minHeight: 56,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 10,
     backgroundColor: colors.surface,
     color: colors.text,
     paddingHorizontal: 14,
-    fontSize: 16,
+    fontSize: 17,
   },
 
   buttonRow: {
@@ -53,7 +53,7 @@ export const styles = StyleSheet.create({
   },
 
   button: {
-    minHeight: 50,
+    minHeight: 58,
     paddingHorizontal: 14,
     borderRadius: 10,
     backgroundColor: colors.primary,
@@ -63,13 +63,13 @@ export const styles = StyleSheet.create({
 
   buttonText: {
     color: colors.white,
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
     textAlign: 'center',
   },
 
   secondaryButton: {
-    minHeight: 48,
+    minHeight: 52,
     borderWidth: 1,
     borderColor: colors.primary,
     borderRadius: 10,
@@ -80,7 +80,7 @@ export const styles = StyleSheet.create({
 
   secondaryText: {
     color: colors.primary,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     textAlign: 'center',
   },
@@ -134,7 +134,9 @@ export const styles = StyleSheet.create({
 
   quantityInput: {
     flex: 1,
-    fontSize: 24,
+    minWidth: 0,
+    minHeight: 60,
+    fontSize: 28,
     fontWeight: '700',
   },
 

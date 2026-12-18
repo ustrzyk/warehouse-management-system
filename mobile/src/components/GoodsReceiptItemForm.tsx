@@ -470,6 +470,7 @@ export default function GoodsReceiptItemForm({
   }
 
   const locked = busy || saveUncertain
+  const batchSearchDisabled = locked || !batchSearch.trim()
 
   const canSubmit =
     !locked &&
@@ -493,7 +494,7 @@ export default function GoodsReceiptItemForm({
       submitHint =
         'Wybierz partię lub opcję Bez partii. ' +
         'Wpisany numer partii zatwierdź ' +
-        'klawiszem Enter.'
+        'klawiszem Enter lub przyciskiem Wyszukaj.'
     } else if (!quantity.trim()) {
       submitHint = 'Wprowadź ilość przyjmowaną.'
     } else if (parseQuantity(quantity) === null) {
@@ -797,6 +798,26 @@ export default function GoodsReceiptItemForm({
                       )
                     }}
                   />
+
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{
+                      disabled: batchSearchDisabled,
+                    }}
+                    disabled={batchSearchDisabled}
+                    onPress={() => {
+                      Keyboard.dismiss()
+                      findBatch(batchSearch)
+                    }}
+                    style={[
+                      styles.secondaryButton,
+                      batchSearchDisabled && styles.disabled,
+                    ]}
+                  >
+                    <Text style={styles.secondaryText}>
+                      Wyszukaj numer partii
+                    </Text>
+                  </Pressable>
 
                   <Pressable
                     accessibilityRole="button"

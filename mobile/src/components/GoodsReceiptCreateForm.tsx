@@ -348,6 +348,26 @@ export default function GoodsReceiptCreateForm({
     warehouseId !== null &&
     Boolean(number.trim())
 
+  let submitHint = ''
+
+  if (
+    !canSubmit &&
+    !isSaving &&
+    !saveUncertain &&
+    !warehouseError
+  ) {
+    if (loadingWarehouses) {
+      submitHint = 'Poczekaj na pobranie magazynów.'
+    } else if (cameraOpen) {
+      submitHint = 'Zakończ skanowanie dokumentu.'
+    } else if (!number.trim()) {
+      submitHint =
+        'Wprowadź lub zeskanuj numer dokumentu.'
+    } else if (warehouseId === null) {
+      submitHint = 'Wybierz aktywny magazyn.'
+    }
+  }
+
   return (
     <View style={styles.card}>
       <Text style={styles.title}>
@@ -538,6 +558,15 @@ export default function GoodsReceiptCreateForm({
             {errorMessage}
           </Text>
         </View>
+      )}
+
+      {!!submitHint && (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={styles.submitHint}
+        >
+          {submitHint}
+        </Text>
       )}
 
       <Pressable
