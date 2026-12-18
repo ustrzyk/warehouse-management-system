@@ -9,7 +9,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
-// Pobieram i zapisuję dane magazynów.
+// Pobieram i zapisuję dane stref magazynowych.
 public class WarehouseZoneRepository : IWarehouseZoneRepository
 {
     private readonly WarehouseDbContext _context;
@@ -19,7 +19,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
         _context = context;
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla stref magazynowych.
     public async Task<(
         IReadOnlyList<WarehouseZone> Items,
         int TotalCount)> GetPageAsync(
@@ -107,7 +107,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
                 cancellationToken);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące stref magazynowych.
     public Task<bool> CodeExistsAsync(
         int warehouseId,
         string code,
@@ -142,7 +142,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
                 cancellationToken);
     }
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     public async Task AddAsync(
         WarehouseZone zone,
         CancellationToken cancellationToken)
@@ -151,7 +151,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
             zone, cancellationToken);
     }
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {

@@ -4,10 +4,10 @@ using Warehouse.Application.DTOs.GoodsReceipts;
 
 namespace Warehouse.Application.Interfaces.Services;
 
-// Definiuję operacje potrzebne do obsługi przyjęć towaru.
+// Definiuję operacje do obsługi przyjęć towaru.
 public interface IGoodsReceiptService
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla przyjęć towaru.
     Task<PagedResult<GoodsReceiptDto>> GetPageAsync(
         GoodsReceiptListQuery query,
         CancellationToken cancellationToken);
@@ -17,7 +17,7 @@ public interface IGoodsReceiptService
         int id,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący przyjęć towaru.
     Task<GoodsReceiptDto> CreateAsync(
         CreateGoodsReceiptRequest request,
         CancellationToken cancellationToken);
@@ -33,7 +33,7 @@ public interface IGoodsReceiptService
         AddGoodsReceiptItemRequest request,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące przyjęć towaru.
     Task<GoodsReceiptDto?> ConfirmAsync(
         int id,
         string performedByUserId,

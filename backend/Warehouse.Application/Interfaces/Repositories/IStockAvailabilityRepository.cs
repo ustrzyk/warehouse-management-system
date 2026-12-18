@@ -3,10 +3,10 @@ using Warehouse.Application.DTOs.Stock;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do sprawdzania dostępności towaru.
 public interface IStockAvailabilityRepository
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla dostępności towaru.
     Task<(
         IReadOnlyList<StockAvailabilityDto> Items,
         int TotalCount)> GetPageAsync(

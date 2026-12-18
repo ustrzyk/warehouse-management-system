@@ -7,7 +7,7 @@ using WarehouseEntity = global::Warehouse.Domain.Entities.Warehouse;
 
 namespace Warehouse.Infrastructure.Persistence;
 
-// Obsługuję część odpowiedzialną za magazynów.
+// Udostępniam encje i konfigurację bazy danych.
 public class WarehouseDbContext : IdentityDbContext<ApplicationUser>
 {
     public WarehouseDbContext(

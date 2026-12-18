@@ -4,10 +4,10 @@ using WarehouseEntity = global::Warehouse.Domain.Entities.Warehouse;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi magazynów.
 public interface IWarehouseRepository
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla magazynów.
     Task<(IReadOnlyList<WarehouseEntity> Items, int TotalCount)>
         GetPageAsync(
             WarehouseListQuery query,
@@ -23,7 +23,7 @@ public interface IWarehouseRepository
         int id,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące magazynów.
     Task<bool> CodeExistsAsync(
         string code,
         int? excludeId,
@@ -34,12 +34,12 @@ public interface IWarehouseRepository
         int warehouseId,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     Task AddAsync(
         WarehouseEntity warehouse,
         CancellationToken cancellationToken);
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     Task SaveChangesAsync(
         CancellationToken cancellationToken);
 }

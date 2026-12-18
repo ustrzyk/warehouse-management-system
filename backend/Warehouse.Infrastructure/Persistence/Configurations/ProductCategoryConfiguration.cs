@@ -5,11 +5,11 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Infrastructure.Persistence.Configurations;
 
-// Obsługuję część odpowiedzialną za magazynów.
+// Konfiguruję mapowanie kategorii produktów w bazie danych.
 public class ProductCategoryConfiguration
     : IEntityTypeConfiguration<ProductCategory>
 {
-    // Obsługuję dane.
+    // Konfiguruję mapowanie encji w bazie danych.
     public void Configure(EntityTypeBuilder<ProductCategory> builder)
     {
         builder.ToTable("ProductCategories");

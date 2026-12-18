@@ -4,7 +4,7 @@ import { Link, useLocation, useParams } from 'react-router'
 import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import '../receipts/GoodsReceiptsPage.css'
 
-// Obsługuję część aplikacji odpowiedzialną za lokalizacji.
+// Opisuję dane dotyczące lokalizacji.
 type StorageLocation = {
   id: number
   warehouseZoneId: number
@@ -49,7 +49,7 @@ export default function StorageLocationDetailsPage({
     routeLocation.state as { notice?: string } | null
   )?.notice
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane lokalizacji i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     if (!validId) return
 

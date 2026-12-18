@@ -28,7 +28,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
-// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
+// Opisuję dane dotyczące kompletacji zamówień.
 type WorkerRow = {
   userId: string
   userName: string | null
@@ -40,7 +40,7 @@ type WorkerRow = {
   lastPickedAtUtc: string
 }
 
-// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
+// Opisuję filtry dostępne w tym raporcie.
 type Filters = {
   warehouseId: string
   userId: string
@@ -48,7 +48,7 @@ type Filters = {
   dateTo: string
 }
 
-// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
+// Przechowuję dane raportu używane przy eksporcie.
 type Snapshot = {
   rows: WorkerRow[]
   filters: Filters
@@ -78,14 +78,14 @@ const columns = [
   'Ostatnie pobranie',
 ]
 
-// Obsługuję kompletacji zamówień.
+// Obsługuję proces kompletacji zamówień.
 function workerName(row: WorkerRow): string {
   return row.fullName?.trim() ||
     row.userName?.trim() ||
     `Nieznane konto (${row.userId})`
 }
 
-// Sprawdzam warunki dla: kompletacji zamówień.
+// Sprawdzam wymagane warunki w procesie kompletacji zamówień.
 function isValidRow(row: WorkerRow): boolean {
   return !!row &&
     typeof row.userId === 'string' &&
@@ -110,7 +110,7 @@ function isValidRow(row: WorkerRow): boolean {
       parseUtc(row.lastPickedAtUtc)
 }
 
-// Obsługuję kompletacji zamówień.
+// Obsługuję proces kompletacji zamówień.
 function rowCells(row: WorkerRow): ReportCell[] {
   return [
     workerName(row),
@@ -124,7 +124,7 @@ function rowCells(row: WorkerRow): ReportCell[] {
   ]
 }
 
-// Przygotowuję kompletacji zamówień.
+// Przygotowuję dane do procesu kompletacji zamówień.
 function buildParams(
   filters: Filters,
   page: number,
@@ -172,7 +172,7 @@ function buildParams(
   return params
 }
 
-// Pobieram kompletacji zamówień.
+// Pobieram dane dotyczące kompletacji zamówień.
 async function loadWorkers(
   token: string,
   filters: Filters,
@@ -319,7 +319,7 @@ function buildReport(
   }
 }
 
-// Obsługuję kompletację.
+// Obsługuję widok kompletacji zamówień.
 export default function PickingWorkersReportPage({
   token,
   onUnauthorized,
@@ -354,7 +354,7 @@ export default function PickingWorkersReportPage({
   const [reload, setReload] = useState(0)
   const [previewPage, setPreviewPage] = useState(1)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane kompletacji zamówień i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -391,7 +391,7 @@ export default function PickingWorkersReportPage({
     return () => controller.abort()
   }, [token, onUnauthorized])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane kompletacji zamówień i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -471,7 +471,7 @@ export default function PickingWorkersReportPage({
     previewPage * PREVIEW_SIZE,
   )
 
-  // Obsługuję kompletacji zamówień.
+  // Obsługuję proces kompletacji zamówień.
   function applyFilters(
     event: FormEvent<HTMLFormElement>,
   ) {
@@ -500,7 +500,7 @@ export default function PickingWorkersReportPage({
     })
   }
 
-  // Obsługuję kompletacji zamówień.
+  // Obsługuję proces kompletacji zamówień.
   function clearFilters() {
     setFilterError(null)
     setLoading(true)
@@ -509,14 +509,14 @@ export default function PickingWorkersReportPage({
     setFilters({ ...emptyFilters })
   }
 
-  // Odświeżam kompletacji zamówień.
+  // Odświeżam dane dotyczące kompletacji zamówień.
   function refresh() {
     setLoading(true)
     setSnapshot(null)
     setReload(current => current + 1)
   }
 
-  // Pobieram kompletacji zamówień.
+  // Pobieram dane dotyczące kompletacji zamówień.
   function selectWorker(userId: string) {
     const next = {
       ...filters,
@@ -530,7 +530,7 @@ export default function PickingWorkersReportPage({
     setFilters({ ...next })
   }
 
-  // Eksportuję kompletacji zamówień.
+  // Eksportuję dane dotyczące kompletacji zamówień.
   function exportFile(
     format: 'xlsx' | 'csv' | 'pdf',
   ) {

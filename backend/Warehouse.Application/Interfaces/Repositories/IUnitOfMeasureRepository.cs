@@ -3,10 +3,10 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi jednostek miary.
 public interface IUnitOfMeasureRepository
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla jednostek miary.
     Task<(IReadOnlyList<UnitOfMeasure> Items, int TotalCount)>
         GetPageAsync(
             UnitOfMeasureListQuery query,
@@ -22,18 +22,18 @@ public interface IUnitOfMeasureRepository
         int id,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące jednostek miary.
     Task<bool> CodeExistsAsync(
         string code,
         int? excludeId,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     Task AddAsync(
         UnitOfMeasure unit,
         CancellationToken cancellationToken);
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     Task SaveChangesAsync(
         CancellationToken cancellationToken);
 }

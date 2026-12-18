@@ -9,7 +9,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
-// Pobieram i zapisuję dane magazynów.
+// Pobieram i zapisuję dane lokalizacji składowania.
 public class StorageLocationRepository
     : IStorageLocationRepository
 {
@@ -21,7 +21,7 @@ public class StorageLocationRepository
         _context = context;
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla lokalizacji składowania.
     public async Task<(
         IReadOnlyList<StorageLocation> Items,
         int TotalCount)> GetPageAsync(
@@ -124,7 +124,7 @@ public class StorageLocationRepository
                 cancellationToken);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące lokalizacji składowania.
     public Task<bool> CodeExistsAsync(
         int warehouseZoneId,
         string code,
@@ -158,7 +158,7 @@ public class StorageLocationRepository
                 cancellationToken);
     }
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     public async Task AddAsync(
         StorageLocation location,
         CancellationToken cancellationToken)
@@ -167,7 +167,7 @@ public class StorageLocationRepository
             location, cancellationToken);
     }
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {

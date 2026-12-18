@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import '../products/ProductCreateForm.css'
 
-// Obsługuję część aplikacji odpowiedzialną za jednostek miary.
+// Opisuję dane dotyczące jednostek miary.
 type Unit = {
   id: number
   code: string
@@ -52,7 +52,7 @@ export default function UnitFormPage({
 
   const mutationInProgress = useRef(false)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane jednostek miary i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     if (
       mode !== 'edit' ||
@@ -126,7 +126,7 @@ export default function UnitFormPage({
     token, canEditUnits, reload, onUnauthorized,
   ])
 
-  // Obsługuję zdarzenie dotyczące: jednostek miary.
+  // Obsługuję zdarzenie dotyczące jednostek miary.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 

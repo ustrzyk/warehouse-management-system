@@ -4,7 +4,7 @@ import { Link, useLocation, useParams } from 'react-router'
 import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import './ProductDetailsPage.css'
 
-// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
+// Opisuję dane dotyczące produktów i partii.
 type ProductDetail = {
   id: number
   code: string
@@ -53,7 +53,7 @@ export default function ProductDetailsPage({
     location.state as { notice?: string } | null
   )?.notice
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane produktów i partii i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     if (!validId) return
 

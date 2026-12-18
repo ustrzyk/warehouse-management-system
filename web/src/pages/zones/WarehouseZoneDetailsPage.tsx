@@ -4,7 +4,7 @@ import { Link, useLocation, useParams } from 'react-router'
 import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import '../receipts/GoodsReceiptsPage.css'
 
-// Obsługuję część aplikacji odpowiedzialną za magazynów.
+// Opisuję dane dotyczące magazynów.
 type Zone = {
   id: number
   warehouseId: number
@@ -46,7 +46,7 @@ export default function WarehouseZoneDetailsPage({
     location.state as { notice?: string } | null
   )?.notice
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane magazynów i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     if (!validId) return
 

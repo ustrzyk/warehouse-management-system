@@ -6,12 +6,12 @@ namespace Warehouse.Application.Interfaces.Repositories;
 // Definiuję operacje potrzebne do obsługi kompletacji zamówień.
 public interface IPickingRepository
 {
-    // Obsługuję zamówienie.
+    // Sprawdzam, czy zamówienie istnieje.
     Task<bool> OrderExistsAsync(
         int orderId,
         CancellationToken cancellationToken);
 
-    // Pobieram dane.
+    // Pobieram operację po identyfikatorze żądania.
     Task<PickingOperation?> GetByRequestIdAsync(
         Guid requestId,
         CancellationToken cancellationToken);
@@ -27,21 +27,21 @@ public interface IPickingRepository
         int logisticUnitItemId,
         CancellationToken cancellationToken);
 
-    // Pobieram dane.
+    // Pobieram łączną pobraną ilość pozycji.
     Task<decimal> GetPickedQuantityAsync(
         int orderItemId,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     Task AddAsync(
         PickingOperation operation,
         CancellationToken cancellationToken);
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     Task SaveChangesAsync(
         CancellationToken cancellationToken);
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla kompletacji zamówień.
     Task<(
         IReadOnlyList<PickingOperation> Items,
         int TotalCount)>

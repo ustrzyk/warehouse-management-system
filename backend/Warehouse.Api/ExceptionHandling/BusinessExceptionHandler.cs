@@ -5,12 +5,12 @@ using Warehouse.Application.Exceptions;
 
 namespace Warehouse.Api.ExceptionHandling;
 
-// Obsługuję część odpowiedzialną za magazynów.
+// Zamieniam wyjątki biznesowe na odpowiedzi HTTP.
 public sealed class BusinessExceptionHandler : IExceptionHandler
 {
     private const int ClientClosedRequestStatusCode = 499;
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące systemu magazynowego.
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext,
         Exception exception,

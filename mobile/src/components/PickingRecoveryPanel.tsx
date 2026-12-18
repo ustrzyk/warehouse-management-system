@@ -45,7 +45,7 @@ type Props = {
   onSessionInvalid: () => void
 }
 
-// Pobieram kompletacji zamówień.
+// Pobieram dane dotyczące kompletacji zamówień.
 function getCurrentApiBaseUrl(): string | null {
   try {
     return getApiBaseUrl()
@@ -58,7 +58,7 @@ function getCurrentApiBaseUrl(): string | null {
   }
 }
 
-// Obsługuję kompletację.
+// Obsługuję widok kompletacji zamówień.
 export default function PickingRecoveryPanel({
   token,
   userId,
@@ -87,7 +87,7 @@ export default function PickingRecoveryPanel({
     currentApiBaseUrl !== null &&
     pending.apiBaseUrl === currentApiBaseUrl
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Synchronizuję stan widoku po zmianie zależności.
   useEffect(() => {
     return () => {
       controllerRef.current?.abort()
@@ -96,7 +96,7 @@ export default function PickingRecoveryPanel({
     }
   }, [])
 
-  // Obsługuję kompletacji zamówień.
+  // Obsługuję proces kompletacji zamówień.
   async function execute(
     mode: 'verify' | 'retry',
   ) {
@@ -187,7 +187,7 @@ export default function PickingRecoveryPanel({
     }
   }
 
-  // Obsługuję kompletacji zamówień.
+  // Obsługuję proces kompletacji zamówień.
   function confirmRetry() {
     if (
       busy ||

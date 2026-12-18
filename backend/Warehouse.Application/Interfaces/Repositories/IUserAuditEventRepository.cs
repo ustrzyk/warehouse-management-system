@@ -2,7 +2,7 @@ using Warehouse.Application.DTOs.UserAuditEvents;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do zapisywania zdarzeń audytu użytkowników.
 public interface IUserAuditEventRepository
 {
     // Pobieram raport.

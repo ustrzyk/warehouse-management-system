@@ -9,7 +9,7 @@ export const apiConfig = {
   timeoutMs: 15000,
 } as const
 
-// Pobieram systemu magazynowego.
+// Pobieram dane dotyczące systemu magazynowego.
 export function getApiBaseUrl(): string {
   let url: URL
 

@@ -4,7 +4,7 @@ import type {
   GoodsReceiptStatus,
 } from '../types/goodsReceipts'
 
-// Obsługuję część aplikacji odpowiedzialną za przyjęć towaru.
+// Opisuję dane dotyczące przyjęć towaru.
 type StatusPresentation = {
   label: string
   color: string

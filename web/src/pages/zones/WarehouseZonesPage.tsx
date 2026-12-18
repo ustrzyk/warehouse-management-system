@@ -10,7 +10,7 @@ import { getUserFacingErrorMessage,
 } from '../shared/goodsReceiptsApi'
 import './WarehouseZonesPage.css'
 
-// Obsługuję część aplikacji odpowiedzialną za magazynów.
+// Opisuję dane dotyczące magazynów.
 type Zone = {
   id: number
   warehouseId: number
@@ -68,7 +68,7 @@ export default function WarehouseZonesPage({
   const selectedWarehouse =
     warehouses.find(item => item.id === warehouseId) ?? null
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane magazynów i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -122,7 +122,7 @@ export default function WarehouseZonesPage({
     return () => controller.abort()
   }, [token, warehouseId, setParams, onUnauthorized])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane magazynów i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -225,19 +225,19 @@ export default function WarehouseZonesPage({
     setActionError(null)
   }
 
-  // Odświeżam magazynów.
+  // Odświeżam dane dotyczące magazynów.
   function refresh() {
     setReload(value => value + 1)
   }
 
-  // Obsługuję zdarzenie dotyczące: magazynów.
+  // Obsługuję zdarzenie dotyczące magazynów.
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearch(searchInput.trim())
     setPage(1)
   }
 
-  // Obsługuję magazynów.
+  // Obsługuję proces magazynów.
   function clearFilters() {
     setSearchInput('')
     setSearch('')
@@ -245,7 +245,7 @@ export default function WarehouseZonesPage({
     setPage(1)
   }
 
-  // Aktualizuję magazynów.
+  // Aktualizuję dane dotyczące magazynów.
   async function changeStatus(zone: Zone) {
     if (!canEditZones || mutationInProgress.current) return
 

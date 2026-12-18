@@ -9,7 +9,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Application.Services;
 
-// Obsługuję reguły biznesowe magazynów.
+// Obsługuję reguły biznesowe zamówień magazynowych.
 public class WarehouseOrderService : IWarehouseOrderService
 {
     private readonly IWarehouseOrderRepository _repository;
@@ -20,7 +20,7 @@ public class WarehouseOrderService : IWarehouseOrderService
         _repository = repository;
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla zamówień magazynowych.
     public async Task<PagedResult<WarehouseOrderDto>> GetPageAsync(
         WarehouseOrderListQuery query,
         CancellationToken cancellationToken)
@@ -47,7 +47,7 @@ public class WarehouseOrderService : IWarehouseOrderService
         return order is null ? null : MapToDto(order);
     }
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący zamówień magazynowych.
     public async Task<WarehouseOrderDto> CreateAsync(
         CreateWarehouseOrderRequest request,
         CancellationToken cancellationToken)
@@ -210,7 +210,7 @@ public class WarehouseOrderService : IWarehouseOrderService
             : MapItemToDto(created);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące zamówień magazynowych.
     public async Task<WarehouseOrderDto?> ReleaseAsync(
         int id,
         CancellationToken cancellationToken)
@@ -227,7 +227,7 @@ public class WarehouseOrderService : IWarehouseOrderService
             cancellationToken);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące zamówień magazynowych.
     private async Task<WarehouseOrderDto?> ReleaseLockedAsync(
         int id,
         CancellationToken cancellationToken)
@@ -397,7 +397,7 @@ public class WarehouseOrderService : IWarehouseOrderService
     }
 
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące zamówień magazynowych.
     public async Task<WarehouseOrderDto?> CompleteAsync(
         int id,
         CancellationToken cancellationToken)

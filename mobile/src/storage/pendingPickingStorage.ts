@@ -16,7 +16,7 @@ const STORAGE_KEY =
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
-// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
+// Opisuję dane dotyczące kompletacji zamówień.
 export type PendingPicking = {
   version: 1
   userId: string
@@ -26,7 +26,7 @@ export type PendingPicking = {
   request: CreatePickingRequest
 }
 
-// Sprawdzam warunki dla: kompletacji zamówień.
+// Sprawdzam wymagane warunki w procesie kompletacji zamówień.
 function isValidId(id: number): boolean {
   return (
     Number.isInteger(id) &&
@@ -35,7 +35,7 @@ function isValidId(id: number): boolean {
   )
 }
 
-// Obsługuję kompletację.
+// Obsługuję widok kompletacji zamówień.
 export function samePicking(
   first: PendingPicking,
   second: PendingPicking,
@@ -55,7 +55,7 @@ export function samePicking(
   )
 }
 
-// Sprawdzam poprawność danych dla: kompletacji zamówień.
+// Sprawdzam poprawność danych w procesie kompletacji zamówień.
 function validatePending(
   value: PendingPicking,
 ): void {
@@ -114,7 +114,7 @@ export function createPendingPicking(
   return operation
 }
 
-// Obsługuję kompletację.
+// Obsługuję widok kompletacji zamówień.
 export async function readPendingPicking():
   Promise<PendingPicking | null> {
   const raw = await SecureStore.getItemAsync(

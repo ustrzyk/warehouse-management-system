@@ -1,6 +1,6 @@
 import { colors } from '../theme/colors'
 
-// Obsługuję część aplikacji odpowiedzialną za magazynów.
+// Opisuję dane dotyczące magazynów.
 type StatusPresentation = {
   label: string
   color: string

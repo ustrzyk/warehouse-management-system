@@ -4,10 +4,10 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi przyjęć towaru.
+// Definiuję operacje do obsługi przyjęć towaru.
 public interface IGoodsReceiptRepository
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla przyjęć towaru.
     Task<(IReadOnlyList<GoodsReceipt> Items, int TotalCount)>
         GetPageAsync(
             GoodsReceiptListQuery query,
@@ -23,7 +23,7 @@ public interface IGoodsReceiptRepository
         int warehouseId,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące przyjęć towaru.
     Task<bool> NumberExistsAsync(
         string number,
         CancellationToken cancellationToken);
@@ -57,7 +57,7 @@ public interface IGoodsReceiptRepository
         int itemId,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     Task AddAsync(
         GoodsReceipt receipt,
         CancellationToken cancellationToken);
@@ -67,7 +67,7 @@ public interface IGoodsReceiptRepository
         GoodsReceiptItem item,
         CancellationToken cancellationToken);
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     Task SaveChangesAsync(
         CancellationToken cancellationToken);
 

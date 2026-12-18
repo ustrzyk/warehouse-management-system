@@ -20,7 +20,7 @@ export function parseQuantity(
     : null
 }
 
-// Sprawdzam warunki dla: systemu magazynowego.
+// Sprawdzam wymagane warunki w procesie systemu magazynowego.
 export function isValidQuantity(
   quantity: number,
 ): boolean {
@@ -35,7 +35,7 @@ export function isValidQuantity(
   return Number(quantity.toFixed(3)) === quantity
 }
 
-// Sprawdzam poprawność danych dla: systemu magazynowego.
+// Sprawdzam poprawność danych w procesie systemu magazynowego.
 export function validateQuantity(
   value: string,
 ): string | null {

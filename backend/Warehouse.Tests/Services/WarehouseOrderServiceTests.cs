@@ -11,7 +11,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Tests.Services;
 
-// Sprawdzam działanie magazynów.
+// Sprawdzam działanie zamówień magazynowych.
 public class WarehouseOrderServiceTests
 {
     private const int OrderId = 5;
@@ -42,7 +42,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Create_InactiveWarehouse_ThrowsException()
     {
@@ -58,7 +58,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Create_DuplicateNumber_ThrowsException()
     {
@@ -88,7 +88,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Create_ValidOrder_NormalizesAndSaves()
     {
@@ -164,7 +164,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Theory]
     [InlineData("0")]
     [InlineData("-1")]
@@ -187,7 +187,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task AddItem_DuplicateItem_ThrowsException()
     {
@@ -217,7 +217,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task AddItem_Valid_IncrementsRevisionAndSaves()
     {
@@ -288,7 +288,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Release_EmptyOrder_ThrowsException()
     {
@@ -305,7 +305,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Release_InsufficientStock_ThrowsException()
     {
@@ -327,7 +327,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Release_InsufficientBatchStock_ThrowsException()
     {
@@ -349,7 +349,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Release_TwoItemsWithSameBatch_CombinedQuantityExceedsBatch_ThrowsException()
     {
@@ -397,7 +397,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Release_TwoDifferentBatches_EnoughStock_ReleasesSuccessfully()
     {
@@ -438,7 +438,7 @@ public class WarehouseOrderServiceTests
         VerifySavedOnce();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Release_StockNeededByAnotherOrder_ThrowsException()
     {
@@ -467,7 +467,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Release_BatchStockNeededByAnotherOrder_ThrowsException()
     {
@@ -497,7 +497,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Release_SufficientStock_ChangesStatusAndSaves()
     {
@@ -540,7 +540,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Complete_MissingPickingHistory_ThrowsException()
     {
@@ -558,7 +558,7 @@ public class WarehouseOrderServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Complete_FullyPicked_ChangesStatusAndSaves()
     {
@@ -584,7 +584,7 @@ public class WarehouseOrderServiceTests
         VerifySavedOnce();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     [Fact]
     public async Task Complete_AlreadyCompleted_DoesNotSaveAgain()
     {
@@ -621,7 +621,7 @@ public class WarehouseOrderServiceTests
             .ReturnsAsync(order);
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     private void ConfigureRelease(
         WarehouseOrder order,
         params WarehouseStockBalance[] balances)
@@ -677,7 +677,7 @@ public class WarehouseOrderServiceTests
             .ReturnsAsync(Array.Empty<WarehouseStockBalance>());
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     private void ConfigureCompletion(
         WarehouseOrder order,
         decimal quantityPicked,
@@ -754,7 +754,7 @@ public class WarehouseOrderServiceTests
         };
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     private static Product TestProduct()
     {
         return new Product
@@ -773,7 +773,7 @@ public class WarehouseOrderServiceTests
         };
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej zamówień magazynowych.
     private static WarehouseOrder TestOrder(
         WarehouseOrderStatus status = WarehouseOrderStatus.Draft,
         bool withItem = true,

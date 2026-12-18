@@ -34,7 +34,7 @@ export default function ShipmentsPage({
   const [page, setPage] = useState(1)
   const [reload, setReload] = useState(0)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane wysyłek i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -99,14 +99,14 @@ export default function ShipmentsPage({
     return () => controller.abort()
   }, [token, filter, search, reload, onUnauthorized])
 
-  // Obsługuję wysyłek.
+  // Obsługuję proces wysyłek.
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearch(searchInput.trim())
     setPage(1)
   }
 
-  // Obsługuję wysyłek.
+  // Obsługuję proces wysyłek.
   function clearFilters() {
     setSearchInput('')
     setSearch('')

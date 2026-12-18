@@ -5,11 +5,11 @@ using WarehouseEntity = global::Warehouse.Domain.Entities.Warehouse;
 
 namespace Warehouse.Infrastructure.Persistence.Configurations;
 
-// Obsługuję część odpowiedzialną za magazynów.
+// Konfiguruję mapowanie magazynu w bazie danych.
 public class WarehouseConfiguration
     : IEntityTypeConfiguration<WarehouseEntity>
 {
-    // Obsługuję dane.
+    // Konfiguruję mapowanie encji w bazie danych.
     public void Configure(EntityTypeBuilder<WarehouseEntity> builder)
     {
         builder.ToTable("Warehouses");

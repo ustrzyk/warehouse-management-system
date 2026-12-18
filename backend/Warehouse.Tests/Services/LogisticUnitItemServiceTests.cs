@@ -11,7 +11,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Tests.Services;
 
-// Sprawdzam działanie obsługi palet.
+// Sprawdzam działanie palet.
 public class LogisticUnitItemServiceTests
 {
     private const int UnitId = 10;
@@ -53,7 +53,7 @@ public class LogisticUnitItemServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     [Fact]
     public async Task GetItems_EmptyPallet_ReturnsEmptyList()
     {
@@ -73,7 +73,7 @@ public class LogisticUnitItemServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     [Fact]
     public async Task GetItems_ExistingPallet_MapsProductsAndBatches()
     {
@@ -117,7 +117,7 @@ public class LogisticUnitItemServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     [Fact]
     public async Task GetById_MissingItem_ReturnsNull()
     {
@@ -135,7 +135,7 @@ public class LogisticUnitItemServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     [Fact]
     public async Task GetById_ExistingItem_ReturnsDto()
     {
@@ -192,7 +192,7 @@ public class LogisticUnitItemServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     [Theory]
     [InlineData(LogisticUnitStatus.Stored)]
     [InlineData(LogisticUnitStatus.Picking)]
@@ -218,7 +218,7 @@ public class LogisticUnitItemServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     [Fact]
     public async Task Create_GoodsReceiptPallet_ThrowsException()
     {
@@ -281,7 +281,7 @@ public class LogisticUnitItemServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     [Fact]
     public async Task Create_InactiveProduct_ThrowsException()
     {
@@ -309,7 +309,7 @@ public class LogisticUnitItemServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     [Fact]
     public async Task Create_InvalidProductBatch_ThrowsException()
     {
@@ -345,7 +345,7 @@ public class LogisticUnitItemServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     [Theory]
     [InlineData(null)]
     [InlineData(BatchId)]
@@ -374,7 +374,7 @@ public class LogisticUnitItemServiceTests
         VerifyNoSave();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     [Fact]
     public async Task Create_ValidWithBatch_SavesAndMapsItem()
     {
@@ -425,7 +425,7 @@ public class LogisticUnitItemServiceTests
         VerifySavedOnce();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     [Fact]
     public async Task Create_ValidWithoutBatch_SavesAndMapsItem()
     {
@@ -472,7 +472,7 @@ public class LogisticUnitItemServiceTests
         VerifySavedOnce();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     [Theory]
     [InlineData("0.001")]
     [InlineData("999999999999999.999")]
@@ -503,7 +503,7 @@ public class LogisticUnitItemServiceTests
         VerifySavedOnce();
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     [Fact]
     public async Task Create_ReloadFails_ThrowsInvalidOperation()
     {
@@ -537,7 +537,7 @@ public class LogisticUnitItemServiceTests
             .ReturnsAsync(unit);
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     private void ConfigureValidCreation(
         bool reloadAfterSave = true)
     {
@@ -625,7 +625,7 @@ public class LogisticUnitItemServiceTests
         };
     }
 
-    // Sprawdzam zachowanie systemu w tym przypadku.
+    // Sprawdzam wynik operacji dotyczącej palet.
     private static LogisticUnitItem TestItem(
         int id = ItemId,
         int? batchId = BatchId,

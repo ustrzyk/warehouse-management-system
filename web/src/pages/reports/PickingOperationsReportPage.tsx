@@ -28,7 +28,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
-// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
+// Opisuję dane dotyczące kompletacji zamówień.
 type PickingOperation = {
   id: number
   warehouseOrderId: number
@@ -43,7 +43,7 @@ type PickingOperation = {
   pickedAtUtc: string
 }
 
-// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
+// Opisuję filtry dostępne w tym raporcie.
 type Filters = {
   warehouseId: string
   search: string
@@ -52,7 +52,7 @@ type Filters = {
   dateTo: string
 }
 
-// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
+// Przechowuję dane raportu używane przy eksporcie.
 type Snapshot = {
   rows: PickingOperation[]
   filters: Filters
@@ -83,7 +83,7 @@ const columns = [
   'Data kompletacji',
 ]
 
-// Sprawdzam warunki dla: kompletacji zamówień.
+// Sprawdzam wymagane warunki w procesie kompletacji zamówień.
 function isValidRow(row: PickingOperation): boolean {
   return !!row &&
     Number.isSafeInteger(row.id) &&
@@ -105,7 +105,7 @@ function isValidRow(row: PickingOperation): boolean {
     Number.isFinite(parseUtc(row.pickedAtUtc))
 }
 
-// Obsługuję kompletacji zamówień.
+// Obsługuję proces kompletacji zamówień.
 function rowCells(row: PickingOperation): ReportCell[] {
   return [
     row.id,
@@ -120,7 +120,7 @@ function rowCells(row: PickingOperation): ReportCell[] {
   ]
 }
 
-// Przygotowuję kompletacji zamówień.
+// Przygotowuję dane do procesu kompletacji zamówień.
 function buildParams(
   filters: Filters,
   page: number,
@@ -163,7 +163,7 @@ function buildParams(
   return params
 }
 
-// Pobieram kompletacji zamówień.
+// Pobieram dane dotyczące kompletacji zamówień.
 async function loadOperations(
   token: string,
   filters: Filters,
@@ -295,7 +295,7 @@ function buildReport(
   }
 }
 
-// Obsługuję kompletację.
+// Obsługuję widok kompletacji zamówień.
 export default function PickingOperationsReportPage({
   token,
   onUnauthorized,
@@ -327,7 +327,7 @@ export default function PickingOperationsReportPage({
   const [reload, setReload] = useState(0)
   const [previewPage, setPreviewPage] = useState(1)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane kompletacji zamówień i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -364,7 +364,7 @@ export default function PickingOperationsReportPage({
     return () => controller.abort()
   }, [token, onUnauthorized])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane kompletacji zamówień i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -441,7 +441,7 @@ export default function PickingOperationsReportPage({
     previewPage * PREVIEW_SIZE,
   )
 
-  // Obsługuję kompletacji zamówień.
+  // Obsługuję proces kompletacji zamówień.
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -468,7 +468,7 @@ export default function PickingOperationsReportPage({
     })
   }
 
-  // Obsługuję kompletacji zamówień.
+  // Obsługuję proces kompletacji zamówień.
   function clearFilters() {
     setLoading(true)
     setSnapshot(null)
@@ -476,14 +476,14 @@ export default function PickingOperationsReportPage({
     setFilters({ ...emptyFilters })
   }
 
-  // Odświeżam kompletacji zamówień.
+  // Odświeżam dane dotyczące kompletacji zamówień.
   function refresh() {
     setLoading(true)
     setSnapshot(null)
     setReload(current => current + 1)
   }
 
-  // Eksportuję kompletacji zamówień.
+  // Eksportuję dane dotyczące kompletacji zamówień.
   function exportFile(format: 'xlsx' | 'csv' | 'pdf') {
     if (!snapshot || loading || error) return
 

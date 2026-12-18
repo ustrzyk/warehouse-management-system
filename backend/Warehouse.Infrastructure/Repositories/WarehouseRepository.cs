@@ -19,7 +19,7 @@ public class WarehouseRepository : IWarehouseRepository
         _context = context;
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla magazynów.
     public async Task<(
         IReadOnlyList<WarehouseEntity> Items,
         int TotalCount)> GetPageAsync(
@@ -81,7 +81,7 @@ public class WarehouseRepository : IWarehouseRepository
                 cancellationToken);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące magazynów.
     public Task<bool> CodeExistsAsync(
         string code,
         int? excludeId,
@@ -114,7 +114,7 @@ public class WarehouseRepository : IWarehouseRepository
                 cancellationToken);
     }
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     public async Task AddAsync(
         WarehouseEntity warehouse,
         CancellationToken cancellationToken)
@@ -123,7 +123,7 @@ public class WarehouseRepository : IWarehouseRepository
             warehouse, cancellationToken);
     }
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {

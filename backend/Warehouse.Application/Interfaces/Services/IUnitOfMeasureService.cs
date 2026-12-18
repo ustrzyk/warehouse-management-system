@@ -3,10 +3,10 @@ using Warehouse.Application.DTOs.UnitsOfMeasure;
 
 namespace Warehouse.Application.Interfaces.Services;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi jednostek miary.
 public interface IUnitOfMeasureService
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla jednostek miary.
     Task<PagedResult<UnitOfMeasureDto>> GetPageAsync(
         UnitOfMeasureListQuery query,
         CancellationToken cancellationToken);
@@ -16,7 +16,7 @@ public interface IUnitOfMeasureService
         int id,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący jednostek miary.
     Task<UnitOfMeasureDto> CreateAsync(
         CreateUnitOfMeasureRequest request,
         CancellationToken cancellationToken);
@@ -27,7 +27,7 @@ public interface IUnitOfMeasureService
         UpdateUnitOfMeasureRequest request,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące jednostek miary.
     Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken);

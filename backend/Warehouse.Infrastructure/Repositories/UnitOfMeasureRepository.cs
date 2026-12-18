@@ -8,7 +8,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
-// Pobieram i zapisuję dane magazynów.
+// Pobieram i zapisuję dane jednostek miary.
 public class UnitOfMeasureRepository : IUnitOfMeasureRepository
 {
     private readonly WarehouseDbContext _context;
@@ -18,7 +18,7 @@ public class UnitOfMeasureRepository : IUnitOfMeasureRepository
         _context = context;
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla jednostek miary.
     public async Task<(
         IReadOnlyList<UnitOfMeasure> Items,
         int TotalCount)> GetPageAsync(
@@ -104,7 +104,7 @@ public class UnitOfMeasureRepository : IUnitOfMeasureRepository
                 x => x.Id == id, cancellationToken);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące jednostek miary.
     public async Task<bool> CodeExistsAsync(
         string code,
         int? excludeId,
@@ -123,7 +123,7 @@ public class UnitOfMeasureRepository : IUnitOfMeasureRepository
         return await query.AnyAsync(cancellationToken);
     }
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     public async Task AddAsync(
         UnitOfMeasure unit,
         CancellationToken cancellationToken)
@@ -132,7 +132,7 @@ public class UnitOfMeasureRepository : IUnitOfMeasureRepository
             unit, cancellationToken);
     }
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {

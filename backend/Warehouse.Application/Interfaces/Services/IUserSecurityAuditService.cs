@@ -2,9 +2,9 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Interfaces.Services;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do rejestrowania zdarzeń bezpieczeństwa.
 public interface IUserSecurityAuditService
 {
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące zdarzeń bezpieczeństwa.
     Task RecordAsync(UserAuditEvent auditEvent);
 }

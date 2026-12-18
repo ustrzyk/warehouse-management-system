@@ -9,7 +9,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Application.Services;
 
-// Obsługuję reguły biznesowe magazynów.
+// Obsługuję reguły biznesowe wysyłek.
 public class ShipmentService : IShipmentService
 {
     private readonly IShipmentRepository _repository;
@@ -29,7 +29,7 @@ public class ShipmentService : IShipmentService
         }
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla wysyłek.
     public async Task<PagedResult<ShipmentDto>> GetPageAsync(
         ShipmentListQuery query,
         CancellationToken cancellationToken)
@@ -67,7 +67,7 @@ public class ShipmentService : IShipmentService
         return shipment is null ? null : MapToDto(shipment);
     }
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący wysyłek.
     public async Task<ShipmentDto> CreateAsync(
         CreateShipmentRequest request,
         string performedByUserId,
@@ -138,7 +138,7 @@ public class ShipmentService : IShipmentService
             : MapToDto(created);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące wysyłek.
     public async Task<ShipmentDto?> DispatchAsync(
         int id,
         string performedByUserId,

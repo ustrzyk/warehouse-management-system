@@ -6,7 +6,7 @@ using Warehouse.Application.Interfaces.Services;
 
 namespace Warehouse.Application.Services;
 
-// Obsługuję reguły biznesowe magazynów.
+// Obsługuję reguły biznesowe pozycji magazynowych.
 public class StockPositionsService : IStockPositionsService
 {
     private readonly IStockPositionsRepository _repository;
@@ -17,7 +17,7 @@ public class StockPositionsService : IStockPositionsService
         _repository = repository;
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla pozycji magazynowych.
     public async Task<PagedResult<StockPositionDto>> GetPageAsync(
         StockPositionQuery query,
         CancellationToken cancellationToken)

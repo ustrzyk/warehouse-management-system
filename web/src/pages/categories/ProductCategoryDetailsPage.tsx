@@ -6,7 +6,7 @@ import '../products/ProductDetailsPage.css'
 import '../products/ProductCreateForm.css'
 import '../products/ProductsPage.css'
 
-// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
+// Opisuję dane dotyczące produktów i partii.
 type Category = {
   id: number
   code: string
@@ -47,13 +47,13 @@ export default function ProductCategoryDetailsPage({
     location.state as { notice?: string } | null
   )?.notice
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane produktów i partii i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     if (!validId) return
 
     const controller = new AbortController()
 
-    // Pobieram produktów i partii.
+    // Pobieram dane dotyczące produktów i partii.
     async function loadCategory() {
       setLoading(true)
       setError(null)

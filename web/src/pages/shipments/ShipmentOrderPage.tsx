@@ -36,13 +36,13 @@ export default function ShipmentOrderPage({
   const [uncertainCreate, setUncertainCreate] = useState(false)
   const mutationInProgress = useRef(false)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane wysyłek i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     if (orderId === 0) return
 
     const controller = new AbortController()
 
-    // Pobieram wysyłek.
+    // Pobieram dane dotyczące wysyłek.
     async function load() {
       setLoading(true)
       setError(null)

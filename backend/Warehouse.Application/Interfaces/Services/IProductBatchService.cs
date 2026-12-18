@@ -4,10 +4,10 @@ using Warehouse.Application.DTOs.ProductBatches;
 
 namespace Warehouse.Application.Interfaces.Services;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi partii produktów.
 public interface IProductBatchService
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla partii produktów.
     Task<PagedResult<ProductBatchDto>> GetPageAsync(
         ProductBatchListQuery query,
         CancellationToken cancellationToken);
@@ -17,7 +17,7 @@ public interface IProductBatchService
         int id,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący partii produktów.
     Task<ProductBatchDto> CreateAsync(
         CreateProductBatchRequest request,
         CancellationToken cancellationToken);
@@ -28,7 +28,7 @@ public interface IProductBatchService
         UpdateProductBatchRequest request,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące partii produktów.
     Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken);

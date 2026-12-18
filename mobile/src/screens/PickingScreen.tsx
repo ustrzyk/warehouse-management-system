@@ -77,13 +77,13 @@ type Props = {
   onSessionInvalid: () => void
 }
 
-// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
+// Opisuję dane dotyczące kompletacji zamówień.
 type ListQuery =
   WarehouseOrderListQuery & {
     openExactMatch?: boolean
   }
 
-// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
+// Opisuję dane dotyczące kompletacji zamówień.
 type PickingView =
   | {
       status: 'loading'
@@ -126,7 +126,7 @@ const filters: readonly {
   },
 ]
 
-// Formatuję kompletacji zamówień.
+// Formatuję ilość do wyświetlenia.
 function formatQuantity(
   quantity: number,
 ): string {
@@ -135,7 +135,7 @@ function formatQuantity(
   })
 }
 
-// Obsługuję kompletację.
+// Obsługuję widok kompletacji zamówień.
 export default function PickingScreen({
   token,
   userId,
@@ -171,13 +171,13 @@ export default function PickingScreen({
   const invalidSessionRef =
     useRef(onSessionInvalid)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Utrzymuję aktualną obsługę wygaśnięcia sesji.
   useEffect(() => {
     invalidSessionRef.current =
       onSessionInvalid
   }, [onSessionInvalid])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Utrzymuję aktualną obsługę wygaśnięcia sesji.
   useEffect(() => {
     if (view.status !== 'loading') {
       return
@@ -190,7 +190,7 @@ export default function PickingScreen({
 
     const { signal } = controller
 
-    // Pobieram kompletacji zamówień.
+    // Pobieram dane dotyczące kompletacji zamówień.
     async function load() {
       try {
         if (orderId !== undefined) {
@@ -301,7 +301,7 @@ export default function PickingScreen({
     }
   }, [token, query, view])
 
-  // Pobieram kompletacji zamówień.
+  // Pobieram dane dotyczące kompletacji zamówień.
   function loadPage(nextQuery: ListQuery) {
     Keyboard.dismiss()
 
@@ -315,7 +315,7 @@ export default function PickingScreen({
     })
   }
 
-  // Obsługuję kompletacji zamówień.
+  // Obsługuję proces kompletacji zamówień.
   function submitSearch(
     value: string,
     scanned = false,
@@ -357,7 +357,7 @@ export default function PickingScreen({
     })
   }
 
-  // Aktualizuję kompletacji zamówień.
+  // Aktualizuję dane dotyczące kompletacji zamówień.
   function changePage(page: number) {
     loadPage({
       search: query.search,
@@ -367,7 +367,7 @@ export default function PickingScreen({
     })
   }
 
-  // Obsługuję kompletacji zamówień.
+  // Obsługuję proces kompletacji zamówień.
   function resetSearch() {
     setSearch('')
 
@@ -376,7 +376,7 @@ export default function PickingScreen({
     })
   }
 
-  // Obsługuję kompletacji zamówień.
+  // Obsługuję proces kompletacji zamówień.
   function returnToList() {
     loadPage({
       search: query.search,

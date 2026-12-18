@@ -5,11 +5,11 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Infrastructure.Persistence.Configurations;
 
-// Obsługuję część odpowiedzialną za obsługi palet.
+// Konfiguruję mapowanie przemieszczeń palet w bazie danych.
 public class LogisticUnitMovementConfiguration
     : IEntityTypeConfiguration<LogisticUnitMovement>
 {
-    // Obsługuję dane.
+    // Konfiguruję mapowanie encji w bazie danych.
     public void Configure(
         EntityTypeBuilder<LogisticUnitMovement> builder)
     {

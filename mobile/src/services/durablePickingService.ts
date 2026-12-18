@@ -29,7 +29,7 @@ import type {
 let queue: Promise<void> =
   Promise.resolve()
 
-// Obsługuję kompletacji zamówień.
+// Obsługuję proces kompletacji zamówień.
 function exclusively<T>(
   action: () => Promise<T>,
 ): Promise<T> {
@@ -43,7 +43,7 @@ function exclusively<T>(
   return result
 }
 
-// Sprawdzam poprawność danych dla: kompletacji zamówień.
+// Sprawdzam poprawność danych w procesie kompletacji zamówień.
 function ensureNotCancelled(
   signal?: AbortSignal,
 ): void {
@@ -55,7 +55,7 @@ function ensureNotCancelled(
   }
 }
 
-// Sprawdzam poprawność danych dla: kompletacji zamówień.
+// Sprawdzam poprawność danych w procesie kompletacji zamówień.
 function ensureOwner(
   pending: PendingPicking,
   userId: string,
@@ -72,7 +72,7 @@ function ensureOwner(
   }
 }
 
-// Obsługuję kompletacji zamówień.
+// Obsługuję proces kompletacji zamówień.
 function matchesOperation(
   pending: PendingPicking,
   operation: PickingOperation,
@@ -97,7 +97,7 @@ export function getPendingPicking():
   return exclusively(readPendingPicking)
 }
 
-// Obsługuję kompletację.
+// Obsługuję widok kompletacji zamówień.
 export function submitDurablePicking(
   token: string,
   userId: string,
@@ -132,7 +132,7 @@ export function submitDurablePicking(
   })
 }
 
-// Obsługuję kompletację.
+// Obsługuję widok kompletacji zamówień.
 export function verifyPendingPicking(
   token: string,
   userId: string,
@@ -187,7 +187,7 @@ export function verifyPendingPicking(
   })
 }
 
-// Obsługuję kompletację.
+// Obsługuję widok kompletacji zamówień.
 export function retryPendingPicking(
   token: string,
   userId: string,

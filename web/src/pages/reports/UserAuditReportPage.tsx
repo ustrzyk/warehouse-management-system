@@ -28,13 +28,13 @@ import './StockReportPage.css'
 import './DocumentReportsPage.css'
 import '../receipts/GoodsReceiptsPage.css'
 
-// Opisuję dane przekazywane do widoku użytkowników i dostępu.
+// Opisuję dane wyświetlane w raporcie audytu użytkowników.
 type Props = {
   token: string
   onUnauthorized: () => void
 }
 
-// Obsługuję część aplikacji odpowiedzialną za użytkowników i dostępu.
+// Opisuję pojedynczy wpis w raporcie audytu użytkownika.
 type AuditRow = {
   id: number
   eventType: number | string
@@ -49,7 +49,7 @@ type AuditRow = {
   note: string | null
 }
 
-// Obsługuję część aplikacji odpowiedzialną za użytkowników i dostępu.
+// Opisuję filtry dostępne w tym raporcie.
 type Filters = {
   eventType: string
   search: string
@@ -59,7 +59,7 @@ type Filters = {
   dateTo: string
 }
 
-// Obsługuję część aplikacji odpowiedzialną za użytkowników i dostępu.
+// Przechowuję dane raportu używane przy eksporcie.
 type Snapshot = {
   rows: AuditRow[]
   filters: Filters
@@ -161,7 +161,7 @@ const columns = [
   'Uwagi',
 ]
 
-// Obsługuję użytkowników i dostępu.
+// Obsługuję dane użytkowników i kontrolę dostępu.
 function eventCode(
   value: number | string,
 ): string {
@@ -171,7 +171,7 @@ function eventCode(
   )?.value ?? String(value)
 }
 
-// Obsługuję użytkowników i dostępu.
+// Obsługuję dane użytkowników i kontrolę dostępu.
 function eventLabel(
   value: number | string,
 ): string {
@@ -212,14 +212,14 @@ function isValidRow(row: AuditRow): boolean {
     isNullableString(row.note)
 }
 
-// Obsługuję użytkowników i dostępu.
+// Obsługuję dane użytkowników i kontrolę dostępu.
 function actorLabel(row: AuditRow): string {
   return row.performedByEmail ||
     row.performedByUserId ||
     'Nieuwierzytelniony'
 }
 
-// Obsługuję użytkowników i dostępu.
+// Obsługuję dane użytkowników i kontrolę dostępu.
 function targetLabel(row: AuditRow): string {
   return row.targetUserFullName ||
     row.targetUserEmail ||
@@ -227,7 +227,7 @@ function targetLabel(row: AuditRow): string {
     'Nieznane konto'
 }
 
-// Obsługuję użytkowników i dostępu.
+// Obsługuję dane użytkowników i kontrolę dostępu.
 function rowCells(row: AuditRow): ReportCell[] {
   return [
     String(row.id),
@@ -509,7 +509,7 @@ export default function UserAuditReportPage({
   const [previewPage, setPreviewPage] =
     useState(1)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane użytkowników i bezpieczeństwa i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -617,7 +617,7 @@ export default function UserAuditReportPage({
     }))
   }
 
-  // Obsługuję użytkowników i dostępu.
+  // Obsługuję dane użytkowników i kontrolę dostępu.
   function applyFilters(
     event: FormEvent<HTMLFormElement>,
   ) {
@@ -651,7 +651,7 @@ export default function UserAuditReportPage({
     })
   }
 
-  // Obsługuję użytkowników i dostępu.
+  // Obsługuję dane użytkowników i kontrolę dostępu.
   function clearFilters() {
     setFilterError(null)
     setSnapshot(null)

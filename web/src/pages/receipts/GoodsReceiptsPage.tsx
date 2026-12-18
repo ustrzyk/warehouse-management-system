@@ -48,7 +48,7 @@ export default function GoodsReceiptsPage({
   const [page, setPage] = useState(1)
   const [reload, setReload] = useState(0)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane przyjęć towaru i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -84,7 +84,7 @@ export default function GoodsReceiptsPage({
     return () => controller.abort()
   }, [token, onUnauthorized])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane przyjęć towaru i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -177,19 +177,19 @@ export default function GoodsReceiptsPage({
     onUnauthorized,
   ])
 
-  // Odświeżam przyjęć towaru.
+  // Odświeżam dane dotyczące przyjęć towaru.
   function refresh() {
     setReload(value => value + 1)
   }
 
-  // Obsługuję zdarzenie dotyczące: przyjęć towaru.
+  // Obsługuję zdarzenie dotyczące przyjęć towaru.
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearch(searchInput.trim())
     setPage(1)
   }
 
-  // Obsługuję przyjęć towaru.
+  // Obsługuję proces przyjęć towaru.
   function clearFilters() {
     setSearchInput('')
     setSearch('')

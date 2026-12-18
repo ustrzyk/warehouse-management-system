@@ -4,10 +4,10 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi lokalizacji składowania.
 public interface IStorageLocationRepository
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla lokalizacji składowania.
     Task<(IReadOnlyList<StorageLocation> Items, int TotalCount)>
         GetPageAsync(
             StorageLocationListQuery query,
@@ -28,7 +28,7 @@ public interface IStorageLocationRepository
         int warehouseZoneId,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące lokalizacji składowania.
     Task<bool> CodeExistsAsync(
         int warehouseZoneId,
         string code,
@@ -40,12 +40,12 @@ public interface IStorageLocationRepository
         int storageLocationId,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     Task AddAsync(
         StorageLocation location,
         CancellationToken cancellationToken);
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     Task SaveChangesAsync(
         CancellationToken cancellationToken);
 }

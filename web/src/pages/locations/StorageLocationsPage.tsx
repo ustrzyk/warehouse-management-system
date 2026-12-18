@@ -10,7 +10,7 @@ import { getUserFacingErrorMessage,
 } from '../shared/goodsReceiptsApi'
 import './StorageLocationsPage.css'
 
-// Obsługuję część aplikacji odpowiedzialną za lokalizacji.
+// Opisuję dane dotyczące lokalizacji.
 type Zone = {
   id: number
   warehouseId: number
@@ -20,7 +20,7 @@ type Zone = {
   isActive: boolean
 }
 
-// Obsługuję część aplikacji odpowiedzialną za lokalizacji.
+// Opisuję dane dotyczące lokalizacji.
 type StorageLocation = {
   id: number
   warehouseZoneId: number
@@ -41,7 +41,7 @@ type Props = {
 
 const PAGE_SIZE = 8
 
-// Obsługuję lokalizacji.
+// Obsługuję proces lokalizacji.
 function positiveId(value: string | null): number {
   if (!value || !/^\d+$/.test(value)) return 0
   const id = Number(value)
@@ -99,12 +99,12 @@ export default function StorageLocationsPage({
     selectedWarehouse?.isActive === true &&
     selectedZone?.isActive === true
 
-  // Odświeżam lokalizacji.
+  // Odświeżam dane dotyczące lokalizacji.
   function refresh() {
     setReload(current => current + 1)
   }
 
-  // Obsługuję lokalizacji.
+  // Obsługuję proces lokalizacji.
   function resetFilters() {
     setSearchInput('')
     setSearch('')
@@ -112,7 +112,7 @@ export default function StorageLocationsPage({
     setPage(1)
   }
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane lokalizacji i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -173,7 +173,7 @@ export default function StorageLocationsPage({
     return () => controller.abort()
   }, [token, setParams, onUnauthorized])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane lokalizacji i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -250,7 +250,7 @@ export default function StorageLocationsPage({
     return () => controller.abort()
   }, [warehouseId, token, setParams, onUnauthorized])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane lokalizacji i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -364,14 +364,14 @@ export default function StorageLocationsPage({
     setSuccess(null)
   }
 
-  // Obsługuję zdarzenie dotyczące: lokalizacji.
+  // Obsługuję zdarzenie dotyczące lokalizacji.
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearch(searchInput.trim())
     setPage(1)
   }
 
-  // Aktualizuję lokalizacji.
+  // Aktualizuję dane dotyczące lokalizacji.
   async function changeStatus(location: StorageLocation) {
     if (!canEditLocations || mutationInProgress.current) return
 

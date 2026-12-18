@@ -37,7 +37,7 @@ export default function GoodsReceiptCreatePage({
   const [reload, setReload] = useState(0)
   const mutationInProgress = useRef(false)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane przyjęć towaru i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     if (!canOperateLogistics) return
 
@@ -87,7 +87,7 @@ export default function GoodsReceiptCreatePage({
     return () => controller.abort()
   }, [token, canOperateLogistics, reload, onUnauthorized])
 
-  // Obsługuję zdarzenie dotyczące: przyjęć towaru.
+  // Obsługuję zdarzenie dotyczące przyjęć towaru.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 

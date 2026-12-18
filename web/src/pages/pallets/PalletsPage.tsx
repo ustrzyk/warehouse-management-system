@@ -11,7 +11,7 @@ import PalletEventsPanel from './PalletEventsPanel'
 import './PalletsPage.css'
 import './PalletWorkflow.css'
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Opisuję dane dotyczące obsługi palet.
 type Pallet = {
   id: number
   code: string
@@ -23,7 +23,7 @@ type Pallet = {
   sourceWarehouseId: number | null
 }
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Opisuję dane dotyczące obsługi palet.
 type PalletItem = {
   id: number
   logisticUnitId: number
@@ -35,7 +35,7 @@ type PalletItem = {
   quantity: number
 }
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Opisuję dane dotyczące obsługi palet.
 type Product = {
   id: number
   code: string
@@ -43,7 +43,7 @@ type Product = {
   isActive: boolean
 }
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Opisuję dane dotyczące obsługi palet.
 type ProductBatch = {
   id: number
   productId: number
@@ -51,7 +51,7 @@ type ProductBatch = {
   isActive: boolean
 }
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Opisuję dane dotyczące obsługi palet.
 type StorageLocation = {
   id: number
   warehouseId: number
@@ -62,7 +62,7 @@ type StorageLocation = {
   isActive: boolean
 }
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Opisuję dane dotyczące obsługi palet.
 type PagedResult<T> = {
   items: T[]
   totalCount: number
@@ -70,7 +70,7 @@ type PagedResult<T> = {
   pageSize: number
 }
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Opisuję dane dotyczące obsługi palet.
 type ApiProblem = { detail?: string }
 
 // Opisuję dane przekazywane do widoku obsługi palet.
@@ -85,7 +85,7 @@ type Props = {
 const PAGE_SIZE = 8
 const LOOKUP_SIZE = 100
 
-// Obsługuję obsługi palet.
+// Obsługuję proces obsługi palet.
 function statusLabel(status: string): string {
   switch (status) {
     case 'Created': return 'Utworzona'
@@ -96,7 +96,7 @@ function statusLabel(status: string): string {
   }
 }
 
-// Obsługuję obsługi palet.
+// Obsługuję proces obsługi palet.
 function statusClass(status: string): string {
   switch (status) {
     case 'Created': return 'pallet-status-created'
@@ -107,7 +107,7 @@ function statusClass(status: string): string {
   }
 }
 
-// Obsługuję obsługi palet.
+// Obsługuję proces obsługi palet.
 async function apiError(
   response: Response,
   fallback: string
@@ -124,7 +124,7 @@ async function apiError(
   return problem?.detail || `${fallback} (HTTP ${response.status}).`
 }
 
-// Obsługuję obsługi palet.
+// Obsługuję proces obsługi palet.
 export default function PalletsPage({
   token,
   canCreatePallets,
@@ -214,7 +214,7 @@ export default function PalletsPage({
     if (view !== 'list') return
 
     const controller = new AbortController()
-    // Pobieram obsługi palet.
+    // Pobieram dane dotyczące obsługi palet.
     async function load() {
       setLoading(true)
       setError(null)
@@ -266,7 +266,7 @@ export default function PalletsPage({
   // Szczegóły i zawartość palety.
   useEffect(() => {
     const controller = new AbortController()
-    // Pobieram obsługi palet.
+    // Pobieram dane dotyczące obsługi palet.
     async function load() {
       setSelectedPallet(null)
       setItems([])
@@ -339,7 +339,7 @@ export default function PalletsPage({
   // Aktywne produkty; maksymalnie 100 wyników, z wyszukiwaniem w API.
   useEffect(() => {
     const controller = new AbortController()
-    // Pobieram obsługi palet.
+    // Pobieram dane dotyczące obsługi palet.
     async function load() {
       setProducts([])
       setProductsTotal(0)
@@ -384,7 +384,7 @@ export default function PalletsPage({
   // Partie aktywne dla wskazanego produktu.
   useEffect(() => {
     const controller = new AbortController()
-    // Pobieram obsługi palet.
+    // Pobieram dane dotyczące obsługi palet.
     async function load() {
       setBatches([])
       setBatchesError(null)
@@ -427,7 +427,7 @@ export default function PalletsPage({
   // Aktywne lokalizacje, potrzebne do odłożenia niepustej palety.
   useEffect(() => {
     const controller = new AbortController()
-    // Pobieram obsługi palet.
+    // Pobieram dane dotyczące obsługi palet.
     async function load() {
       setLocations([])
       setLocationsTotal(0)
@@ -499,12 +499,12 @@ export default function PalletsPage({
     onUnauthorized,
   ])
 
-  // Odświeżam obsługi palet.
+  // Odświeżam dane dotyczące obsługi palet.
   function refresh() {
     setReload(value => value + 1)
   }
 
-  // Odświeżam obsługi palet.
+  // Odświeżam dane dotyczące obsługi palet.
   function refreshDetails() {
     setDetailsReload(value => value + 1)
     refresh()

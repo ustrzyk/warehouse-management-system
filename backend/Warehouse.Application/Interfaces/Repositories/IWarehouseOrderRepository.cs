@@ -4,10 +4,10 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi zamówień magazynowych.
 public interface IWarehouseOrderRepository
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla zamówień magazynowych.
     Task<(IReadOnlyList<WarehouseOrder> Items, int TotalCount)>
         GetPageAsync(
             WarehouseOrderListQuery query,
@@ -28,7 +28,7 @@ public interface IWarehouseOrderRepository
         int warehouseId,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące zamówień magazynowych.
     Task<bool> NumberExistsAsync(
         string number,
         CancellationToken cancellationToken);
@@ -62,7 +62,7 @@ public interface IWarehouseOrderRepository
         int itemId,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     Task AddAsync(
         WarehouseOrder order,
         CancellationToken cancellationToken);
@@ -72,7 +72,7 @@ public interface IWarehouseOrderRepository
         WarehouseOrderItem item,
         CancellationToken cancellationToken);
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     Task SaveChangesAsync(
         CancellationToken cancellationToken);
 
@@ -106,7 +106,7 @@ public interface IWarehouseOrderRepository
             int orderId,
             CancellationToken cancellationToken);
 
-    // Pobieram dane.
+    // Pobieram dane dotyczące zamówień magazynowych.
     Task<DateTime?> GetLastPickedAtUtcAsync(
         int orderId,
         CancellationToken cancellationToken);

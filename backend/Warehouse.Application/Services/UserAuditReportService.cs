@@ -5,7 +5,7 @@ using Warehouse.Application.Interfaces.Services;
 
 namespace Warehouse.Application.Services;
 
-// Obsługuję reguły biznesowe magazynów.
+// Obsługuję reguły biznesowe raportów audytu użytkowników.
 public sealed class UserAuditReportService
     : IUserAuditReportService
 {

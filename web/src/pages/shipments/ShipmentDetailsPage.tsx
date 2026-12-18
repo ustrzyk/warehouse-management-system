@@ -44,7 +44,7 @@ export default function ShipmentDetailsPage({
 
   const mutationInProgress = useRef(false)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane wysyłek i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     if (shipmentId <= 0) return
 

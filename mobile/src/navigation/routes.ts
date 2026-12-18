@@ -1,4 +1,4 @@
-// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
+// Opisuję dane dotyczące systemu magazynowego.
 export type WarehouseRoute =
   | 'dashboard'
   | 'scanner'
@@ -11,7 +11,7 @@ export type WarehouseRoute =
   | 'stock'
   | 'account'
 
-// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
+// Opisuję dane dotyczące systemu magazynowego.
 export type WarehouseModule = {
   route: WarehouseRoute
   title: string

@@ -15,7 +15,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Api.Controllers;
 
-// Udostępniam operacje dotyczące magazynów.
+// // Udostępniam operacje administracyjne dotyczące użytkowników.
 [ApiController]
 [Route("api/users")]
 [Authorize(Roles = WarehouseRoles.Administrator)]
@@ -38,7 +38,7 @@ public class UsersController : ControllerBase
         _configuration = configuration;
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla systemu magazynowego.
     [HttpGet]
     public async Task<ActionResult<PagedResult<UserDto>>> GetPage(
         [FromQuery] int page = 1,
@@ -92,7 +92,7 @@ public class UsersController : ControllerBase
         return Ok(await ToDtoAsync(user));
     }
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący systemu magazynowego.
     [HttpPost]
     public Task<IActionResult> Create(
         [FromBody] CreateUserRequest request)
@@ -469,7 +469,7 @@ public class UsersController : ControllerBase
         });
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące systemu magazynowego.
     private async Task<IActionResult> ExecuteInTransactionAsync(
         Func<Task<IActionResult>> operation)
     {

@@ -7,10 +7,10 @@ using Warehouse.Application.DTOs.LogisticUnitEvents;
 
 namespace Warehouse.Application.Interfaces.Services;
 
-// Definiuję operacje potrzebne do obsługi obsługi palet.
+// Definiuję operacje do obsługi palet.
 public interface ILogisticUnitService
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla palet.
     Task<PagedResult<LogisticUnitDto>> GetPageAsync(
         LogisticUnitListQuery query,
         CancellationToken cancellationToken);
@@ -20,27 +20,27 @@ public interface ILogisticUnitService
         int id,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący palet.
     Task<LogisticUnitDto> CreateAsync(
         CreateLogisticUnitRequest request,
         string performedByUserId,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące palet.
     Task<LogisticUnitDto?> StoreAsync(
         int id,
         StoreLogisticUnitRequest request,
         string performedByUserId,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące palet.
     Task<LogisticUnitMovementDto?> MoveAsync(
         int id,
         MoveLogisticUnitRequest request,
         string performedByUserId,
         CancellationToken cancellationToken);
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla palet.
     Task<PagedResult<LogisticUnitMovementDto>?> GetMovementsPageAsync(
         int id,
         LogisticUnitMovementListQuery query,
@@ -58,7 +58,7 @@ public interface ILogisticUnitService
             LogisticUnitMovementReportQuery query,
             CancellationToken cancellationToken);
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla palet.
     Task<PagedResult<LogisticUnitEventDto>?>
         GetEventsPageAsync(
             int id,

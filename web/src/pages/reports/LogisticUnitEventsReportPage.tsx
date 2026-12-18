@@ -29,7 +29,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Opisuję dane dotyczące obsługi palet.
 type EventRow = {
   id: number
   logisticUnitId: number
@@ -48,7 +48,7 @@ type EventRow = {
   note: string | null
 }
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Opisuję filtry dostępne w tym raporcie.
 type Filters = {
   logisticUnitId: string
   eventType: string
@@ -58,7 +58,7 @@ type Filters = {
   dateTo: string
 }
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Przechowuję dane raportu używane przy eksporcie.
 type Snapshot = {
   rows: EventRow[]
   filters: Filters
@@ -101,26 +101,26 @@ const columns = [
   'Uwagi',
 ]
 
-// Obsługuję obsługi palet.
+// Obsługuję proces obsługi palet.
 function eventLabel(value: string): string {
   return eventTypes.find(item =>
     item.value === value
   )?.label ?? value
 }
 
-// Sprawdzam warunki dla: obsługi palet.
+// Sprawdzam wymagane warunki w procesie obsługi palet.
 function isPositiveId(value: number): boolean {
   return Number.isSafeInteger(value) &&
     value > 0
 }
 
-// Sprawdzam warunki dla: obsługi palet.
+// Sprawdzam wymagane warunki w procesie obsługi palet.
 function isNullableString(value: unknown): boolean {
   return value === null ||
     typeof value === 'string'
 }
 
-// Sprawdzam warunki dla: obsługi palet.
+// Sprawdzam wymagane warunki w procesie obsługi palet.
 function isValidRow(row: EventRow): boolean {
   return !!row &&
     isPositiveId(row.id) &&
@@ -139,14 +139,14 @@ function isValidRow(row: EventRow): boolean {
     isNullableString(row.note)
 }
 
-// Obsługuję obsługi palet.
+// Obsługuję proces obsługi palet.
 function workerName(row: EventRow): string {
   return row.performedByFullName?.trim() ||
     row.performedByUserName?.trim() ||
     `Nieznane konto (${row.performedByUserId})`
 }
 
-// Obsługuję obsługi palet.
+// Obsługuję proces obsługi palet.
 function rowCells(row: EventRow): ReportCell[] {
   return [
     row.id,
@@ -163,7 +163,7 @@ function rowCells(row: EventRow): ReportCell[] {
   ]
 }
 
-// Przygotowuję obsługi palet.
+// Przygotowuję dane do procesu obsługi palet.
 function buildParams(
   filters: Filters,
   page: number,
@@ -213,7 +213,7 @@ function buildParams(
   return params
 }
 
-// Pobieram obsługi palet.
+// Pobieram dane dotyczące obsługi palet.
 async function loadEvents(
   token: string,
   filters: Filters,
@@ -382,7 +382,7 @@ export default function LogisticUnitEventsReportPage({
   const [reload, setReload] = useState(0)
   const [previewPage, setPreviewPage] = useState(1)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane obsługi palet i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -460,7 +460,7 @@ export default function LogisticUnitEventsReportPage({
     previewPage * PREVIEW_SIZE,
   )
 
-  // Obsługuję obsługi palet.
+  // Obsługuję proces obsługi palet.
   function applyFilters(
     event: FormEvent<HTMLFormElement>,
   ) {
@@ -504,7 +504,7 @@ export default function LogisticUnitEventsReportPage({
     })
   }
 
-  // Obsługuję obsługi palet.
+  // Obsługuję proces obsługi palet.
   function clearFilters() {
     setFilterError(null)
     setLoading(true)
@@ -514,14 +514,14 @@ export default function LogisticUnitEventsReportPage({
     setFilters({ ...emptyFilters })
   }
 
-  // Odświeżam obsługi palet.
+  // Odświeżam dane dotyczące obsługi palet.
   function refresh() {
     setLoading(true)
     setSnapshot(null)
     setReload(current => current + 1)
   }
 
-  // Pobieram obsługi palet.
+  // Pobieram dane dotyczące obsługi palet.
   function selectPallet(logisticUnitId: number) {
     const next = {
       ...filters,
@@ -536,7 +536,7 @@ export default function LogisticUnitEventsReportPage({
     setFilters({ ...next })
   }
 
-  // Pobieram obsługi palet.
+  // Pobieram dane dotyczące obsługi palet.
   function selectWorker(userId: string) {
     const next = {
       ...filters,
@@ -551,7 +551,7 @@ export default function LogisticUnitEventsReportPage({
     setFilters({ ...next })
   }
 
-  // Eksportuję obsługi palet.
+  // Eksportuję dane dotyczące obsługi palet.
   function exportFile(
     format: 'xlsx' | 'csv' | 'pdf',
   ) {

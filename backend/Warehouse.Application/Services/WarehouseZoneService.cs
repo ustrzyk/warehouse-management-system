@@ -8,7 +8,7 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Services;
 
-// Obsługuję reguły biznesowe magazynów.
+// Obsługuję reguły biznesowe stref magazynowych.
 public class WarehouseZoneService : IWarehouseZoneService
 {
     private readonly IWarehouseZoneRepository _repository;
@@ -19,7 +19,7 @@ public class WarehouseZoneService : IWarehouseZoneService
         _repository = repository;
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla stref magazynowych.
     public async Task<PagedResult<WarehouseZoneDto>> GetPageAsync(
         WarehouseZoneListQuery query,
         CancellationToken cancellationToken)
@@ -46,7 +46,7 @@ public class WarehouseZoneService : IWarehouseZoneService
         return zone is null ? null : MapToDto(zone);
     }
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący stref magazynowych.
     public async Task<WarehouseZoneDto> CreateAsync(
         CreateWarehouseZoneRequest request,
         CancellationToken cancellationToken)
@@ -142,7 +142,7 @@ public class WarehouseZoneService : IWarehouseZoneService
         return MapToDto(zone);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące stref magazynowych.
     public async Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken)

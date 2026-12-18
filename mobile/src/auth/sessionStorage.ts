@@ -6,7 +6,7 @@ import type { AuthSession } from '../types/auth'
 
 const SESSION_KEY = 'warehouse.auth.session.v1'
 
-// Obsługuję część aplikacji odpowiedzialną za użytkowników i dostępu.
+// Opisuję dane dotyczące użytkowników i bezpieczeństwa.
 type StoredSession = {
   accessToken: string
   expiresAtUtc: string

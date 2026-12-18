@@ -5,7 +5,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
-// Pobieram i zapisuję dane magazynów.
+// Pobieram i zapisuję dane zdarzeń audytu użytkowników.
 public sealed class UserAuditEventRepository
     : IUserAuditEventRepository
 {

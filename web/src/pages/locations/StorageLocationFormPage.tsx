@@ -14,7 +14,7 @@ import { getUserFacingErrorMessage,
 } from '../shared/goodsReceiptsApi'
 import './StorageLocationsPage.css'
 
-// Obsługuję część aplikacji odpowiedzialną za lokalizacji.
+// Opisuję dane dotyczące lokalizacji.
 type Zone = {
   id: number
   warehouseId: number
@@ -24,7 +24,7 @@ type Zone = {
   isActive: boolean
 }
 
-// Obsługuję część aplikacji odpowiedzialną za lokalizacji.
+// Opisuję dane dotyczące lokalizacji.
 type StorageLocation = {
   id: number
   warehouseZoneId: number
@@ -44,7 +44,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
-// Obsługuję lokalizacji.
+// Obsługuję proces lokalizacji.
 function positiveId(value: string | null): number {
   if (!value || !/^\d+$/.test(value)) return 0
   const id = Number(value)
@@ -92,7 +92,7 @@ export default function StorageLocationFormPage({
 
   const mutationInProgress = useRef(false)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane lokalizacji i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     if (mode !== 'create' || !canEditLocations) return
 
@@ -142,7 +142,7 @@ export default function StorageLocationFormPage({
     return () => controller.abort()
   }, [mode, canEditLocations, token, reload, onUnauthorized])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane lokalizacji i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     if (mode !== 'create' || !canEditLocations) return
 
@@ -204,7 +204,7 @@ export default function StorageLocationFormPage({
     onUnauthorized,
   ])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane lokalizacji i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     if (mode !== 'edit' || !validId || !canEditLocations) return
 
@@ -304,7 +304,7 @@ export default function StorageLocationFormPage({
     setError(null)
   }
 
-  // Obsługuję zdarzenie dotyczące: lokalizacji.
+  // Obsługuję zdarzenie dotyczące lokalizacji.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 

@@ -4,10 +4,10 @@ using Warehouse.Application.DTOs.Warehouses;
 
 namespace Warehouse.Application.Interfaces.Services;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi magazynów.
 public interface IWarehouseService
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla magazynów.
     Task<PagedResult<WarehouseDto>> GetPageAsync(
         WarehouseListQuery query,
         CancellationToken cancellationToken);
@@ -17,7 +17,7 @@ public interface IWarehouseService
         int id,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący magazynów.
     Task<WarehouseDto> CreateAsync(
         CreateWarehouseRequest request,
         CancellationToken cancellationToken);
@@ -28,7 +28,7 @@ public interface IWarehouseService
         UpdateWarehouseRequest request,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące magazynów.
     Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken);

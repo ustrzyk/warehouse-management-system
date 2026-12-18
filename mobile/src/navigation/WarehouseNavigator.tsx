@@ -81,7 +81,7 @@ type Props = {
   onSessionInvalid: () => void
 }
 
-// Obsługuję część aplikacji odpowiedzialną za magazynów.
+// Opisuję dane dotyczące magazynów.
 type Tab = {
   route: WarehouseRoute
   title: string
@@ -194,7 +194,7 @@ export default function WarehouseNavigator({
     }
   }, [activeLookupTarget, navigate])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Synchronizuję stan widoku po zmianie zależności.
   useEffect(() => {
     if (!hasWarehouseAccess) {
       setLookupTarget(null)
@@ -207,7 +207,7 @@ export default function WarehouseNavigator({
     }
   }, [hasWarehouseAccess])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Synchronizuję stan widoku po zmianie zależności.
   useEffect(() => {
     const subscription =
       BackHandler.addEventListener(
@@ -237,7 +237,7 @@ export default function WarehouseNavigator({
     }
   }, [activeRoute, goBack])
 
-  // Obsługuję magazynów.
+  // Obsługuję proces magazynów.
   function renderScreen() {
     switch (activeRoute) {
       case 'dashboard':

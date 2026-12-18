@@ -8,7 +8,7 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Services;
 
-// Obsługuję reguły biznesowe magazynów.
+// Obsługuję reguły biznesowe kategorii produktów.
 public class ProductCategoryService : IProductCategoryService
 {
     private readonly IProductCategoryRepository _repository;
@@ -19,7 +19,7 @@ public class ProductCategoryService : IProductCategoryService
         _repository = repository;
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla kategorii produktów.
     public async Task<PagedResult<ProductCategoryDto>> GetPageAsync(
         ProductCategoryListQuery query,
         CancellationToken cancellationToken)
@@ -48,7 +48,7 @@ public class ProductCategoryService : IProductCategoryService
         return category is null ? null : MapToDto(category);
     }
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący kategorii produktów.
     public async Task<ProductCategoryDto> CreateAsync(
         CreateProductCategoryRequest request,
         CancellationToken cancellationToken)
@@ -109,7 +109,7 @@ public class ProductCategoryService : IProductCategoryService
         return MapToDto(category);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące kategorii produktów.
     public async Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken)

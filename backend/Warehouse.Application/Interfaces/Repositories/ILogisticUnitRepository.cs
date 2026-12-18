@@ -7,10 +7,10 @@ using Warehouse.Application.DTOs.LogisticUnitEvents;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi obsługi palet.
+// Definiuję operacje do obsługi palet.
 public interface ILogisticUnitRepository
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla palet.
     Task<(IReadOnlyList<LogisticUnit> Items, int TotalCount)>
         GetPageAsync(
             LogisticUnitListQuery query,
@@ -27,17 +27,17 @@ public interface ILogisticUnitRepository
             IReadOnlyCollection<int> palletIds,
             CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące palet.
     Task<bool> CodeExistsAsync(
         string code,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     Task AddAsync(
         LogisticUnit unit,
         CancellationToken cancellationToken);
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     Task SaveChangesAsync(
         CancellationToken cancellationToken);
 
@@ -57,18 +57,18 @@ public interface ILogisticUnitRepository
         CancellationToken cancellationToken);
 
 
-    // Pobieram dane.
+    // Pobieram dane dotyczące palet.
     Task<StorageLocation?> GetValidMoveDestinationAsync(
         int fromStorageLocationId,
         int toStorageLocationId,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     Task AddMovementAsync(
         LogisticUnitMovement movement,
         CancellationToken cancellationToken);
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla palet.
     Task<(IReadOnlyList<LogisticUnitMovement> Items, int TotalCount)>
         GetMovementsPageAsync(
             int logisticUnitId,
@@ -95,7 +95,7 @@ public interface ILogisticUnitRepository
             LogisticUnitMovementReportQuery query,
             CancellationToken cancellationToken);
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla palet.
     Task<(
         IReadOnlyList<LogisticUnitEventDto> Items,
         int TotalCount)>

@@ -25,13 +25,13 @@ type Props = {
   onUnauthorized: () => void
 }
 
-// Obsługuję część aplikacji odpowiedzialną za stanów magazynowych.
+// Opisuję filtry dostępne w tym raporcie.
 type Filters = {
   warehouseId: string
   search: string
 }
 
-// Obsługuję część aplikacji odpowiedzialną za stanów magazynowych.
+// Opisuję dane dotyczące stanów magazynowych.
 type ReportSnapshot = {
   rows: AvailabilityRow[]
   info: ReportInfo
@@ -42,7 +42,7 @@ const PAGE_SIZE = 100
 const PREVIEW_SIZE = 5
 const MAX_REPORT_ROWS = 5000
 
-// Obsługuję stanów magazynowych.
+// Obsługuję proces stanów magazynowych.
 function validRow(item: AvailabilityRow): boolean {
   return (
     Number.isSafeInteger(item.warehouseId) &&
@@ -172,7 +172,7 @@ export default function StockReportPage({
   const [reload, setReload] = useState(0)
   const [previewPage, setPreviewPage] = useState(1)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane stanów magazynowych i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -208,7 +208,7 @@ export default function StockReportPage({
     return () => controller.abort()
   }, [token, onUnauthorized])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane stanów magazynowych i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -265,7 +265,7 @@ export default function StockReportPage({
     return () => controller.abort()
   }, [token, filters, warehouses, reload, onUnauthorized])
 
-  // Obsługuję stanów magazynowych.
+  // Obsługuję proces stanów magazynowych.
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setView('results')
@@ -276,7 +276,7 @@ export default function StockReportPage({
     setReload(current => current + 1)
   }
 
-  // Obsługuję stanów magazynowych.
+  // Obsługuję proces stanów magazynowych.
   function clearFilters() {
     setForm(emptyFilters)
     setFilters(emptyFilters)
@@ -297,7 +297,7 @@ export default function StockReportPage({
     }
   }
 
-  // Eksportuję stanów magazynowych.
+  // Eksportuję dane dotyczące stanów magazynowych.
   function exportFile(format: 'xlsx' | 'csv') {
     if (!snapshot || loading || exporting) return
     setExportError(null)

@@ -12,7 +12,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Infrastructure.Repositories;
 
-// Pobieram i zapisuję dane magazynów.
+// Pobieram i zapisuję dane zamówień magazynowych.
 public class WarehouseOrderRepository : IWarehouseOrderRepository
 {
     private readonly WarehouseDbContext _context;
@@ -92,7 +92,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
         }
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla zamówień magazynowych.
     public async Task<(
         IReadOnlyList<WarehouseOrder> Items,
         int TotalCount)> GetPageAsync(
@@ -180,7 +180,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
                 cancellationToken);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące zamówień magazynowych.
     public Task<bool> NumberExistsAsync(
         string number,
         CancellationToken cancellationToken)
@@ -268,7 +268,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
                 cancellationToken);
     }
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     public async Task AddAsync(
         WarehouseOrder order,
         CancellationToken cancellationToken)
@@ -286,7 +286,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
             item, cancellationToken);
     }
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {
@@ -418,7 +418,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
             .ToListAsync(cancellationToken);
     }
 
-    // Pobieram dane.
+    // Pobieram dane dotyczące zamówień magazynowych.
     public Task<DateTime?> GetLastPickedAtUtcAsync(
         int orderId,
         CancellationToken cancellationToken)

@@ -5,11 +5,11 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Infrastructure.Persistence.Configurations;
 
-// Obsługuję część odpowiedzialną za magazynów.
+// Konfiguruję mapowanie jednostki miary w bazie danych.
 public class UnitOfMeasureConfiguration
     : IEntityTypeConfiguration<UnitOfMeasure>
 {
-    // Obsługuję dane.
+    // Konfiguruję mapowanie encji w bazie danych.
     public void Configure(EntityTypeBuilder<UnitOfMeasure> builder)
     {
         builder.ToTable("UnitsOfMeasure");

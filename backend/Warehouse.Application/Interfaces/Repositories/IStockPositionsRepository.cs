@@ -3,10 +3,10 @@ using Warehouse.Application.DTOs.Stock;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do pobierania pozycji magazynowych.
 public interface IStockPositionsRepository
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla pozycji magazynowych.
     Task<(IReadOnlyList<StockPositionDto> Items, int TotalCount)>
         GetPageAsync(
             StockPositionQuery query,

@@ -8,7 +8,7 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Services;
 
-// Obsługuję reguły biznesowe magazynów.
+// Obsługuję reguły biznesowe lokalizacji składowania.
 public class StorageLocationService : IStorageLocationService
 {
     private readonly IStorageLocationRepository _repository;
@@ -19,7 +19,7 @@ public class StorageLocationService : IStorageLocationService
         _repository = repository;
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla lokalizacji składowania.
     public async Task<PagedResult<StorageLocationDto>> GetPageAsync(
         StorageLocationListQuery query,
         CancellationToken cancellationToken)
@@ -46,7 +46,7 @@ public class StorageLocationService : IStorageLocationService
         return location is null ? null : MapToDto(location);
     }
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący lokalizacji składowania.
     public async Task<StorageLocationDto> CreateAsync(
         CreateStorageLocationRequest request,
         CancellationToken cancellationToken)
@@ -144,7 +144,7 @@ public class StorageLocationService : IStorageLocationService
         return MapToDto(location);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące lokalizacji składowania.
     public async Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken)

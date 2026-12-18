@@ -12,7 +12,7 @@ using Warehouse.Application.DTOs.LogisticUnitEvents;
 
 namespace Warehouse.Application.Services;
 
-// Obsługuję reguły biznesowe obsługi palet.
+// Obsługuję reguły biznesowe palet.
 public class LogisticUnitService : ILogisticUnitService
 {
     private readonly ILogisticUnitRepository _repository;
@@ -33,7 +33,7 @@ public class LogisticUnitService : ILogisticUnitService
         }
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla palet.
     public async Task<PagedResult<LogisticUnitDto>> GetPageAsync(
         LogisticUnitListQuery query,
         CancellationToken cancellationToken)
@@ -97,7 +97,7 @@ public class LogisticUnitService : ILogisticUnitService
             fromReceipt ? warehouseId : null);
     }
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący palet.
     public async Task<LogisticUnitDto> CreateAsync(
         CreateLogisticUnitRequest request,
         string performedByUserId,
@@ -156,7 +156,7 @@ public class LogisticUnitService : ILogisticUnitService
     }
 
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący palet.
     public Task<LogisticUnitDto> CreateAsync(
         CreateLogisticUnitRequest request,
         CancellationToken cancellationToken)
@@ -167,7 +167,7 @@ public class LogisticUnitService : ILogisticUnitService
             cancellationToken);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące palet.
     public Task<LogisticUnitDto?> StoreAsync(
         int id,
         StoreLogisticUnitRequest request,
@@ -180,7 +180,7 @@ public class LogisticUnitService : ILogisticUnitService
             cancellationToken);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące palet.
     public Task<LogisticUnitMovementDto?> MoveAsync(
         int id,
         MoveLogisticUnitRequest request,
@@ -193,7 +193,7 @@ public class LogisticUnitService : ILogisticUnitService
             cancellationToken);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące palet.
     public async Task<LogisticUnitDto?> StoreAsync(
         int id,
         StoreLogisticUnitRequest request,
@@ -261,7 +261,7 @@ public class LogisticUnitService : ILogisticUnitService
     }
 
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące palet.
     public async Task<LogisticUnitMovementDto?> MoveAsync(
         int id,
         MoveLogisticUnitRequest request,
@@ -354,7 +354,7 @@ public class LogisticUnitService : ILogisticUnitService
             : MapMovementToDto(created);
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla palet.
     public async Task<PagedResult<LogisticUnitMovementDto>?>
         GetMovementsPageAsync(
             int id,
@@ -412,7 +412,7 @@ public class LogisticUnitService : ILogisticUnitService
                 query.PageSize);
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla palet.
     public async Task<PagedResult<LogisticUnitEventDto>?>
         GetEventsPageAsync(
             int id,

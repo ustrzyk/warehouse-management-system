@@ -9,7 +9,7 @@ import { readUserApiError } from '../users/usersApi'
 
 import './ChangePasswordPage.css'
 
-// Opisuję dane przekazywane do widoku użytkowników i dostępu.
+// Opisuję dane potrzebne do zmiany hasła.
 type Props = {
   token: string
   fullName: string
@@ -100,7 +100,7 @@ export default function ChangePasswordPage({
     setShowPasswords(false)
   }
 
-  // Obsługuję zdarzenie dotyczące: użytkowników i dostępu.
+  // Obsługuję zmianę hasła użytkownika.
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>,
   ) {

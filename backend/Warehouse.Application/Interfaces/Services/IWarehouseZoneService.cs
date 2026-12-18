@@ -4,10 +4,10 @@ using Warehouse.Application.DTOs.WarehouseZones;
 
 namespace Warehouse.Application.Interfaces.Services;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi stref magazynowych.
 public interface IWarehouseZoneService
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla stref magazynowych.
     Task<PagedResult<WarehouseZoneDto>> GetPageAsync(
         WarehouseZoneListQuery query,
         CancellationToken cancellationToken);
@@ -17,7 +17,7 @@ public interface IWarehouseZoneService
         int id,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący stref magazynowych.
     Task<WarehouseZoneDto> CreateAsync(
         CreateWarehouseZoneRequest request,
         CancellationToken cancellationToken);
@@ -28,7 +28,7 @@ public interface IWarehouseZoneService
         UpdateWarehouseZoneRequest request,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące stref magazynowych.
     Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken);

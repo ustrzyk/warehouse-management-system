@@ -17,7 +17,7 @@ import type {
 const PAGE_SIZE = 100
 const MAX_PAGES = 20
 
-// Obsługuję magazynów.
+// Obsługuję proces magazynów.
 async function collectMatches<T extends {
   id: number
 }>(

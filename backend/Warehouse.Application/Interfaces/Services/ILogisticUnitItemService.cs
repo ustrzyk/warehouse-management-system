@@ -3,7 +3,7 @@ using Warehouse.Application.DTOs.LogisticUnitItems;
 
 namespace Warehouse.Application.Interfaces.Services;
 
-// Definiuję operacje potrzebne do obsługi obsługi palet.
+// Definiuję operacje do obsługi palet.
 public interface ILogisticUnitItemService
 {
     // Pobieram pozycję.
@@ -17,7 +17,7 @@ public interface ILogisticUnitItemService
         int itemId,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący palet.
     Task<LogisticUnitItemDto?> CreateAsync(
         int logisticUnitId,
         CreateLogisticUnitItemRequest request,

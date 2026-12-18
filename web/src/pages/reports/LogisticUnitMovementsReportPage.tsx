@@ -28,7 +28,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Opisuję dane dotyczące obsługi palet.
 type MovementRow = {
   id: number
   logisticUnitId: number
@@ -45,7 +45,7 @@ type MovementRow = {
   note: string | null
 }
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Opisuję filtry dostępne w tym raporcie.
 type Filters = {
   warehouseId: string
   logisticUnitId: string
@@ -54,7 +54,7 @@ type Filters = {
   dateTo: string
 }
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Przechowuję dane raportu używane przy eksporcie.
 type Snapshot = {
   rows: MovementRow[]
   filters: Filters
@@ -85,13 +85,13 @@ const columns = [
   'Uwagi',
 ]
 
-// Sprawdzam warunki dla: obsługi palet.
+// Sprawdzam wymagane warunki w procesie obsługi palet.
 function isPositiveId(value: number): boolean {
   return Number.isSafeInteger(value) &&
     value > 0
 }
 
-// Sprawdzam warunki dla: obsługi palet.
+// Sprawdzam wymagane warunki w procesie obsługi palet.
 function isValidRow(row: MovementRow): boolean {
   return !!row &&
     isPositiveId(row.id) &&
@@ -111,7 +111,7 @@ function isValidRow(row: MovementRow): boolean {
       typeof row.note === 'string')
 }
 
-// Obsługuję obsługi palet.
+// Obsługuję proces obsługi palet.
 function rowCells(row: MovementRow): ReportCell[] {
   return [
     row.id,
@@ -126,7 +126,7 @@ function rowCells(row: MovementRow): ReportCell[] {
   ]
 }
 
-// Przygotowuję obsługi palet.
+// Przygotowuję dane do procesu obsługi palet.
 function buildParams(
   filters: Filters,
   page: number,
@@ -181,7 +181,7 @@ function buildParams(
   return params
 }
 
-// Pobieram obsługi palet.
+// Pobieram dane dotyczące obsługi palet.
 async function loadMovements(
   token: string,
   filters: Filters,
@@ -360,7 +360,7 @@ export default function LogisticUnitMovementsReportPage({
   const [reload, setReload] = useState(0)
   const [previewPage, setPreviewPage] = useState(1)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane obsługi palet i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -397,7 +397,7 @@ export default function LogisticUnitMovementsReportPage({
     return () => controller.abort()
   }, [token, onUnauthorized])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane obsługi palet i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -473,7 +473,7 @@ export default function LogisticUnitMovementsReportPage({
     previewPage * PREVIEW_SIZE,
   )
 
-  // Obsługuję obsługi palet.
+  // Obsługuję proces obsługi palet.
   function applyFilters(
     event: FormEvent<HTMLFormElement>,
   ) {
@@ -516,7 +516,7 @@ export default function LogisticUnitMovementsReportPage({
     })
   }
 
-  // Obsługuję obsługi palet.
+  // Obsługuję proces obsługi palet.
   function clearFilters() {
     setFilterError(null)
     setLoading(true)
@@ -525,14 +525,14 @@ export default function LogisticUnitMovementsReportPage({
     setFilters({ ...emptyFilters })
   }
 
-  // Odświeżam obsługi palet.
+  // Odświeżam dane dotyczące obsługi palet.
   function refresh() {
     setLoading(true)
     setSnapshot(null)
     setReload(current => current + 1)
   }
 
-  // Pobieram obsługi palet.
+  // Pobieram dane dotyczące obsługi palet.
   function selectPallet(logisticUnitId: number) {
     const next = {
       ...filters,
@@ -547,7 +547,7 @@ export default function LogisticUnitMovementsReportPage({
     setFilters({ ...next })
   }
 
-  // Eksportuję obsługi palet.
+  // Eksportuję dane dotyczące obsługi palet.
   function exportFile(
     format: 'xlsx' | 'csv' | 'pdf',
   ) {

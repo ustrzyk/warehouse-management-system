@@ -4,10 +4,10 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi kategorii produktów.
 public interface IProductCategoryRepository
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla kategorii produktów.
     Task<(IReadOnlyList<ProductCategory> Items, int TotalCount)>
         GetPageAsync(
             ProductCategoryListQuery query,
@@ -23,18 +23,18 @@ public interface IProductCategoryRepository
         int id,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące kategorii produktów.
     Task<bool> CodeExistsAsync(
         string code,
         int? excludeId,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     Task AddAsync(
         ProductCategory category,
         CancellationToken cancellationToken);
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     Task SaveChangesAsync(
         CancellationToken cancellationToken);
 }

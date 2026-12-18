@@ -4,10 +4,10 @@ using Warehouse.Application.DTOs.WarehouseOrders;
 
 namespace Warehouse.Application.Interfaces.Services;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi zamówień magazynowych.
 public interface IWarehouseOrderService
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla zamówień magazynowych.
     Task<PagedResult<WarehouseOrderDto>> GetPageAsync(
         WarehouseOrderListQuery query,
         CancellationToken cancellationToken);
@@ -17,7 +17,7 @@ public interface IWarehouseOrderService
         int id,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący zamówień magazynowych.
     Task<WarehouseOrderDto> CreateAsync(
         CreateWarehouseOrderRequest request,
         CancellationToken cancellationToken);
@@ -33,12 +33,12 @@ public interface IWarehouseOrderService
         AddWarehouseOrderItemRequest request,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące zamówień magazynowych.
     Task<WarehouseOrderDto?> ReleaseAsync(
         int id,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące zamówień magazynowych.
     Task<WarehouseOrderDto?> CompleteAsync(
         int id,
         CancellationToken cancellationToken);

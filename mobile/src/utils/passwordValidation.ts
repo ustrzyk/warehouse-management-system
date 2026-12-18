@@ -2,7 +2,7 @@ import type {
   ChangePasswordRequest,
 } from '../types/auth'
 
-// Obsługuję część aplikacji odpowiedzialną za użytkowników i dostępu.
+// Opisuję dane dotyczące użytkowników i bezpieczeństwa.
 export type PasswordRequirement = {
   id: string
   label: string

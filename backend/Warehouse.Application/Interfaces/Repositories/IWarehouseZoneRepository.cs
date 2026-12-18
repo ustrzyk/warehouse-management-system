@@ -4,10 +4,10 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi stref magazynowych.
 public interface IWarehouseZoneRepository
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla stref magazynowych.
     Task<(IReadOnlyList<WarehouseZone> Items, int TotalCount)>
         GetPageAsync(
             WarehouseZoneListQuery query,
@@ -28,7 +28,7 @@ public interface IWarehouseZoneRepository
         int warehouseId,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące stref magazynowych.
     Task<bool> CodeExistsAsync(
         int warehouseId,
         string code,
@@ -40,12 +40,12 @@ public interface IWarehouseZoneRepository
         int zoneId,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     Task AddAsync(
         WarehouseZone zone,
         CancellationToken cancellationToken);
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     Task SaveChangesAsync(
         CancellationToken cancellationToken);
 }

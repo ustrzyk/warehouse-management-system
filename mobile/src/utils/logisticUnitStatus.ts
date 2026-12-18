@@ -1,6 +1,6 @@
 import { colors } from '../theme/colors'
 
-// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
+// Opisuję dane dotyczące obsługi palet.
 type StatusPresentation = {
   label: string
   color: string

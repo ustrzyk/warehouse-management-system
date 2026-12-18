@@ -20,7 +20,7 @@ public class GoodsReceiptService : IGoodsReceiptService
         _repository = repository;
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla przyjęć towaru.
     public async Task<PagedResult<GoodsReceiptDto>> GetPageAsync(
         GoodsReceiptListQuery query,
         CancellationToken cancellationToken)
@@ -47,7 +47,7 @@ public class GoodsReceiptService : IGoodsReceiptService
         return receipt is null ? null : MapToDto(receipt);
     }
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący przyjęć towaru.
     public async Task<GoodsReceiptDto> CreateAsync(
         CreateGoodsReceiptRequest request,
         CancellationToken cancellationToken)
@@ -202,7 +202,7 @@ public class GoodsReceiptService : IGoodsReceiptService
     }
 
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące przyjęć towaru.
     public Task<GoodsReceiptDto?> ConfirmAsync(
         int id,
         CancellationToken cancellationToken)
@@ -213,7 +213,7 @@ public class GoodsReceiptService : IGoodsReceiptService
             cancellationToken);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące przyjęć towaru.
     public async Task<GoodsReceiptDto?> ConfirmAsync(
         int id,
         string performedByUserId,

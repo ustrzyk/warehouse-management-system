@@ -66,7 +66,7 @@ import NavigationIcon, { type IconName } from './NavigationIcon'
 import './App.css'
 import './ScreenLayout.css'
 
-// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
+// Opisuję dane dotyczące systemu magazynowego.
 type LoginResponse = {
   accessToken: string
   tokenType: string
@@ -76,7 +76,7 @@ type LoginResponse = {
   mustChangePassword: boolean
 }
 
-// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
+// Opisuję dane dotyczące systemu magazynowego.
 type CurrentUser = {
   id: string
   email: string
@@ -85,13 +85,13 @@ type CurrentUser = {
   mustChangePassword: boolean
 }
 
-// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
+// Opisuję dane dotyczące systemu magazynowego.
 type Session = {
   token: string
   user: CurrentUser
   expiresAtUtc: string
 }
-// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
+// Opisuję dane dotyczące systemu magazynowego.
 type PageId =
   | 'dashboard'
   | 'products'
@@ -116,7 +116,7 @@ type PageId =
   | 'userAuditReport'
   | 'changePassword'
   | 'users'
-// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
+// Opisuję dane dotyczące systemu magazynowego.
 type MenuItem = {
   id: PageId
   label: string
@@ -125,7 +125,7 @@ type MenuItem = {
   managerOnly?: boolean
   logisticsOnly?: boolean
 }
-// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
+// Opisuję dane dotyczące systemu magazynowego.
 type MenuGroup = { title: string; items: MenuItem[] }
 
 const pagePaths: Record<PageId, string> = {
@@ -227,7 +227,7 @@ const pageTitles: Record<PageId, string> = {
   users: 'Użytkownicy',
 }
 
-// Obsługuję systemu magazynowego.
+// Obsługuję proces systemu magazynowego.
 function App() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -375,7 +375,7 @@ function App() {
     navigate('/', { replace: true })
   }, [navigate])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Synchronizuję stan widoku po zmianie zależności.
   useEffect(() => {
     if (!session) return
 
@@ -420,7 +420,7 @@ function App() {
     }
   }, [session, handleUnauthorized])
 
-  // Obsługuję zdarzenie dotyczące: systemu magazynowego.
+  // Obsługuję zdarzenie dotyczące systemu magazynowego.
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
@@ -527,7 +527,7 @@ function App() {
   const pageTitle = userTitle ?? unitTitle ?? batchTitle ?? shipmentTitle ?? orderTitle ??
     palletTitle ?? locationTitle ?? zoneTitle ?? warehouseTitle ?? currentTitle
 
-  // Sprawdzam warunki dla: systemu magazynowego.
+  // Sprawdzam wymagane warunki w procesie systemu magazynowego.
   function canAccess(item: MenuItem) {
     return (!item.adminOnly || isAdministrator) &&
       (!item.managerOnly || canManageOrders) &&

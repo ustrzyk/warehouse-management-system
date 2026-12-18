@@ -6,14 +6,14 @@ namespace Warehouse.Application.Interfaces.Services;
 // Definiuję operacje potrzebne do obsługi kompletacji zamówień.
 public interface IPickingService
 {
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący kompletacji zamówień.
     Task<PickingOperationDto?> CreateAsync(
         int orderId,
         CreatePickingRequest request,
         string pickedByUserId,
         CancellationToken cancellationToken);
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla kompletacji zamówień.
     Task<PagedResult<PickingOperationDto>?> GetPageAsync(
         int orderId,
         PickingListQuery query,

@@ -8,7 +8,7 @@ import {
 
 import { parseUtcDate } from './utcDate'
 
-// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
+// Opisuję dane dotyczące kompletacji zamówień.
 export type PickingSummary = {
   totalItems: number
   completedItems: number

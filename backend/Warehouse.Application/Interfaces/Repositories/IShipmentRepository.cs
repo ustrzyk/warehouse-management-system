@@ -4,10 +4,10 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi wysyłek.
 public interface IShipmentRepository
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla wysyłek.
     Task<(IReadOnlyList<Shipment> Items, int TotalCount)>
         GetPageAsync(
             ShipmentListQuery query,
@@ -18,7 +18,7 @@ public interface IShipmentRepository
         int orderId,
         CancellationToken cancellationToken);
 
-    // Obsługuję zamówienie.
+    // Sprawdzam, czy zamówienie istnieje.
     Task<bool> ExistsForOrderAsync(
         int orderId,
         CancellationToken cancellationToken);
@@ -38,11 +38,11 @@ public interface IShipmentRepository
         int id,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     Task AddAsync(
         Shipment shipment,
         CancellationToken cancellationToken);
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }

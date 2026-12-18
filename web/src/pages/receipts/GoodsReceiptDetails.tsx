@@ -53,10 +53,10 @@ export default function GoodsReceiptDetails({
   const [batchId, setBatchId] = useState(0)
   const [quantity, setQuantity] = useState('1')
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane przyjęć towaru i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
-    // Pobieram przyjęć towaru.
+    // Pobieram dane dotyczące przyjęć towaru.
     async function loadDetails() {
       setDetailsLoading(true)
       setDetailsError(null)
@@ -122,7 +122,7 @@ export default function GoodsReceiptDetails({
   const isDraft = receipt?.status === 'Draft'
   const canAdd = isDraft && canOperateLogistics
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane przyjęć towaru i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
     // Pobieram produkt.
@@ -159,7 +159,7 @@ export default function GoodsReceiptDetails({
     return () => controller.abort()
   }, [canAdd, token, onUnauthorized])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane przyjęć towaru i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
     // Pobieram partię.
@@ -194,7 +194,7 @@ export default function GoodsReceiptDetails({
     return () => controller.abort()
   }, [productId, canAdd, token, onUnauthorized])
 
-  // Obsługuję zdarzenie dotyczące: pozycję.
+  // Obsługuję zdarzenie dotyczące pozycji przyjęcia.
   async function handleAddItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (working || detailsLoading || detailsError) {
@@ -254,7 +254,7 @@ export default function GoodsReceiptDetails({
     }
   }
 
-  // Obsługuję zdarzenie dotyczące: przyjęć towaru.
+  // Obsługuję zdarzenie dotyczące przyjęć towaru.
   async function handleConfirm() {
     if (
       !isDraft ||

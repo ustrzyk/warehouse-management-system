@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import './ProductCreateForm.css'
 import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 
-// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
+// Opisuję dane dotyczące produktów i partii.
 type ProductDetail = {
   id: number
   code: string
@@ -15,14 +15,14 @@ type ProductDetail = {
   isActive: boolean
 }
 
-// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
+// Opisuję dane dotyczące produktów i partii.
 type LookupItem = {
   id: number
   name: string
   isActive: boolean
 }
 
-// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
+// Opisuję dane dotyczące produktów i partii.
 type PagedResult<T> = {
   items: T[]
   totalCount: number
@@ -39,7 +39,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
-// Pobieram produktów i partii.
+// Pobieram dane dotyczące produktów i partii.
 async function loadLookup(
   endpoint: string,
   token: string,
@@ -129,11 +129,11 @@ export default function ProductEditForm({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane produktów i partii i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
-    // Pobieram produktów i partii.
+    // Pobieram dane dotyczące produktów i partii.
     async function loadData() {
       try {
         const [productData, categoryData, unitData] =
@@ -182,7 +182,7 @@ export default function ProductEditForm({
     return () => controller.abort()
   }, [productId, token, onUnauthorized])
 
-  // Obsługuję zdarzenie dotyczące: produktów i partii.
+  // Obsługuję zdarzenie dotyczące produktów i partii.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 

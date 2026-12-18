@@ -23,7 +23,7 @@ const statusValues:
     Shipped: 3,
   }
 
-// Sprawdzam warunki dla: magazynów.
+// Sprawdzam wymagane warunki w procesie magazynów.
 function isValidId(id: number): boolean {
   return (
     Number.isInteger(id) &&

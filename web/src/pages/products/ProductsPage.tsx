@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import './ProductsPage.css'
 
-// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
+// Opisuję dane dotyczące produktów i partii.
 type Product = {
   id: number
   code: string
@@ -15,7 +15,7 @@ type Product = {
   isActive: boolean
 }
 
-// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
+// Opisuję dane dotyczące produktów i partii.
 type ProductDetail = {
   id: number
   code: string
@@ -27,7 +27,7 @@ type ProductDetail = {
   isActive: boolean
 }
 
-// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
+// Opisuję dane dotyczące produktów i partii.
 type PagedResult<T> = {
   items: T[]
   totalCount: number
@@ -70,7 +70,7 @@ export default function ProductsPage({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Pobieram dane produktów i partii i przerywam żądanie po opuszczeniu widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -155,7 +155,7 @@ export default function ProductsPage({
     setReloadKey(value => value + 1)
   }
 
-  // Obsługuję zdarzenie dotyczące: produktów i partii.
+  // Obsługuję zdarzenie dotyczące produktów i partii.
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setPage(1)
@@ -163,7 +163,7 @@ export default function ProductsPage({
     setSuccess(null)
   }
 
-  // Obsługuję produktów i partii.
+  // Obsługuję proces produktów i partii.
   function clearFilters() {
     setSearchInput('')
     setSearch('')
@@ -171,12 +171,12 @@ export default function ProductsPage({
     setPage(1)
   }
 
-  // Obsługuję produktów i partii.
+  // Obsługuję proces produktów i partii.
   function startCreating() {
     navigate('/products/new')
   }
 
-  // Obsługuję produktów i partii.
+  // Obsługuję proces produktów i partii.
   function startEditing(productId: number) {
     navigate(`/products/${productId}/edit`)
   }

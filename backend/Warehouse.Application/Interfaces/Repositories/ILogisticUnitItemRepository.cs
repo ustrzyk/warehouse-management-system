@@ -3,7 +3,7 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi obsługi palet.
+// Definiuję operacje do obsługi palet.
 public interface ILogisticUnitItemRepository
 {
     // Pobieram paletę.
@@ -40,12 +40,12 @@ public interface ILogisticUnitItemRepository
         int? productBatchId,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     Task AddAsync(
         LogisticUnitItem item,
         CancellationToken cancellationToken);
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     Task SaveChangesAsync(
         CancellationToken cancellationToken);
 

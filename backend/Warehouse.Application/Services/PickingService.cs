@@ -25,7 +25,7 @@ public class PickingService : IPickingService
     }
 
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący kompletacji zamówień.
     public async Task<PickingOperationDto?> CreateAsync(
         int orderId,
         CreatePickingRequest request,
@@ -286,7 +286,7 @@ public class PickingService : IPickingService
             : MapToDto(saved);
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla kompletacji zamówień.
     public async Task<PagedResult<PickingOperationDto>?>
         GetPageAsync(
             int orderId,

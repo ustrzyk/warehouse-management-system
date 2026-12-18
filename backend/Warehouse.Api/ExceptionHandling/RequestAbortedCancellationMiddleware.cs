@@ -1,6 +1,6 @@
 namespace Warehouse.Api.ExceptionHandling;
 
-// Obsługuję część odpowiedzialną za magazynów.
+// Przerywam obsługę żądania, gdy klient anuluje połączenie.
 public sealed class RequestAbortedCancellationMiddleware
 {
     private readonly RequestDelegate _next;
@@ -11,7 +11,7 @@ public sealed class RequestAbortedCancellationMiddleware
         _next = next;
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące systemu magazynowego.
     public async Task InvokeAsync(HttpContext context)
     {
         try

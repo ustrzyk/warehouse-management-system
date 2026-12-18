@@ -1,5 +1,5 @@
 
-// Obsługuję część aplikacji odpowiedzialną za wysyłek.
+// Opisuję dane dotyczące wysyłek.
 export type Shipment = {
   id: number
   number: string

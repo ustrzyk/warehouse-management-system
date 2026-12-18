@@ -19,14 +19,14 @@ import {
 
 import type { AuthSession } from '../types/auth'
 
-// Obsługuję część aplikacji odpowiedzialną za użytkowników i dostępu.
+// Opisuję dane dotyczące użytkowników i bezpieczeństwa.
 type SignedOutState = {
   status: 'signed-out'
   notice?: string
   email?: string
 }
 
-// Obsługuję część aplikacji odpowiedzialną za użytkowników i dostępu.
+// Opisuję dane dotyczące użytkowników i bezpieczeństwa.
 type AuthState =
   | { status: 'loading' }
   | SignedOutState
@@ -51,7 +51,7 @@ const PASSWORD_CHANGED_NOTICE =
   'Hasło zostało zmienione. ' +
   'Zaloguj się ponownie, używając nowego hasła.'
 
-// Obsługuję część aplikacji odpowiedzialną za użytkowników i dostępu.
+// Opisuję dane dotyczące użytkowników i bezpieczeństwa.
 export type SessionVerificationState =
   | { status: 'idle' }
   | { status: 'checking' }
@@ -387,7 +387,7 @@ export function useAuthSession() {
     [expireSession, invalidateSession, isCurrent],
   )
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Odtwarzam zapisaną sesję po uruchomieniu aplikacji.
   useEffect(() => {
     void restoreSession()
 
@@ -404,7 +404,7 @@ export function useAuthSession() {
       ? state.session
       : null
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Synchronizuję stan widoku po zmianie zależności.
   useEffect(() => {
     if (!session) {
       return
@@ -412,7 +412,7 @@ export function useAuthSession() {
 
     let timer: ReturnType<typeof setTimeout>
 
-    // Obsługuję użytkowników i dostępu.
+    // Obsługuję dane użytkowników i kontrolę dostępu.
     function checkExpiration() {
       clearTimeout(timer)
 
@@ -441,7 +441,7 @@ export function useAuthSession() {
     }
   }, [session, expireSession])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Synchronizuję stan widoku po zmianie zależności.
   useEffect(() => {
     if (!session) {
       return

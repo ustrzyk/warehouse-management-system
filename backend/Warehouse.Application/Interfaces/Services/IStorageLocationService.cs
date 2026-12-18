@@ -4,10 +4,10 @@ using Warehouse.Application.DTOs.StorageLocations;
 
 namespace Warehouse.Application.Interfaces.Services;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi lokalizacji składowania.
 public interface IStorageLocationService
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla lokalizacji składowania.
     Task<PagedResult<StorageLocationDto>> GetPageAsync(
         StorageLocationListQuery query,
         CancellationToken cancellationToken);
@@ -17,7 +17,7 @@ public interface IStorageLocationService
         int id,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący lokalizacji składowania.
     Task<StorageLocationDto> CreateAsync(
         CreateStorageLocationRequest request,
         CancellationToken cancellationToken);
@@ -28,7 +28,7 @@ public interface IStorageLocationService
         UpdateStorageLocationRequest request,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące lokalizacji składowania.
     Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken);

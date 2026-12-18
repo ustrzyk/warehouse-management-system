@@ -18,7 +18,7 @@ public class WarehouseService : IWarehouseService
         _repository = repository;
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla magazynów.
     public async Task<PagedResult<WarehouseDto>> GetPageAsync(
         WarehouseListQuery query,
         CancellationToken cancellationToken)
@@ -45,7 +45,7 @@ public class WarehouseService : IWarehouseService
         return warehouse is null ? null : MapToDto(warehouse);
     }
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący magazynów.
     public async Task<WarehouseDto> CreateAsync(
         CreateWarehouseRequest request,
         CancellationToken cancellationToken)
@@ -112,7 +112,7 @@ public class WarehouseService : IWarehouseService
         return MapToDto(warehouse);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące magazynów.
     public async Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken)

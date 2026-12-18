@@ -39,7 +39,7 @@ type Props = {
   onSessionInvalid: () => void
 }
 
-// Obsługuję część aplikacji odpowiedzialną za magazynów.
+// Opisuję dane dotyczące magazynów.
 type LookupState =
   | { status: 'loading' }
   | {
@@ -69,13 +69,13 @@ export default function WarehouseLookupPanel({
   const invalidSessionRef =
     useRef(onSessionInvalid)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Utrzymuję aktualną obsługę wygaśnięcia sesji.
   useEffect(() => {
     invalidSessionRef.current =
       onSessionInvalid
   }, [onSessionInvalid])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Utrzymuję aktualną obsługę wygaśnięcia sesji.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -83,7 +83,7 @@ export default function WarehouseLookupPanel({
       status: 'loading',
     })
 
-    // Pobieram magazynów.
+    // Pobieram dane dotyczące magazynów.
     async function load() {
       try {
         const result =

@@ -5,10 +5,10 @@ import {
   useRef,
 } from 'react'
 
-// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
+// Opisuję dane dotyczące systemu magazynowego.
 export type BackInterceptor = () => void
 
-// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
+// Opisuję dane dotyczące systemu magazynowego.
 export type RegisterBackInterceptor = (
   interceptor: BackInterceptor,
 ) => () => void
@@ -32,12 +32,12 @@ export function useBackInterceptor(
 
   const onBackRef = useRef(onBack)
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Synchronizuję stan widoku po zmianie zależności.
   useEffect(() => {
     onBackRef.current = onBack
   }, [onBack])
 
-  // Odświeżam dane po zmianie parametrów widoku.
+  // Synchronizuję stan widoku po zmianie zależności.
   useEffect(() => {
     if (!enabled || !register) {
       return

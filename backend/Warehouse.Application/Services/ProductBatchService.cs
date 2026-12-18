@@ -8,7 +8,7 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Services;
 
-// Obsługuję reguły biznesowe magazynów.
+// Obsługuję reguły biznesowe partii produktów.
 public class ProductBatchService : IProductBatchService
 {
     private readonly IProductBatchRepository _repository;
@@ -19,7 +19,7 @@ public class ProductBatchService : IProductBatchService
         _repository = repository;
     }
 
-    // Pobieram dane.
+    // Pobieram stronę wyników dla partii produktów.
     public async Task<PagedResult<ProductBatchDto>> GetPageAsync(
         ProductBatchListQuery query,
         CancellationToken cancellationToken)
@@ -46,7 +46,7 @@ public class ProductBatchService : IProductBatchService
         return batch is null ? null : MapToDto(batch);
     }
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący partii produktów.
     public async Task<ProductBatchDto> CreateAsync(
         CreateProductBatchRequest request,
         CancellationToken cancellationToken)
@@ -147,7 +147,7 @@ public class ProductBatchService : IProductBatchService
         return updated is null ? null : MapToDto(updated);
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące partii produktów.
     public async Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken)

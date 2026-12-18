@@ -4,10 +4,10 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Interfaces.Repositories;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi partii produktów.
 public interface IProductBatchRepository
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla partii produktów.
     Task<(IReadOnlyList<ProductBatch> Items, int TotalCount)>
         GetPageAsync(
             ProductBatchListQuery query,
@@ -35,12 +35,12 @@ public interface IProductBatchRepository
         int? excludeId,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Dodaję nowy wpis do zapisu.
     Task AddAsync(
         ProductBatch batch,
         CancellationToken cancellationToken);
 
-    // Zapisuję dane.
+    // Zapisuję zmiany w bazie danych.
     Task SaveChangesAsync(
         CancellationToken cancellationToken);
 }

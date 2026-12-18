@@ -4,10 +4,10 @@ using Warehouse.Application.DTOs.Shipments;
 
 namespace Warehouse.Application.Interfaces.Services;
 
-// Definiuję operacje potrzebne do obsługi magazynów.
+// Definiuję operacje do obsługi wysyłek.
 public interface IShipmentService
 {
-    // Pobieram dane.
+    // Pobieram stronę wyników dla wysyłek.
     Task<PagedResult<ShipmentDto>> GetPageAsync(
         ShipmentListQuery query,
         CancellationToken cancellationToken);
@@ -22,13 +22,13 @@ public interface IShipmentService
         int orderId,
         CancellationToken cancellationToken);
 
-    // Tworzę dane.
+    // Tworzę nowy wpis dotyczący wysyłek.
     Task<ShipmentDto> CreateAsync(
         CreateShipmentRequest request,
         string performedByUserId,
         CancellationToken cancellationToken);
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące wysyłek.
     Task<ShipmentDto?> DispatchAsync(
         int id,
         string performedByUserId,

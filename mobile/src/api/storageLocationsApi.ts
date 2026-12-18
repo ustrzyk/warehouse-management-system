@@ -17,7 +17,7 @@ import type {
   StorageLocationListQuery,
 } from '../types/storageLocations'
 
-// Sprawdzam warunki dla: lokalizacji.
+// Sprawdzam wymagane warunki w procesie lokalizacji.
 function isValidId(id: number): boolean {
   return (
     Number.isInteger(id) &&

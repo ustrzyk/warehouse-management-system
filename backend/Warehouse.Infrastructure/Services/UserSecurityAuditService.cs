@@ -6,7 +6,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Services;
 
-// Obsługuję reguły biznesowe magazynów.
+// Obsługuję reguły biznesowe zdarzeń bezpieczeństwa.
 public sealed class UserSecurityAuditService
     : IUserSecurityAuditService
 {
@@ -23,7 +23,7 @@ public sealed class UserSecurityAuditService
         _logger = logger;
     }
 
-    // Obsługuję dane.
+    // Przetwarzam dane dotyczące zdarzeń bezpieczeństwa.
     public async Task RecordAsync(
         UserAuditEvent auditEvent)
     {
