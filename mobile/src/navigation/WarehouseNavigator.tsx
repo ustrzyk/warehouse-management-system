@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
 } from 'react'
 
@@ -45,6 +46,15 @@ import ProductsScreen
   from '../screens/ProductsScreen'
 
 import {
+  BackInterceptorContext,
+} from './backInterceptor'
+
+import type {
+  BackInterceptor,
+  RegisterBackInterceptor,
+} from './backInterceptor'
+
+import {
   canAccessWarehouse,
   routeTitles,
 } from './routes'
@@ -67,6 +77,7 @@ type Props = {
   session: AuthSession
   onChangePassword: () => void
   onLogout: () => void
+  onSessionInvalid: () => void
 }
 
 type Tab = {
@@ -97,9 +108,31 @@ export default function WarehouseNavigator({
   session,
   onChangePassword,
   onLogout,
+  onSessionInvalid,
 }: Props) {
   const [route, setRoute] =
     useState<WarehouseRoute>('dashboard')
+
+  const backInterceptorsRef =
+    useRef<BackInterceptor[]>([])
+
+  const registerBackInterceptor =
+    useCallback<RegisterBackInterceptor>(
+      interceptor => {
+        backInterceptorsRef.current = [
+          ...backInterceptorsRef.current,
+          interceptor,
+        ]
+
+        return () => {
+          backInterceptorsRef.current =
+            backInterceptorsRef.current.filter(
+              item => item !== interceptor,
+            )
+        }
+      },
+      [],
+    )
 
   const [lookupTarget, setLookupTarget] =
     useState<WarehouseLookupTarget | null>(
@@ -175,6 +208,16 @@ export default function WarehouseNavigator({
       BackHandler.addEventListener(
         'hardwareBackPress',
         () => {
+          const interceptors =
+            backInterceptorsRef.current
+
+          if (interceptors.length > 0) {
+            interceptors[
+              interceptors.length - 1
+            ]()
+            return true
+          }
+
           if (activeRoute === 'dashboard') {
             return false
           }
@@ -204,7 +247,7 @@ export default function WarehouseNavigator({
           <ScannerScreen
             token={session.accessToken}
             onOpenResult={openLookupResult}
-            onSessionInvalid={onLogout}
+            onSessionInvalid={onSessionInvalid}
           />
         )
 
@@ -212,7 +255,7 @@ export default function WarehouseNavigator({
         return (
           <GoodsReceiptsScreen
             token={session.accessToken}
-            onSessionInvalid={onLogout}
+            onSessionInvalid={onSessionInvalid}
           />
         )
 
@@ -220,7 +263,7 @@ export default function WarehouseNavigator({
         return (
           <PutawayScreen
             token={session.accessToken}
-            onSessionInvalid={onLogout}
+            onSessionInvalid={onSessionInvalid}
           />
         )
 
@@ -228,7 +271,7 @@ export default function WarehouseNavigator({
         return (
           <MovementsScreen
             token={session.accessToken}
-            onSessionInvalid={onLogout}
+            onSessionInvalid={onSessionInvalid}
           />
         )
 
@@ -237,7 +280,7 @@ export default function WarehouseNavigator({
           <PickingModuleScreen
             key={session.user.id}
             session={session}
-            onSessionInvalid={onLogout}
+            onSessionInvalid={onSessionInvalid}
           />
         )
 
@@ -245,7 +288,7 @@ export default function WarehouseNavigator({
         return (
           <StockModuleScreen
             token={session.accessToken}
-            onSessionInvalid={onLogout}
+            onSessionInvalid={onSessionInvalid}
           />
         )
 
@@ -264,7 +307,7 @@ export default function WarehouseNavigator({
                 : 'units-list'
             }
             token={session.accessToken}
-            onSessionInvalid={onLogout}
+            onSessionInvalid={onSessionInvalid}
             initialId={target?.id}
             initialCode={target?.code}
           />
@@ -286,7 +329,7 @@ export default function WarehouseNavigator({
                 : 'products-list'
             }
             token={session.accessToken}
-            onSessionInvalid={onLogout}
+            onSessionInvalid={onSessionInvalid}
             initialId={target?.id}
             initialCode={target?.code}
           />
@@ -338,7 +381,11 @@ export default function WarehouseNavigator({
       )}
 
       <View style={styles.content}>
-        {renderScreen()}
+        <BackInterceptorContext
+          value={registerBackInterceptor}
+        >
+          {renderScreen()}
+        </BackInterceptorContext>
       </View>
 
       <View style={styles.bottomBar}>

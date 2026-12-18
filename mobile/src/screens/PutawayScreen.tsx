@@ -592,9 +592,11 @@ export default function PutawayScreen({
                   autoCorrect={false}
                   maxLength={100}
                   returnKeyType="search"
-                  onSubmitEditing={() => {
+                  onSubmitEditing={event => {
                     if (!locked) {
-                      searchPallet(palletCode)
+                      searchPallet(
+                        event.nativeEvent.text,
+                      )
                     }
                   }}
                 />
@@ -778,9 +780,11 @@ export default function PutawayScreen({
                     autoCorrect={false}
                     maxLength={100}
                     returnKeyType="search"
-                    onSubmitEditing={() => {
+                    onSubmitEditing={event => {
                       if (!locked) {
-                        searchLocation(locationCode)
+                        searchLocation(
+                          event.nativeEvent.text,
+                        )
                       }
                     }}
                   />

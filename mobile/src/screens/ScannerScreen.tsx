@@ -85,8 +85,8 @@ export default function ScannerScreen({
     setCameraOpen(true)
   }
 
-  function handleManualCode() {
-    const code = normalizeBarcode(manualCode)
+  function handleManualCode(value: string) {
+    const code = normalizeBarcode(value)
 
     const validationError =
       validateBarcode(code)
@@ -252,7 +252,11 @@ export default function ScannerScreen({
             autoCorrect={false}
             maxLength={MAX_BARCODE_LENGTH}
             returnKeyType="go"
-            onSubmitEditing={handleManualCode}
+            onSubmitEditing={event => {
+              handleManualCode(
+                event.nativeEvent.text,
+              )
+            }}
           />
 
           {!!errorMessage && (
@@ -266,7 +270,9 @@ export default function ScannerScreen({
 
           <Pressable
             accessibilityRole="button"
-            onPress={handleManualCode}
+            onPress={() => {
+              handleManualCode(manualCode)
+            }}
             style={styles.button}
           >
             <Text style={styles.buttonText}>

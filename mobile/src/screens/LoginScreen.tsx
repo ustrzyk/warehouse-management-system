@@ -30,15 +30,22 @@ import { colors } from '../theme/colors'
 
 type Props = {
   onLogin: (session: AuthSession) => Promise<void>
+  notice?: string
+  initialEmail?: string
 }
 
 export default function LoginScreen({
   onLogin,
+  notice,
+  initialEmail = '',
 }: Props) {
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(initialEmail)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] =
     useState(false)
+
+  const [noticeMessage, setNoticeMessage] =
+    useState(notice ?? '')
 
   const [isLoading, setIsLoading] =
     useState(false)
@@ -58,12 +65,15 @@ export default function LoginScreen({
     }
   }, [])
 
-  async function handleLogin() {
+  async function handleLogin(
+    passwordValue: string,
+  ) {
     if (requestRef.current) {
       return
     }
 
     setErrorMessage('')
+    setNoticeMessage('')
 
     const normalizedEmail = email.trim()
 
@@ -77,7 +87,7 @@ export default function LoginScreen({
       return
     }
 
-    if (!password) {
+    if (!passwordValue) {
       setErrorMessage('Wprowadź hasło.')
       return
     }
@@ -92,7 +102,7 @@ export default function LoginScreen({
       const session = await login(
         {
           email: normalizedEmail,
-          password,
+          password: passwordValue,
         },
         controller.signal,
       )
@@ -185,6 +195,17 @@ export default function LoginScreen({
             Wprowadź dane swojego konta.
           </Text>
 
+          {!!noticeMessage && (
+            <View style={styles.noticeBox}>
+              <Text
+                accessibilityLiveRegion="polite"
+                style={styles.noticeText}
+              >
+                {noticeMessage}
+              </Text>
+            </View>
+          )}
+
           <Text style={styles.label}>
             Adres e-mail
           </Text>
@@ -227,7 +248,11 @@ export default function LoginScreen({
               maxLength={128}
               editable={!isLoading}
               returnKeyType="go"
-              onSubmitEditing={handleLogin}
+              onSubmitEditing={event => {
+                void handleLogin(
+                  event.nativeEvent.text,
+                )
+              }}
             />
 
             <Pressable
@@ -266,7 +291,9 @@ export default function LoginScreen({
               busy: isLoading,
             }}
             disabled={isLoading}
-            onPress={handleLogin}
+            onPress={() => {
+              void handleLogin(password)
+            }}
             style={({ pressed }) => [
               styles.button,
               pressed && styles.buttonPressed,

@@ -44,6 +44,8 @@ import {
 
 import { colors } from '../theme/colors'
 
+import { useBackInterceptor } from '../navigation/backInterceptor'
+
 import { styles }
   from '../styles/GoodsReceiptCreateForm.styles'
 
@@ -92,6 +94,12 @@ export default function GoodsReceiptCreateForm({
 
   const saveRef =
     useRef<AbortController | null>(null)
+
+  useBackInterceptor(true, () => {
+    if (!isSaving) {
+      onCancel()
+    }
+  })
 
   const invalidSessionRef =
     useRef(onSessionInvalid)

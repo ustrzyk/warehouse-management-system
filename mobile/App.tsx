@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
+
+import { View } from 'react-native'
 
 import { StatusBar } from 'expo-status-bar'
 
@@ -23,14 +25,20 @@ import type {
   AuthSession,
 } from './src/types/auth'
 
+import { styles } from './src/styles/App.styles'
+
 type AuthenticatedScreenProps = {
   session: AuthSession
   onLogout: () => Promise<void>
+  onPasswordChanged: () => Promise<void>
+  onSessionInvalid: () => Promise<void>
 }
 
 function AuthenticatedScreen({
   session,
   onLogout,
+  onPasswordChanged,
+  onSessionInvalid,
 }: AuthenticatedScreenProps) {
   const [
     showChangePassword,
@@ -40,38 +48,55 @@ function AuthenticatedScreen({
   const passwordChangeRequired =
     session.user.mustChangePassword
 
-  if (
-    passwordChangeRequired ||
-    showChangePassword
-  ) {
-    return (
-      <ChangePasswordScreen
-        session={session}
-        required={passwordChangeRequired}
-        onPasswordChanged={onLogout}
-        onSessionInvalid={onLogout}
-        onCancel={() => {
-          if (!passwordChangeRequired) {
-            setShowChangePassword(false)
-          }
-        }}
-        onLogout={() => {
-          void onLogout()
-        }}
-      />
-    )
-  }
+  const closeChangePassword = useCallback(() => {
+    if (!passwordChangeRequired) {
+      setShowChangePassword(false)
+    }
+  }, [passwordChangeRequired])
 
-  return (
-    <WarehouseNavigator
+  const changePasswordScreen = (
+    <ChangePasswordScreen
       session={session}
-      onChangePassword={() => {
-        setShowChangePassword(true)
-      }}
+      required={passwordChangeRequired}
+      onPasswordChanged={onPasswordChanged}
+      onSessionInvalid={onSessionInvalid}
+      onCancel={closeChangePassword}
       onLogout={() => {
         void onLogout()
       }}
     />
+  )
+
+  if (passwordChangeRequired) {
+    return changePasswordScreen
+  }
+
+  // The navigator stays mounted so cancelling returns to the screen
+  // the password change was opened from.
+  return (
+    <View style={styles.root}>
+      <View
+        style={[
+          styles.root,
+          showChangePassword && styles.hidden,
+        ]}
+      >
+        <WarehouseNavigator
+          session={session}
+          onChangePassword={() => {
+            setShowChangePassword(true)
+          }}
+          onLogout={() => {
+            void onLogout()
+          }}
+          onSessionInvalid={() => {
+            void onSessionInvalid()
+          }}
+        />
+      </View>
+
+      {showChangePassword && changePasswordScreen}
+    </View>
   )
 }
 
@@ -80,6 +105,8 @@ export default function App() {
     state,
     signIn,
     signOut,
+    invalidateSession,
+    completePasswordChange,
     restoreSession,
     verification,
     retryVerification,
@@ -118,6 +145,16 @@ export default function App() {
               key={state.session.user.id}
               session={state.session}
               onLogout={signOut}
+              onPasswordChanged={() =>
+                completePasswordChange(
+                  state.session.user.email,
+                )
+              }
+              onSessionInvalid={() =>
+                invalidateSession(
+                  state.session.user.email,
+                )
+              }
             />
 
             <SessionVerificationModal
@@ -134,6 +171,8 @@ export default function App() {
         return (
           <LoginScreen
             onLogin={signIn}
+            notice={state.notice}
+            initialEmail={state.email}
           />
         )
     }

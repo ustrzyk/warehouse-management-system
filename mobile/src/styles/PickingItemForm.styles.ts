@@ -218,6 +218,12 @@ export const styles = StyleSheet.create({
     lineHeight: 20,
   },
 
+  submitHint: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: '#92400e',
+  },
+
   disabled: {
     opacity: 0.45,
   },

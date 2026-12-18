@@ -19,9 +19,15 @@ import {
 
 import type { AuthSession } from '../types/auth'
 
+type SignedOutState = {
+  status: 'signed-out'
+  notice?: string
+  email?: string
+}
+
 type AuthState =
   | { status: 'loading' }
-  | { status: 'signed-out' }
+  | SignedOutState
   | {
       status: 'signed-in'
       session: AuthSession
@@ -31,6 +37,17 @@ type AuthState =
       message: string
       action: 'restore' | 'logout'
     }
+
+const SESSION_EXPIRED_NOTICE =
+  'Sesja wygasła. Zaloguj się ponownie.'
+
+const SESSION_INVALID_NOTICE =
+  'Sesja wygasła lub została unieważniona. ' +
+  'Zaloguj się ponownie.'
+
+const PASSWORD_CHANGED_NOTICE =
+  'Hasło zostało zmienione. ' +
+  'Zaloguj się ponownie, używając nowego hasła.'
 
 export type SessionVerificationState =
   | { status: 'idle' }
@@ -97,7 +114,11 @@ export function useAuthSession() {
     [],
   )
 
-  const signOut = useCallback(async () => {
+  const endSession = useCallback(async (
+    signedOut: SignedOutState = {
+      status: 'signed-out',
+    },
+  ) => {
     const { id } = beginOperation()
 
     setState({ status: 'loading' })
@@ -106,7 +127,7 @@ export function useAuthSession() {
       await withStorage(removeSession)
 
       if (isCurrent(id)) {
-        setState({ status: 'signed-out' })
+        setState(signedOut)
       }
     } catch {
       if (isCurrent(id)) {
@@ -120,6 +141,42 @@ export function useAuthSession() {
       }
     }
   }, [beginOperation, isCurrent, withStorage])
+
+  const signOut = useCallback(
+    () => endSession(),
+    [endSession],
+  )
+
+  const expireSession = useCallback(
+    (
+      email?: string,
+      notice = SESSION_EXPIRED_NOTICE,
+    ) =>
+      endSession({
+        status: 'signed-out',
+        notice,
+        email,
+      }),
+    [endSession],
+  )
+
+  const invalidateSession = useCallback(
+    (email?: string) =>
+      expireSession(
+        email,
+        SESSION_INVALID_NOTICE,
+      ),
+    [expireSession],
+  )
+
+  const completePasswordChange = useCallback(
+    (email: string) =>
+      expireSession(
+        email,
+        PASSWORD_CHANGED_NOTICE,
+      ),
+    [expireSession],
+  )
 
   const restoreSession = useCallback(async () => {
     const { id, controller } = beginOperation()
@@ -148,7 +205,7 @@ export function useAuthSession() {
       }
 
       if (isSessionExpired(stored.expiresAtUtc)) {
-        await signOut()
+        await expireSession(user.email)
         return
       }
 
@@ -172,7 +229,7 @@ export function useAuthSession() {
           error.status === 403
         )
       ) {
-        await signOut()
+        await invalidateSession()
         return
       }
 
@@ -186,8 +243,9 @@ export function useAuthSession() {
     }
   }, [
     beginOperation,
+    expireSession,
+    invalidateSession,
     isCurrent,
-    signOut,
     withStorage,
   ])
 
@@ -208,7 +266,7 @@ export function useAuthSession() {
       }
 
       if (isSessionExpired(session.expiresAtUtc)) {
-        await signOut()
+        await expireSession(session.user.email)
         return
       }
 
@@ -219,8 +277,8 @@ export function useAuthSession() {
     },
     [
       beginOperation,
+      expireSession,
       isCurrent,
-      signOut,
       withStorage,
     ],
   )
@@ -232,7 +290,7 @@ export function useAuthSession() {
       }
 
       if (isSessionExpired(session.expiresAtUtc)) {
-        await signOut()
+        await expireSession(session.user.email)
         return
       }
 
@@ -261,11 +319,13 @@ export function useAuthSession() {
           return
         }
 
-        if (
-          user.id !== session.user.id ||
-          isSessionExpired(session.expiresAtUtc)
-        ) {
-          await signOut()
+        if (user.id !== session.user.id) {
+          await invalidateSession()
+          return
+        }
+
+        if (isSessionExpired(session.expiresAtUtc)) {
+          await expireSession(session.user.email)
           return
         }
 
@@ -300,7 +360,9 @@ export function useAuthSession() {
             error.status === 403
           )
         ) {
-          await signOut()
+          await invalidateSession(
+            session.user.email,
+          )
           return
         }
 
@@ -317,7 +379,7 @@ export function useAuthSession() {
         }
       }
     },
-    [isCurrent, signOut],
+    [expireSession, invalidateSession, isCurrent],
   )
 
   useEffect(() => {
@@ -354,7 +416,7 @@ export function useAuthSession() {
         !Number.isFinite(remaining) ||
         remaining <= 0
       ) {
-        void signOut()
+        void expireSession(session!.user.email)
         return
       }
 
@@ -369,7 +431,7 @@ export function useAuthSession() {
     return () => {
       clearTimeout(timer)
     }
-  }, [session, signOut])
+  }, [session, expireSession])
 
   useEffect(() => {
     if (!session) {
@@ -401,6 +463,8 @@ export function useAuthSession() {
     verification,
     signIn,
     signOut,
+    invalidateSession,
+    completePasswordChange,
     restoreSession,
     retryVerification,
   }

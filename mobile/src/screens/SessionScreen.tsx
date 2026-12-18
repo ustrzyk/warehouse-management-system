@@ -93,8 +93,9 @@ export default function SessionScreen({
 
         <Text style={styles.description}>
           Sesja została zweryfikowana
-          przez serwer. Moduły magazynowe
-          zostaną dodane w kolejnych etapach.
+          przez serwer. Po jej wygaśnięciu
+          aplikacja poprosi o ponowne
+          zalogowanie.
         </Text>
 
         <Pressable

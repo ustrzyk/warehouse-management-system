@@ -52,6 +52,8 @@ import {
 
 import { parseUtcDate } from '../utils/utcDate'
 
+import { useBackInterceptor } from '../navigation/backInterceptor'
+
 import { styles } from '../styles/LogisticUnitsScreen.styles'
 import { colors } from '../theme/colors'
 
@@ -341,6 +343,11 @@ export default function LogisticUnitsScreen({
     }
   }
 
+  useBackInterceptor(
+    details !== null && result !== null,
+    returnToList,
+  )
+
   const totalPages = result
     ? Math.max(
         1,
@@ -390,8 +397,8 @@ export default function LogisticUnitsScreen({
               autoCorrect={false}
               autoCapitalize="none"
               returnKeyType="search"
-              onSubmitEditing={() => {
-                submitSearch(search)
+              onSubmitEditing={event => {
+                submitSearch(event.nativeEvent.text)
               }}
             />
 

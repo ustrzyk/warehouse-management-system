@@ -169,6 +169,12 @@ export const styles = StyleSheet.create({
     color: colors.danger,
   },
 
+  submitHint: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: '#92400e',
+  },
+
   footer: {
     fontSize: 12,
     lineHeight: 18,

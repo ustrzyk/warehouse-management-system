@@ -59,6 +59,8 @@ import {
   getLogisticUnitStatus,
 } from '../utils/logisticUnitStatus'
 
+import { useBackInterceptor } from '../navigation/backInterceptor'
+
 import { styles }
   from '../styles/GoodsReceiptsScreen.styles'
 import { colors } from '../theme/colors'
@@ -277,6 +279,20 @@ export default function GoodsReceiptsScreen({
     loadPage({})
   }
 
+  function returnToList() {
+    if (result) {
+      setView({ status: 'list' })
+    } else {
+      setSearch('')
+      loadPage({})
+    }
+  }
+
+  useBackInterceptor(
+    view.status === 'details',
+    returnToList,
+  )
+
   const currentPage = result?.page ?? 1
   const totalPages = result
     ? Math.ceil(result.totalCount / result.pageSize)
@@ -407,7 +423,9 @@ export default function GoodsReceiptsScreen({
               autoCorrect={false}
               autoCapitalize="none"
               returnKeyType="search"
-              onSubmitEditing={() => submitSearch(search)}
+              onSubmitEditing={event =>
+                submitSearch(event.nativeEvent.text)
+              }
             />
 
             {!!inputError && (
@@ -495,14 +513,7 @@ export default function GoodsReceiptsScreen({
       {view.status === 'details' && (
         <Pressable
           accessibilityRole="button"
-          onPress={() => {
-            if (result) {
-              setView({ status: 'list' })
-            } else {
-              setSearch('')
-              loadPage({})
-            }
-          }}
+          onPress={returnToList}
           style={styles.secondaryButton}
         >
           <Text style={styles.secondaryText}>

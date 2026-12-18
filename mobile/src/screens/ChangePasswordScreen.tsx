@@ -6,6 +6,7 @@ import {
 
 import {
   ActivityIndicator,
+  BackHandler,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -74,6 +75,28 @@ export default function ChangePasswordScreen({
       requestRef.current?.abort()
     }
   }, [])
+
+  useEffect(() => {
+    if (required) {
+      return
+    }
+
+    const subscription =
+      BackHandler.addEventListener(
+        'hardwareBackPress',
+        () => {
+          if (!isLoading) {
+            onCancel()
+          }
+
+          return true
+        },
+      )
+
+    return () => {
+      subscription.remove()
+    }
+  }, [required, isLoading, onCancel])
 
   const requirements =
     getPasswordRequirements(newPassword)

@@ -44,7 +44,10 @@ import type {
 import {
   normalizeBarcode,
   validateBarcode,
+  isSameEan,
 } from '../utils/barcodeValidation'
+
+import { useBackInterceptor } from '../navigation/backInterceptor'
 
 import { styles } from '../styles/ProductsScreen.styles'
 import { colors } from '../theme/colors'
@@ -215,7 +218,7 @@ export default function ProductsScreen({
             query.toUpperCase()
 
           const exactEan =
-            product.ean === query
+            isSameEan(product.ean, query)
 
           if (exactCode || exactEan) {
             const selected =
@@ -381,6 +384,11 @@ export default function ProductsScreen({
     }
   }
 
+  useBackInterceptor(
+    details !== null && result !== null,
+    returnToList,
+  )
+
   const totalPages = result
     ? Math.max(
         1,
@@ -435,8 +443,8 @@ export default function ProductsScreen({
               autoCorrect={false}
               autoCapitalize="none"
               returnKeyType="search"
-              onSubmitEditing={() => {
-                submitSearch(search)
+              onSubmitEditing={event => {
+                submitSearch(event.nativeEvent.text)
               }}
             />
 

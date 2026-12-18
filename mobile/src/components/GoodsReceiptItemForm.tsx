@@ -40,6 +40,7 @@ import type {
 import {
   normalizeBarcode,
   validateBarcode,
+  isSameEan,
 } from '../utils/barcodeValidation'
 
 import {
@@ -47,6 +48,8 @@ import {
 } from '../utils/quantityValidation'
 
 import { colors } from '../theme/colors'
+
+import { useBackInterceptor } from '../navigation/backInterceptor'
 
 import { styles }
   from '../styles/GoodsReceiptItemForm.styles'
@@ -113,6 +116,12 @@ export default function GoodsReceiptItemForm({
 
   const requestRef =
     useRef<AbortController | null>(null)
+
+  useBackInterceptor(true, () => {
+    if (!busy) {
+      onCancel()
+    }
+  })
 
   useEffect(() => {
     return () => {
@@ -305,7 +314,7 @@ export default function GoodsReceiptItemForm({
           (
             product.code.toUpperCase() ===
               code.toUpperCase() ||
-            product.ean === code
+            isSameEan(product.ean, code)
           )
         ) {
           await loadSelectedProduct(
@@ -470,6 +479,31 @@ export default function GoodsReceiptItemForm({
     parseQuantity(quantity) !== null &&
     receipt.status === 'Draft'
 
+  let submitHint = ''
+
+  if (
+    !locked &&
+    cameraMode === null &&
+    receipt.status === 'Draft'
+  ) {
+    if (selectedProduct === null) {
+      submitHint =
+        'Wybierz produkt, aby dodać pozycję.'
+    } else if (batchId === undefined) {
+      submitHint =
+        'Wybierz partię lub opcję Bez partii. ' +
+        'Wpisany numer partii zatwierdź ' +
+        'klawiszem Enter.'
+    } else if (!quantity.trim()) {
+      submitHint = 'Wprowadź ilość przyjmowaną.'
+    } else if (parseQuantity(quantity) === null) {
+      submitHint =
+        'Ilość musi być większa od zera ' +
+        'i mieć maksymalnie trzy miejsca ' +
+        'po przecinku.'
+    }
+  }
+
   const totalPages = products
     ? Math.ceil(
         products.totalCount /
@@ -527,8 +561,10 @@ export default function GoodsReceiptItemForm({
                 autoCapitalize="none"
                 returnKeyType="search"
                 maxLength={100}
-                onSubmitEditing={() => {
-                  searchProducts(search)
+                onSubmitEditing={event => {
+                  searchProducts(
+                    event.nativeEvent.text,
+                  )
                 }}
               />
 
@@ -755,8 +791,10 @@ export default function GoodsReceiptItemForm({
                     autoCorrect={false}
                     maxLength={100}
                     returnKeyType="search"
-                    onSubmitEditing={() => {
-                      findBatch(batchSearch)
+                    onSubmitEditing={event => {
+                      findBatch(
+                        event.nativeEvent.text,
+                      )
                     }}
                   />
 
@@ -881,6 +919,15 @@ export default function GoodsReceiptItemForm({
             {errorMessage}
           </Text>
         </View>
+      )}
+
+      {!!submitHint && !errorMessage && (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={styles.submitHint}
+        >
+          {submitHint}
+        </Text>
       )}
 
       <Pressable

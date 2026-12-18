@@ -63,6 +63,8 @@ import { parseUtcDate } from '../utils/utcDate'
 
 import { colors } from '../theme/colors'
 
+import { useBackInterceptor } from '../navigation/backInterceptor'
+
 import { styles }
   from '../styles/PickingScreen.styles'
 
@@ -381,6 +383,11 @@ export default function PickingScreen({
     })
   }
 
+  useBackInterceptor(
+    view.status === 'details',
+    returnToList,
+  )
+
   const currentPage =
     result?.page ?? 1
 
@@ -479,8 +486,8 @@ export default function PickingScreen({
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="search"
-                onSubmitEditing={() => {
-                  submitSearch(search)
+                onSubmitEditing={event => {
+                  submitSearch(event.nativeEvent.text)
                 }}
               />
 

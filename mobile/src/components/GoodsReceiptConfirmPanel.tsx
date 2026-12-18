@@ -24,6 +24,8 @@ import type {
 
 import { colors } from '../theme/colors'
 
+import { useBackInterceptor } from '../navigation/backInterceptor'
+
 import { styles }
   from '../styles/GoodsReceiptConfirmPanel.styles'
 
@@ -63,6 +65,12 @@ export default function GoodsReceiptConfirmPanel({
 
   const requestRef =
     useRef<AbortController | null>(null)
+
+  useBackInterceptor(true, () => {
+    if (!isSaving) {
+      onCancel()
+    }
+  })
 
   useEffect(() => {
     return () => {

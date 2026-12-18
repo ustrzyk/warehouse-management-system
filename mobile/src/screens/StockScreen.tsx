@@ -58,6 +58,7 @@ import type {
 import {
   normalizeBarcode,
   validateBarcode,
+  isSameEan,
 } from '../utils/barcodeValidation'
 
 import { colors } from '../theme/colors'
@@ -392,7 +393,7 @@ export default function StockScreen({
           product =>
             product.code.toUpperCase() ===
               code.toUpperCase() ||
-            product.ean === code,
+            isSameEan(product.ean, code),
 
           controller.signal,
         )
@@ -589,9 +590,11 @@ export default function StockScreen({
               autoCorrect={false}
               maxLength={100}
               returnKeyType="search"
-              onSubmitEditing={() => {
+              onSubmitEditing={event => {
                 if (!locked) {
-                  applyFilters()
+                  applyFilters(
+                    event.nativeEvent.text,
+                  )
                 }
               }}
             />

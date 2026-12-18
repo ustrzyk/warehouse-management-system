@@ -1,9 +1,11 @@
 import {
+  useEffect,
   useRef,
   useState,
 } from 'react'
 
 import {
+  AppState,
   Linking,
   Pressable,
   StyleSheet,
@@ -32,6 +34,8 @@ import type {
 
 import { styles } from '../styles/BarcodeScanner.styles'
 
+import { useBackInterceptor } from '../navigation/backInterceptor'
+
 type Props = {
   onScan: (result: ScanResult) => void
   onCancel: () => void
@@ -56,8 +60,29 @@ export default function BarcodeScanner({
   onScan,
   onCancel,
 }: Props) {
-  const [permission, requestPermission] =
-    useCameraPermissions()
+  const [
+    permission,
+    requestPermission,
+    getPermission,
+  ] = useCameraPermissions()
+
+  useEffect(() => {
+    const subscription =
+      AppState.addEventListener(
+        'change',
+        state => {
+          if (state === 'active') {
+            getPermission().catch(() => {
+              // Keep the last known permission state.
+            })
+          }
+        },
+      )
+
+    return () => {
+      subscription.remove()
+    }
+  }, [getPermission])
 
   const [torchEnabled, setTorchEnabled] =
     useState(false)
@@ -75,6 +100,8 @@ export default function BarcodeScanner({
     useState(false)
 
   const scanLockRef = useRef(false)
+
+  useBackInterceptor(true, onCancel)
 
   async function handlePermission() {
     if (isRequesting) {

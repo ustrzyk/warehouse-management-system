@@ -62,6 +62,7 @@ import type {
 import {
   normalizeBarcode,
   validateBarcode,
+  isSameEan,
 } from '../utils/barcodeValidation'
 
 import {
@@ -69,6 +70,8 @@ import {
 } from '../utils/quantityValidation'
 
 import { colors } from '../theme/colors'
+
+import { useBackInterceptor } from '../navigation/backInterceptor'
 
 import { styles }
   from '../styles/PickingItemForm.styles'
@@ -146,6 +149,23 @@ export default function PickingItemForm({
 
   const pendingRef =
     useRef<CreatePickingRequest | null>(null)
+
+  // Mirrors the "Anuluj" button, including its
+  // disabled state while a pick is unconfirmed.
+  useBackInterceptor(true, () => {
+    if (
+      busy ||
+      (pending !== null && !requiresRefresh)
+    ) {
+      return
+    }
+
+    if (pendingRef.current) {
+      onRecoveryRequired()
+    } else {
+      onCancel()
+    }
+  })
 
   useEffect(() => {
     return () => {
@@ -440,7 +460,7 @@ export default function PickingItemForm({
     const matches =
       product.code.toUpperCase() ===
         code.toUpperCase() ||
-      product.ean === code
+      isSameEan(product.ean, code)
 
     if (!matches) {
       setErrorMessage(
@@ -493,6 +513,32 @@ export default function PickingItemForm({
     selectedItem !== null &&
     amount !== null &&
     amount <= maximumQuantity
+
+  let submitHint = ''
+
+  if (
+    !locked &&
+    cameraMode === null &&
+    order.status === 'Released' &&
+    productVerified &&
+    selectedItem !== null
+  ) {
+    if (!quantity.trim()) {
+      submitHint = 'Wprowadź ilość pobieraną.'
+    } else if (amount === null) {
+      submitHint =
+        'Ilość musi być większa od zera ' +
+        'i mieć maksymalnie trzy miejsca ' +
+        'po przecinku.'
+    } else if (
+      amount <= maximumQuantity &&
+      !accepted
+    ) {
+      submitHint =
+        'Zaznacz potwierdzenie fizycznego ' +
+        'pobrania towaru.'
+    }
+  }
 
   function sendRequest(
     request: CreatePickingRequest,
@@ -626,9 +672,11 @@ export default function PickingItemForm({
             autoCorrect={false}
             maxLength={100}
             returnKeyType="search"
-            onSubmitEditing={() => {
+            onSubmitEditing={event => {
               if (!locked) {
-                searchPallet(palletCode)
+                searchPallet(
+                  event.nativeEvent.text,
+                )
               }
             }}
           />
@@ -743,9 +791,11 @@ export default function PickingItemForm({
                 autoCorrect={false}
                 maxLength={100}
                 returnKeyType="done"
-                onSubmitEditing={() => {
+                onSubmitEditing={event => {
                   if (!locked) {
-                    verifyProduct(productCode)
+                    verifyProduct(
+                      event.nativeEvent.text,
+                    )
                   }
                 }}
               />
@@ -960,6 +1010,15 @@ export default function PickingItemForm({
               ilości produktu z tej palety.
             </Text>
           </Pressable>
+
+          {!!submitHint && !errorMessage && (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={styles.submitHint}
+            >
+              {submitHint}
+            </Text>
+          )}
 
           <Pressable
             accessibilityRole="button"

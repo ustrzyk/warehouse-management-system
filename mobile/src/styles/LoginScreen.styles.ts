@@ -160,6 +160,21 @@ export const styles = StyleSheet.create({
     color: colors.danger,
   },
 
+  noticeBox: {
+    padding: 12,
+    borderRadius: 8,
+    backgroundColor: '#fffbeb',
+    borderWidth: 1,
+    borderColor: '#fde68a',
+    marginBottom: 16,
+  },
+
+  noticeText: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: '#92400e',
+  },
+
   diagnostics: {
     width: '100%',
     maxWidth: 420,

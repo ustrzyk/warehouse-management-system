@@ -5,6 +5,7 @@ import { ApiError } from './apiError'
 import {
   normalizeBarcode,
   validateBarcode,
+  isSameEan,
 } from '../utils/barcodeValidation'
 
 import type { PagedResult } from '../types/common'
@@ -133,7 +134,7 @@ export async function lookupWarehouseCode(
         product =>
           product.code.toUpperCase() ===
             normalizedCode ||
-          product.ean === code,
+          isSameEan(product.ean, code),
 
         signal,
       ),
