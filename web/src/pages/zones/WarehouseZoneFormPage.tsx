@@ -14,6 +14,7 @@ import { getUserFacingErrorMessage,
 } from '../shared/goodsReceiptsApi'
 import './WarehouseZonesPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za magazynów.
 type Zone = {
   id: number
   warehouseId: number
@@ -23,6 +24,7 @@ type Zone = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku magazynów.
 type Props = {
   mode: 'create' | 'edit'
   token: string
@@ -30,6 +32,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Obsługuję magazyn.
 export default function WarehouseZoneFormPage({
   mode,
   token,
@@ -70,11 +73,13 @@ export default function WarehouseZoneFormPage({
 
   const mutationInProgress = useRef(false)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (mode !== 'create' || !canEditZones) return
 
     const controller = new AbortController()
 
+    // Pobieram magazyn.
     async function loadWarehouses() {
       setLoading(true)
       setError(null)
@@ -116,11 +121,13 @@ export default function WarehouseZoneFormPage({
     return () => controller.abort()
   }, [mode, canEditZones, token, reload, onUnauthorized])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (mode !== 'edit' || !validId || !canEditZones) return
 
     const controller = new AbortController()
 
+    // Pobieram strefę.
     async function loadZone() {
       setLoading(true)
       setError(null)
@@ -182,6 +189,7 @@ export default function WarehouseZoneFormPage({
     onUnauthorized,
   ])
 
+  // Obsługuję zdarzenie dotyczące: magazynów.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 

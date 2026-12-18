@@ -8,6 +8,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Pobieram i zapisuję dane magazynów.
 public class StockAvailabilityRepository
     : IStockAvailabilityRepository
 {
@@ -19,6 +20,7 @@ public class StockAvailabilityRepository
         _context = context;
     }
 
+    // Pobieram dane.
     public async Task<(
         IReadOnlyList<StockAvailabilityDto> Items,
         int TotalCount)> GetPageAsync(

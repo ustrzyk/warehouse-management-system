@@ -4,6 +4,7 @@ import { Link, useLocation, useParams } from 'react-router'
 import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import './ProductDetailsPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
 type ProductDetail = {
   id: number
   code: string
@@ -20,12 +21,14 @@ type ProductDetail = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku produktów i partii.
 type Props = {
   token: string
   canEditProducts: boolean
   onUnauthorized: () => void
 }
 
+// Obsługuję produkt.
 export default function ProductDetailsPage({
   token,
   canEditProducts,
@@ -50,11 +53,13 @@ export default function ProductDetailsPage({
     location.state as { notice?: string } | null
   )?.notice
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (!validId) return
 
     const controller = new AbortController()
 
+    // Pobieram produkt.
     async function loadProduct() {
       setLoading(true)
       setError(null)

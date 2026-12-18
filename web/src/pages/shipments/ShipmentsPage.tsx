@@ -9,6 +9,7 @@ import { getUserFacingErrorMessage,
 import type { Order } from '../orders/OrdersPage'
 import '../receipts/GoodsReceiptsPage.css'
 
+// Opisuję dane przekazywane do widoku wysyłek.
 type Props = {
   token: string
   canManageShipments: boolean
@@ -17,6 +18,7 @@ type Props = {
 
 const PAGE_SIZE = 8
 
+// Obsługuję wysyłkę.
 export default function ShipmentsPage({
   token,
   canManageShipments,
@@ -32,9 +34,11 @@ export default function ShipmentsPage({
   const [page, setPage] = useState(1)
   const [reload, setReload] = useState(0)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram zamówienie.
     async function loadOrders() {
       setLoading(true)
       setError(null)
@@ -95,12 +99,14 @@ export default function ShipmentsPage({
     return () => controller.abort()
   }, [token, filter, search, reload, onUnauthorized])
 
+  // Obsługuję wysyłek.
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearch(searchInput.trim())
     setPage(1)
   }
 
+  // Obsługuję wysyłek.
   function clearFilters() {
     setSearchInput('')
     setSearch('')

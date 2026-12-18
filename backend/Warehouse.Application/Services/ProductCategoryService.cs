@@ -8,6 +8,7 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe magazynów.
 public class ProductCategoryService : IProductCategoryService
 {
     private readonly IProductCategoryRepository _repository;
@@ -18,6 +19,7 @@ public class ProductCategoryService : IProductCategoryService
         _repository = repository;
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<ProductCategoryDto>> GetPageAsync(
         ProductCategoryListQuery query,
         CancellationToken cancellationToken)
@@ -34,6 +36,7 @@ public class ProductCategoryService : IProductCategoryService
             query.PageSize);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<ProductCategoryDto?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -45,6 +48,7 @@ public class ProductCategoryService : IProductCategoryService
         return category is null ? null : MapToDto(category);
     }
 
+    // Tworzę dane.
     public async Task<ProductCategoryDto> CreateAsync(
         CreateProductCategoryRequest request,
         CancellationToken cancellationToken)
@@ -71,6 +75,7 @@ public class ProductCategoryService : IProductCategoryService
         return MapToDto(category);
     }
 
+    // Aktualizuję dane.
     public async Task<ProductCategoryDto?> UpdateAsync(
         int id,
         UpdateProductCategoryRequest request,
@@ -104,6 +109,7 @@ public class ProductCategoryService : IProductCategoryService
         return MapToDto(category);
     }
 
+    // Obsługuję dane.
     public async Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken)

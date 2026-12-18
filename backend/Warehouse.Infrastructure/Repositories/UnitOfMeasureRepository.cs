@@ -8,6 +8,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Pobieram i zapisuję dane magazynów.
 public class UnitOfMeasureRepository : IUnitOfMeasureRepository
 {
     private readonly WarehouseDbContext _context;
@@ -17,6 +18,7 @@ public class UnitOfMeasureRepository : IUnitOfMeasureRepository
         _context = context;
     }
 
+    // Pobieram dane.
     public async Task<(
         IReadOnlyList<UnitOfMeasure> Items,
         int TotalCount)> GetPageAsync(
@@ -81,6 +83,7 @@ public class UnitOfMeasureRepository : IUnitOfMeasureRepository
         return (items, totalCount);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<UnitOfMeasure?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -91,6 +94,7 @@ public class UnitOfMeasureRepository : IUnitOfMeasureRepository
                 x => x.Id == id, cancellationToken);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<UnitOfMeasure?> GetTrackedByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -100,6 +104,7 @@ public class UnitOfMeasureRepository : IUnitOfMeasureRepository
                 x => x.Id == id, cancellationToken);
     }
 
+    // Obsługuję dane.
     public async Task<bool> CodeExistsAsync(
         string code,
         int? excludeId,
@@ -118,6 +123,7 @@ public class UnitOfMeasureRepository : IUnitOfMeasureRepository
         return await query.AnyAsync(cancellationToken);
     }
 
+    // Tworzę dane.
     public async Task AddAsync(
         UnitOfMeasure unit,
         CancellationToken cancellationToken)
@@ -126,6 +132,7 @@ public class UnitOfMeasureRepository : IUnitOfMeasureRepository
             unit, cancellationToken);
     }
 
+    // Zapisuję dane.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {

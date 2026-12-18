@@ -12,6 +12,7 @@ using Warehouse.Application.DTOs.LogisticUnitEvents;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe obsługi palet.
 public class LogisticUnitService : ILogisticUnitService
 {
     private readonly ILogisticUnitRepository _repository;
@@ -32,6 +33,7 @@ public class LogisticUnitService : ILogisticUnitService
         }
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<LogisticUnitDto>> GetPageAsync(
         LogisticUnitListQuery query,
         CancellationToken cancellationToken)
@@ -63,6 +65,7 @@ public class LogisticUnitService : ILogisticUnitService
             query.PageSize);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<LogisticUnitDto?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -75,6 +78,7 @@ public class LogisticUnitService : ILogisticUnitService
             : await MapWithOriginAsync(unit, cancellationToken);
     }
 
+    // Przekształcam dane: dane.
     private async Task<LogisticUnitDto> MapWithOriginAsync(
         LogisticUnit unit,
         CancellationToken cancellationToken)
@@ -93,6 +97,7 @@ public class LogisticUnitService : ILogisticUnitService
             fromReceipt ? warehouseId : null);
     }
 
+    // Tworzę dane.
     public async Task<LogisticUnitDto> CreateAsync(
         CreateLogisticUnitRequest request,
         string performedByUserId,
@@ -151,6 +156,7 @@ public class LogisticUnitService : ILogisticUnitService
     }
 
 
+    // Tworzę dane.
     public Task<LogisticUnitDto> CreateAsync(
         CreateLogisticUnitRequest request,
         CancellationToken cancellationToken)
@@ -161,6 +167,7 @@ public class LogisticUnitService : ILogisticUnitService
             cancellationToken);
     }
 
+    // Obsługuję dane.
     public Task<LogisticUnitDto?> StoreAsync(
         int id,
         StoreLogisticUnitRequest request,
@@ -173,6 +180,7 @@ public class LogisticUnitService : ILogisticUnitService
             cancellationToken);
     }
 
+    // Obsługuję dane.
     public Task<LogisticUnitMovementDto?> MoveAsync(
         int id,
         MoveLogisticUnitRequest request,
@@ -185,6 +193,7 @@ public class LogisticUnitService : ILogisticUnitService
             cancellationToken);
     }
 
+    // Obsługuję dane.
     public async Task<LogisticUnitDto?> StoreAsync(
         int id,
         StoreLogisticUnitRequest request,
@@ -252,6 +261,7 @@ public class LogisticUnitService : ILogisticUnitService
     }
 
 
+    // Obsługuję dane.
     public async Task<LogisticUnitMovementDto?> MoveAsync(
         int id,
         MoveLogisticUnitRequest request,
@@ -344,6 +354,7 @@ public class LogisticUnitService : ILogisticUnitService
             : MapMovementToDto(created);
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<LogisticUnitMovementDto>?>
         GetMovementsPageAsync(
             int id,
@@ -367,6 +378,7 @@ public class LogisticUnitService : ILogisticUnitService
             query.PageSize);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<LogisticUnitMovementDto?> GetMovementByIdAsync(
         int id,
         int movementId,
@@ -380,6 +392,7 @@ public class LogisticUnitService : ILogisticUnitService
             : MapMovementToDto(movement);
     }
 
+    // Pobieram raport.
     public async Task<
         PagedResult<LogisticUnitMovementReportItemDto>>
         GetMovementReportPageAsync(
@@ -399,6 +412,7 @@ public class LogisticUnitService : ILogisticUnitService
                 query.PageSize);
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<LogisticUnitEventDto>?>
         GetEventsPageAsync(
             int id,
@@ -425,6 +439,7 @@ public class LogisticUnitService : ILogisticUnitService
             query.PageSize);
     }
 
+    // Pobieram raport.
     public async Task<PagedResult<LogisticUnitEventDto>>
         GetEventReportPageAsync(
             LogisticUnitEventReportQuery query,

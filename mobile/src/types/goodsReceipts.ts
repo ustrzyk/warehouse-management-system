@@ -1,10 +1,12 @@
 import type { PaginationQuery } from './common'
 import type { LogisticUnit } from './logisticUnits'
 
+// Opisuję dane i operacje dotyczące przyjęć towaru.
 export type GoodsReceiptStatus =
   | 'Draft'
   | 'Received'
 
+// Opisuję dane i operacje dotyczące przyjęć towaru.
 export type GoodsReceipt = {
   id: number
   number: string
@@ -17,6 +19,7 @@ export type GoodsReceipt = {
   logisticUnitId: number | null
 }
 
+// Opisuję dane i operacje dotyczące przyjęć towaru.
 export type GoodsReceiptItem = {
   id: number
   goodsReceiptId: number
@@ -28,6 +31,7 @@ export type GoodsReceiptItem = {
   quantity: number
 }
 
+// Opisuję dane i operacje dotyczące przyjęć towaru.
 export type GoodsReceiptListQuery =
   PaginationQuery & {
     search?: string
@@ -35,18 +39,21 @@ export type GoodsReceiptListQuery =
     warehouseId?: number
   }
 
+// Opisuję dane i operacje dotyczące przyjęć towaru.
 export type GoodsReceiptDetails = {
   receipt: GoodsReceipt
   items: GoodsReceiptItem[]
   logisticUnit: LogisticUnit | null
 }
 
+// Opisuję dane używane w procesie przyjęć towaru.
 export type CreateGoodsReceiptRequest = {
   number: string
   warehouseId: number
   supplierName: string | null
 }
 
+// Opisuję dane używane w procesie przyjęć towaru.
 export type AddGoodsReceiptItemRequest = {
   productId: number
   productBatchId: number | null

@@ -4,6 +4,7 @@ import { Link, useLocation, useParams } from 'react-router'
 import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import './WarehousesPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za magazynów.
 type Warehouse = {
   id: number
   code: string
@@ -11,12 +12,14 @@ type Warehouse = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku magazynów.
 type Props = {
   token: string
   canEditWarehouses: boolean
   onUnauthorized: () => void
 }
 
+// Obsługuję magazyn.
 export default function WarehouseDetailsPage({
   token,
   canEditWarehouses,
@@ -41,11 +44,13 @@ export default function WarehouseDetailsPage({
     location.state as { notice?: string } | null
   )?.notice
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (!validId) return
 
     const controller = new AbortController()
 
+    // Pobieram magazyn.
     async function loadWarehouse() {
       setLoading(true)
       setError(null)

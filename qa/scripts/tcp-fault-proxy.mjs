@@ -13,6 +13,7 @@ let mode = 'pass'
 const connections = new Set()
 const stats = { accepted: 0, refused: 0, upBytes: 0, downBytes: 0, droppedDownBytes: 0 }
 
+// Obsługuję systemu magazynowego.
 function log(message) {
   console.log(`${new Date().toISOString()} ${message}`)
 }
@@ -46,6 +47,7 @@ const server = net.createServer(client => {
     client.write(chunk)
   })
 
+  // Obsługuję systemu magazynowego.
   const close = () => {
     connections.delete(entry)
     client.destroy()

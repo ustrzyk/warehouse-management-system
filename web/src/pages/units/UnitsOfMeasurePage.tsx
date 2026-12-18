@@ -8,6 +8,7 @@ import { getUserFacingErrorMessage,
 import '../products/ProductsPage.css'
 import '../products/ProductCreateForm.css'
 
+// Obsługuję część aplikacji odpowiedzialną za jednostek miary.
 type Unit = {
   id: number
   code: string
@@ -16,16 +17,19 @@ type Unit = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku jednostek miary.
 type Props = {
   token: string
   canEditUnits: boolean
   onUnauthorized: () => void
 }
 
+// Obsługuję część aplikacji odpowiedzialną za jednostek miary.
 type SortBy = 'code' | 'name' | 'symbol'
 
 const PAGE_SIZE = 8
 
+// Obsługuję jednostkę miary.
 export default function UnitsOfMeasurePage({
   token,
   canEditUnits,
@@ -53,13 +57,16 @@ export default function UnitsOfMeasurePage({
 
   const mutationInProgress = useRef(false)
 
+  // Odświeżam jednostek miary.
   function refresh() {
     setReload(current => current + 1)
   }
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram jednostkę miary.
     async function loadUnits() {
       setLoading(true)
       setError(null)
@@ -141,12 +148,14 @@ export default function UnitsOfMeasurePage({
     sortBy, descending, reload, onUnauthorized,
   ])
 
+  // Obsługuję jednostek miary.
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearch(searchInput.trim())
     setPage(1)
   }
 
+  // Obsługuję jednostek miary.
   function clearFilters() {
     setSearchInput('')
     setSearch('')
@@ -156,6 +165,7 @@ export default function UnitsOfMeasurePage({
     setPage(1)
   }
 
+  // Aktualizuję jednostek miary.
   async function toggleActive(unit: Unit) {
     if (
       !canEditUnits ||

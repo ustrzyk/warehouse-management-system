@@ -29,6 +29,7 @@ import type {
 import { styles } from '../styles/WarehouseLookupPanel.styles'
 import { colors } from '../theme/colors'
 
+// Opisuję dane przekazywane do widoku magazynów.
 type Props = {
   token: string
   code: string
@@ -38,6 +39,7 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Obsługuję część aplikacji odpowiedzialną za magazynów.
 type LookupState =
   | { status: 'loading' }
   | {
@@ -49,6 +51,7 @@ type LookupState =
       message: string
     }
 
+// Obsługuję magazyn.
 export default function WarehouseLookupPanel({
   token,
   code,
@@ -66,11 +69,13 @@ export default function WarehouseLookupPanel({
   const invalidSessionRef =
     useRef(onSessionInvalid)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     invalidSessionRef.current =
       onSessionInvalid
   }, [onSessionInvalid])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -78,6 +83,7 @@ export default function WarehouseLookupPanel({
       status: 'loading',
     })
 
+    // Pobieram magazynów.
     async function load() {
       try {
         const result =

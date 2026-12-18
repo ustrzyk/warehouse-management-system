@@ -10,10 +10,12 @@ import type {
 import { styles }
   from '../styles/StockPositionCard.styles'
 
+// Opisuję dane przekazywane do widoku stanów magazynowych.
 type Props = {
   position: StockPosition
 }
 
+// Obsługuję stan magazynowy.
 export default function StockPositionCard({
   position,
 }: Props) {

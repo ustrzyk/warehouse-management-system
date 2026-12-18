@@ -1,5 +1,6 @@
 import type { PaginationQuery } from './common'
 
+// Opisuję dane i operacje dotyczące produktów i partii.
 export type ProductBatch = {
   id: number
   productId: number
@@ -11,6 +12,7 @@ export type ProductBatch = {
   isActive: boolean
 }
 
+// Opisuję dane i operacje dotyczące produktów i partii.
 export type ProductBatchListQuery =
   PaginationQuery & {
     search?: string

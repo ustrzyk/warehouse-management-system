@@ -6,12 +6,14 @@ import type { Order } from '../orders/OrdersPage'
 import { validShipmentId, type Shipment } from './shipmentTypes'
 import '../receipts/GoodsReceiptsPage.css'
 
+// Opisuję dane przekazywane do widoku wysyłek.
 type Props = {
   token: string
   canManageShipments: boolean
   onUnauthorized: () => void
 }
 
+// Obsługuję wysyłkę.
 export default function ShipmentOrderPage({
   token,
   canManageShipments,
@@ -34,11 +36,13 @@ export default function ShipmentOrderPage({
   const [uncertainCreate, setUncertainCreate] = useState(false)
   const mutationInProgress = useRef(false)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (orderId === 0) return
 
     const controller = new AbortController()
 
+    // Pobieram wysyłek.
     async function load() {
       setLoading(true)
       setError(null)
@@ -124,6 +128,7 @@ export default function ShipmentOrderPage({
     return () => controller.abort()
   }, [orderId, token, reload, onUnauthorized])
 
+  // Tworzę wysyłkę.
   async function createShipment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 

@@ -5,6 +5,7 @@ using Warehouse.Application.Interfaces.Services;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe magazynów.
 public sealed class UserAuditReportService
     : IUserAuditReportService
 {
@@ -17,6 +18,7 @@ public sealed class UserAuditReportService
         _repository = repository;
     }
 
+    // Pobieram raport.
     public async Task<PagedResult<UserAuditEventDto>>
         GetReportPageAsync(
             UserAuditEventReportQuery query,

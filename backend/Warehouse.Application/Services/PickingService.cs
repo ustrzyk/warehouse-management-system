@@ -9,6 +9,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe kompletacji zamówień.
 public class PickingService : IPickingService
 {
 
@@ -24,6 +25,7 @@ public class PickingService : IPickingService
     }
 
 
+    // Tworzę dane.
     public async Task<PickingOperationDto?> CreateAsync(
         int orderId,
         CreatePickingRequest request,
@@ -284,6 +286,7 @@ public class PickingService : IPickingService
             : MapToDto(saved);
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<PickingOperationDto>?>
         GetPageAsync(
             int orderId,
@@ -306,6 +309,7 @@ public class PickingService : IPickingService
             query.PageSize);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<PickingOperationDto?> GetByIdAsync(
         int orderId,
         int pickingId,
@@ -317,6 +321,7 @@ public class PickingService : IPickingService
         return operation is null ? null : MapToDto(operation);
     }
 
+    // Pobieram raport.
     public async Task<PagedResult<PickingReportItemDto>>
         GetReportPageAsync(
             PickingReportQuery query,
@@ -334,6 +339,7 @@ public class PickingService : IPickingService
             query.PageSize);
     }
 
+    // Pobieram raport.
     public async Task<PagedResult<PickingWorkerReportItemDto>>
         GetWorkerReportPageAsync(
             PickingWorkerReportQuery query,
@@ -351,6 +357,7 @@ public class PickingService : IPickingService
             query.PageSize);
     }
 
+    // Przekształcam dane: dane.
     private static PickingOperationDto MapToDto(
         PickingOperation operation)
     {

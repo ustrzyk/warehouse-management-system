@@ -1,5 +1,6 @@
 import { colors } from '../theme/colors'
 
+// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
 type StatusPresentation = {
   label: string
   color: string
@@ -33,6 +34,7 @@ const statuses:
   },
 }
 
+// Pobieram paletę.
 export function getLogisticUnitStatus(
   status: string,
 ): StatusPresentation {

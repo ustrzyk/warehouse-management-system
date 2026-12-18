@@ -14,6 +14,7 @@ import { getUserFacingErrorMessage,
 } from '../shared/goodsReceiptsApi'
 import './StorageLocationsPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za lokalizacji.
 type Zone = {
   id: number
   warehouseId: number
@@ -23,6 +24,7 @@ type Zone = {
   isActive: boolean
 }
 
+// Obsługuję część aplikacji odpowiedzialną za lokalizacji.
 type StorageLocation = {
   id: number
   warehouseZoneId: number
@@ -34,6 +36,7 @@ type StorageLocation = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku lokalizacji.
 type Props = {
   mode: 'create' | 'edit'
   token: string
@@ -41,12 +44,14 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Obsługuję lokalizacji.
 function positiveId(value: string | null): number {
   if (!value || !/^\d+$/.test(value)) return 0
   const id = Number(value)
   return Number.isSafeInteger(id) && id > 0 ? id : 0
 }
 
+// Obsługuję lokalizację.
 export default function StorageLocationFormPage({
   mode,
   token,
@@ -87,11 +92,13 @@ export default function StorageLocationFormPage({
 
   const mutationInProgress = useRef(false)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (mode !== 'create' || !canEditLocations) return
 
     const controller = new AbortController()
 
+    // Pobieram magazyn.
     async function loadWarehouses() {
       setWarehousesLoading(true)
       setError(null)
@@ -135,11 +142,13 @@ export default function StorageLocationFormPage({
     return () => controller.abort()
   }, [mode, canEditLocations, token, reload, onUnauthorized])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (mode !== 'create' || !canEditLocations) return
 
     const controller = new AbortController()
 
+    // Pobieram strefę.
     async function loadZones() {
       setZones([])
 
@@ -195,11 +204,13 @@ export default function StorageLocationFormPage({
     onUnauthorized,
   ])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (mode !== 'edit' || !validId || !canEditLocations) return
 
     const controller = new AbortController()
 
+    // Pobieram lokalizację.
     async function loadLocation() {
       setDetailsLoading(true)
       setLocation(null)
@@ -285,6 +296,7 @@ export default function StorageLocationFormPage({
         ? `/warehouses/locations?warehouseId=${warehouseId}&zoneId=${zoneId}`
         : '/warehouses/locations'
 
+  // Aktualizuję magazyn.
   function changeWarehouse(value: number) {
     setWarehouseId(value)
     setZoneId(0)
@@ -292,6 +304,7 @@ export default function StorageLocationFormPage({
     setError(null)
   }
 
+  // Obsługuję zdarzenie dotyczące: lokalizacji.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 

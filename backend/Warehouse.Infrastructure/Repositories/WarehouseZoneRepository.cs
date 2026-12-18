@@ -9,6 +9,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Pobieram i zapisuję dane magazynów.
 public class WarehouseZoneRepository : IWarehouseZoneRepository
 {
     private readonly WarehouseDbContext _context;
@@ -18,6 +19,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
         _context = context;
     }
 
+    // Pobieram dane.
     public async Task<(
         IReadOnlyList<WarehouseZone> Items,
         int TotalCount)> GetPageAsync(
@@ -68,6 +70,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
         return (items, totalCount);
     }
 
+    // Pobieram dane po identyfikatorze.
     public Task<WarehouseZone?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -80,6 +83,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
                 cancellationToken);
     }
 
+    // Pobieram dane po identyfikatorze.
     public Task<WarehouseZone?> GetTrackedByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -91,6 +95,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
                 cancellationToken);
     }
 
+    // Obsługuję magazyn.
     public Task<bool> WarehouseIsActiveAsync(
         int warehouseId,
         CancellationToken cancellationToken)
@@ -102,6 +107,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
                 cancellationToken);
     }
 
+    // Obsługuję dane.
     public Task<bool> CodeExistsAsync(
         int warehouseId,
         string code,
@@ -123,6 +129,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
         return zones.AnyAsync(cancellationToken);
     }
 
+    // Sprawdzam warunki dla: palety.
     public Task<bool> HasLocatedLogisticUnitsAsync(
         int zoneId,
         CancellationToken cancellationToken)
@@ -135,6 +142,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
                 cancellationToken);
     }
 
+    // Tworzę dane.
     public async Task AddAsync(
         WarehouseZone zone,
         CancellationToken cancellationToken)
@@ -143,6 +151,7 @@ public class WarehouseZoneRepository : IWarehouseZoneRepository
             zone, cancellationToken);
     }
 
+    // Zapisuję dane.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {

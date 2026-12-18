@@ -9,6 +9,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe magazynów.
 public class WarehouseOrderService : IWarehouseOrderService
 {
     private readonly IWarehouseOrderRepository _repository;
@@ -19,6 +20,7 @@ public class WarehouseOrderService : IWarehouseOrderService
         _repository = repository;
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<WarehouseOrderDto>> GetPageAsync(
         WarehouseOrderListQuery query,
         CancellationToken cancellationToken)
@@ -34,6 +36,7 @@ public class WarehouseOrderService : IWarehouseOrderService
             query.PageSize);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<WarehouseOrderDto?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -44,6 +47,7 @@ public class WarehouseOrderService : IWarehouseOrderService
         return order is null ? null : MapToDto(order);
     }
 
+    // Tworzę dane.
     public async Task<WarehouseOrderDto> CreateAsync(
         CreateWarehouseOrderRequest request,
         CancellationToken cancellationToken)
@@ -96,6 +100,7 @@ public class WarehouseOrderService : IWarehouseOrderService
             : MapToDto(created);
     }
 
+    // Pobieram pozycję.
     public async Task<IReadOnlyList<WarehouseOrderItemDto>?>
         GetItemsAsync(
             int orderId,
@@ -113,6 +118,7 @@ public class WarehouseOrderService : IWarehouseOrderService
         return items.Select(MapItemToDto).ToList();
     }
 
+    // Tworzę pozycję.
     public async Task<WarehouseOrderItemDto?> AddItemAsync(
         int orderId,
         AddWarehouseOrderItemRequest request,
@@ -204,6 +210,7 @@ public class WarehouseOrderService : IWarehouseOrderService
             : MapItemToDto(created);
     }
 
+    // Obsługuję dane.
     public async Task<WarehouseOrderDto?> ReleaseAsync(
         int id,
         CancellationToken cancellationToken)
@@ -220,6 +227,7 @@ public class WarehouseOrderService : IWarehouseOrderService
             cancellationToken);
     }
 
+    // Obsługuję dane.
     private async Task<WarehouseOrderDto?> ReleaseLockedAsync(
         int id,
         CancellationToken cancellationToken)
@@ -389,6 +397,7 @@ public class WarehouseOrderService : IWarehouseOrderService
     }
 
 
+    // Obsługuję dane.
     public async Task<WarehouseOrderDto?> CompleteAsync(
         int id,
         CancellationToken cancellationToken)
@@ -445,6 +454,7 @@ public class WarehouseOrderService : IWarehouseOrderService
         return MapToDto(order);
     }
 
+    // Przekształcam dane: dane.
     private static WarehouseOrderDto MapToDto(
         WarehouseOrder order)
     {

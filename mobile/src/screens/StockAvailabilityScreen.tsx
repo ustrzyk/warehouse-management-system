@@ -64,6 +64,7 @@ import { colors } from '../theme/colors'
 import { styles }
   from '../styles/StockAvailabilityScreen.styles'
 
+// Opisuję dane przekazywane do widoku stanów magazynowych.
 type Props = {
   token: string
   onSessionInvalid: () => void
@@ -94,6 +95,7 @@ const simulationScenarios = [
   },
 ] as const
 
+// Obsługuję stan magazynowy.
 export default function StockAvailabilityScreen({
   token,
   onSessionInvalid,
@@ -172,14 +174,17 @@ export default function StockAvailabilityScreen({
     settledAvailabilityRequest?.token !== token ||
     settledAvailabilityRequest?.query !== query
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     invalidSessionRef.current =
       onSessionInvalid
   }, [onSessionInvalid])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram magazyn.
     async function loadWarehouses() {
       try {
         const response =
@@ -232,9 +237,11 @@ export default function StockAvailabilityScreen({
     }
   }, [token, warehouseAttempt])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram stanów magazynowych.
     async function loadAvailability() {
       try {
         const response =
@@ -291,6 +298,7 @@ export default function StockAvailabilityScreen({
     }
   }, [token, query])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     return () => {
       scanControllerRef.current?.abort()
@@ -298,6 +306,7 @@ export default function StockAvailabilityScreen({
     }
   }, [])
 
+  // Obsługuję stanów magazynowych.
   function applyFilters(
     value = search,
     selectedWarehouseId = warehouseId,
@@ -325,6 +334,7 @@ export default function StockAvailabilityScreen({
     })
   }
 
+  // Anuluję stanów magazynowych.
   function cancelScanResolution() {
     scanControllerRef.current?.abort()
     scanControllerRef.current = null
@@ -332,6 +342,7 @@ export default function StockAvailabilityScreen({
     setResolvingScan(false)
   }
 
+  // Obsługuję stanów magazynowych.
   function resetFilters() {
     cancelScanResolution()
 
@@ -351,6 +362,7 @@ export default function StockAvailabilityScreen({
     })
   }
 
+  // Obsługuję zdarzenie dotyczące: stanów magazynowych.
   async function handleScan(
     scan: ScanResult,
   ) {
@@ -463,6 +475,7 @@ export default function StockAvailabilityScreen({
     }
   }
 
+  // Pobieram magazyn.
   function selectWarehouse(
     id: number | undefined,
   ) {
@@ -479,6 +492,7 @@ export default function StockAvailabilityScreen({
     })
   }
 
+  // Aktualizuję stanów magazynowych.
   function changePage(page: number) {
     if (
       page < 1 ||
@@ -497,11 +511,13 @@ export default function StockAvailabilityScreen({
     }))
   }
 
+  // Obsługuję magazyn.
   function retryWarehouses() {
     setWarehouseError('')
     setWarehouseAttempt(previous => previous + 1)
   }
 
+  // Odświeżam stanów magazynowych.
   function refresh() {
     setErrorMessage('')
     setResult(null)

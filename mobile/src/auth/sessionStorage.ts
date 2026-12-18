@@ -6,12 +6,14 @@ import type { AuthSession } from '../types/auth'
 
 const SESSION_KEY = 'warehouse.auth.session.v1'
 
+// Obsługuję część aplikacji odpowiedzialną za użytkowników i dostępu.
 type StoredSession = {
   accessToken: string
   expiresAtUtc: string
   apiBaseUrl: string
 }
 
+// Sprawdzam warunki dla: sesję.
 export function isSessionExpired(
   expiresAtUtc: string,
 ): boolean {
@@ -23,6 +25,7 @@ export function isSessionExpired(
   )
 }
 
+// Zapisuję sesję.
 export async function saveSession(
   session: AuthSession,
 ): Promise<void> {
@@ -48,10 +51,12 @@ export async function saveSession(
   )
 }
 
+// Usuwam sesję.
 export async function removeSession(): Promise<void> {
   await SecureStore.deleteItemAsync(SESSION_KEY)
 }
 
+// Obsługuję sesję.
 export async function readSession():
   Promise<StoredSession | null> {
   const value = await SecureStore.getItemAsync(

@@ -6,6 +6,7 @@ import '../products/ProductDetailsPage.css'
 import '../products/ProductCreateForm.css'
 import '../products/ProductsPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
 type Category = {
   id: number
   code: string
@@ -14,12 +15,14 @@ type Category = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku produktów i partii.
 type Props = {
   token: string
   canEditCategories: boolean
   onUnauthorized: () => void
 }
 
+// Obsługuję produkt.
 export default function ProductCategoryDetailsPage({
   token,
   canEditCategories,
@@ -44,11 +47,13 @@ export default function ProductCategoryDetailsPage({
     location.state as { notice?: string } | null
   )?.notice
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (!validId) return
 
     const controller = new AbortController()
 
+    // Pobieram produktów i partii.
     async function loadCategory() {
       setLoading(true)
       setError(null)

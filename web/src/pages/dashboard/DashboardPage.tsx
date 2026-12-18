@@ -14,10 +14,12 @@ import { getUserFacingErrorMessage,
 import type { Order } from '../orders/OrdersPage'
 import './DashboardPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
 type DashboardUser = {
   roles: string[]
 }
 
+// Opisuję dane przekazywane do widoku systemu magazynowego.
 type Props = {
   token: string
   user: DashboardUser
@@ -26,6 +28,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
 type DashboardData = {
   draftOrders: PagedResult<Order> | null
   releasedOrders: PagedResult<Order> | null
@@ -34,6 +37,7 @@ type DashboardData = {
   draftReceipts: PagedResult<GoodsReceipt> | null
 }
 
+// Pobieram systemu magazynowego.
 async function fetchDashboardPage<T>(
   path: string,
   status: number,
@@ -80,12 +84,14 @@ async function fetchDashboardPage<T>(
   return result
 }
 
+// Obsługuję systemu magazynowego.
 function completedResult<T>(
   result: PromiseSettledResult<PagedResult<T>>,
 ): PagedResult<T> | null {
   return result.status === 'fulfilled' ? result.value : null
 }
 
+// Obsługuję systemu magazynowego.
 export default function DashboardPage({
   token,
   user,
@@ -103,9 +109,11 @@ export default function DashboardPage({
   const isAdministrator =
     user.roles.includes('Administrator')
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram systemu magazynowego.
     async function loadDashboard() {
       setLoading(true)
       setWarning(null)

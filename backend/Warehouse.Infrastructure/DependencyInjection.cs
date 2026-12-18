@@ -12,8 +12,10 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Infrastructure;
 
+// Obsługuję część odpowiedzialną za magazynów.
 public static class DependencyInjection
 {
+    // Tworzę dane.
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         string connectionString)

@@ -10,12 +10,14 @@ import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceipts
 import ScreenTabs from '../shared/ScreenTabs'
 import { useScreenView } from '../shared/useScreenView'
 
+// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
 type LookupItem = {
   id: number
   name: string
   isActive: boolean
 }
 
+// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
 type PagedResult<T> = {
   items: T[]
   totalCount: number
@@ -23,6 +25,7 @@ type PagedResult<T> = {
   pageSize: number
 }
 
+// Opisuję dane przekazywane do widoku produktów i partii.
 type Props = {
   token: string
   onSaved: (id: number) => void
@@ -30,6 +33,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Pobieram pozycję.
 async function getLookupItems(
   endpoint: string,
   token: string,
@@ -74,6 +78,7 @@ async function getLookupItems(
   return items
 }
 
+// Obsługuję produkt.
 export default function ProductCreateForm({
   token,
   onSaved,
@@ -109,9 +114,11 @@ export default function ProductCreateForm({
   // Blokada równoczesnych żądań zapisu.
   const mutationPending = useRef(false)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram produktów i partii.
     async function loadLookups() {
       setLoading(true)
       setError(null)
@@ -172,10 +179,12 @@ export default function ProductCreateForm({
     return () => controller.abort()
   }, [token, onUnauthorized, lookupReload])
 
+  // Odświeżam produktów i partii.
   function refreshLookups() {
     setLookupReload(value => value + 1)
   }
 
+  // Obsługuję zdarzenie dotyczące: produktów i partii.
   async function handleCreateCategory(
     event: FormEvent<HTMLFormElement>,
   ) {
@@ -272,6 +281,7 @@ export default function ProductCreateForm({
     }
   }
 
+  // Obsługuję zdarzenie dotyczące: produktów i partii.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 

@@ -9,6 +9,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Pobieram i zapisuję dane magazynów.
 public class StorageLocationRepository
     : IStorageLocationRepository
 {
@@ -20,6 +21,7 @@ public class StorageLocationRepository
         _context = context;
     }
 
+    // Pobieram dane.
     public async Task<(
         IReadOnlyList<StorageLocation> Items,
         int TotalCount)> GetPageAsync(
@@ -81,6 +83,7 @@ public class StorageLocationRepository
         return (items, totalCount);
     }
 
+    // Pobieram dane po identyfikatorze.
     public Task<StorageLocation?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -94,6 +97,7 @@ public class StorageLocationRepository
                 cancellationToken);
     }
 
+    // Pobieram dane po identyfikatorze.
     public Task<StorageLocation?> GetTrackedByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -106,6 +110,7 @@ public class StorageLocationRepository
                 cancellationToken);
     }
 
+    // Obsługuję magazyn.
     public Task<bool> ZoneAndWarehouseAreActiveAsync(
         int warehouseZoneId,
         CancellationToken cancellationToken)
@@ -119,6 +124,7 @@ public class StorageLocationRepository
                 cancellationToken);
     }
 
+    // Obsługuję dane.
     public Task<bool> CodeExistsAsync(
         int warehouseZoneId,
         string code,
@@ -140,6 +146,7 @@ public class StorageLocationRepository
         return query.AnyAsync(cancellationToken);
     }
 
+    // Sprawdzam warunki dla: palety.
     public Task<bool> HasAssignedLogisticUnitsAsync(
         int storageLocationId,
         CancellationToken cancellationToken)
@@ -151,6 +158,7 @@ public class StorageLocationRepository
                 cancellationToken);
     }
 
+    // Tworzę dane.
     public async Task AddAsync(
         StorageLocation location,
         CancellationToken cancellationToken)
@@ -159,6 +167,7 @@ public class StorageLocationRepository
             location, cancellationToken);
     }
 
+    // Zapisuję dane.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {

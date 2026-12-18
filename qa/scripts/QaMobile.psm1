@@ -11,8 +11,10 @@ $script:Device = 'emulator-5554'
 $script:Out = Join-Path (Split-Path -Parent $PSScriptRoot) 'artifacts\mobile-04'
 $script:Steps = New-Object System.Collections.Generic.List[object]
 
+# Obsługuję ten etap procesu QA.
 function Get-MOut { $script:Out }
 
+# Obsługuję ten etap procesu QA.
 function Invoke-MAdb {
     param([Parameter(Mandatory = $true)][string]$ArgLine, [int]$TimeoutMs = 20000, [string]$OutFile)
     $psi = New-Object System.Diagnostics.ProcessStartInfo
@@ -45,11 +47,13 @@ function Invoke-MAdb {
     }
 }
 
+# Obsługuję ten etap procesu QA.
 function Invoke-MShell([string]$Command, [int]$TimeoutMs = 20000) {
     if ($Command.Contains('"')) { throw 'Shell command must not contain double quotes.' }
     Invoke-MAdb -ArgLine "shell `"$Command`"" -TimeoutMs $TimeoutMs
 }
 
+# Obsługuję ten etap procesu QA.
 function Get-MUi {
     $r = Invoke-MShell 'uiautomator dump /sdcard/qa-m.xml' 30000
     if ($r -notmatch 'dumped') { Start-Sleep -Milliseconds 700; $r = Invoke-MShell 'uiautomator dump /sdcard/qa-m.xml' 30000 }
@@ -59,6 +63,7 @@ function Get-MUi {
     [xml]$raw.Substring($start)
 }
 
+# Obsługuję ten etap procesu QA.
 function ConvertTo-MNode($n) {
     $x1 = 0; $y1 = 0; $x2 = 0; $y2 = 0
     if ($n.bounds -match '\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]') {
@@ -74,11 +79,13 @@ function ConvertTo-MNode($n) {
     }
 }
 
+# Obsługuję ten etap procesu QA.
 function Get-MNodes([xml]$Ui) {
     if (-not $Ui) { $Ui = Get-MUi }
     foreach ($n in $Ui.SelectNodes('//node')) { ConvertTo-MNode $n }
 }
 
+# Obsługuję ten etap procesu QA.
 function Show-M([xml]$Ui, [switch]$All) {
     foreach ($n in Get-MNodes $Ui) {
         if ($All -or $n.Text -or $n.Desc -or $n.Class -match 'EditText|CheckBox|Switch' -or $n.Scroll) {
@@ -95,6 +102,7 @@ function Show-M([xml]$Ui, [switch]$All) {
     }
 }
 
+# Obsługuję ten etap procesu QA.
 function Find-M {
     param([Parameter(Mandatory = $true)][string]$Text, [switch]$Contains, [xml]$Ui, [string]$Class)
     $all = @(Get-MNodes $Ui)
@@ -104,8 +112,10 @@ function Find-M {
         })
 }
 
+# Obsługuję ten etap procesu QA.
 function Invoke-MTapXY([int]$X, [int]$Y) { Invoke-MShell "input tap $X $Y" | Out-Null }
 
+# Obsługuję ten etap procesu QA.
 function Invoke-MTap {
     param([Parameter(Mandatory = $true)][string]$Text, [switch]$Contains, [int]$Index = 0, [xml]$Ui, [string]$Class)
     $nodes = @(Find-M -Text $Text -Contains:$Contains -Ui $Ui -Class $Class)
@@ -117,25 +127,30 @@ function Invoke-MTap {
     $n
 }
 
+# Obsługuję ten etap procesu QA.
 function Invoke-MKey([string]$Key) {
     $codes = @{ BACK = 4; HOME = 3; ENTER = 66; ESC = 111; RECENTS = 187; TAB = 61; DEL = 67; WAKE = 224; SLEEP = 223 }
     $code = if ($codes.ContainsKey($Key)) { $codes[$Key] } else { $Key }
     Invoke-MShell "input keyevent $code" | Out-Null
 }
 
+# Obsługuję ten etap procesu QA.
 function ConvertTo-MInputText([string]$Value) {
     if ($Value -match "[`'`"\\]") { throw 'Text with quotes or backslashes is not supported by adb input text.' }
     "'" + ($Value -replace ' ', '%s') + "'"
 }
 
+# Obsługuję ten etap procesu QA.
 function Invoke-MType([string]$Value) { Invoke-MShell ("input text " + (ConvertTo-MInputText $Value)) | Out-Null }
 
+# Obsługuję ten etap procesu QA.
 function Clear-MFocused {
     Invoke-MShell 'input keycombination 113 29' | Out-Null
     Invoke-MShell 'input keyevent 67' | Out-Null
     Start-Sleep -Milliseconds 350
 }
 
+# Obsługuję ten etap procesu QA.
 function Find-MField {
     param([Parameter(Mandatory = $true)][string]$Label, [xml]$Ui, [int]$Index = 0)
     $f = @(Get-MNodes $Ui | Where-Object { $_.Class -match 'EditText' -and ($_.Desc -eq $Label -or $_.Hint -eq $Label -or $_.Text -eq $Label) })
@@ -143,6 +158,7 @@ function Find-MField {
     $f[$Index]
 }
 
+# Obsługuję ten etap procesu QA.
 function Set-MField {
     param([Parameter(Mandatory = $true)][string]$Label, [string]$Value = '', [xml]$Ui, [int]$Index = 0, [switch]$Hide)
     $f = Find-MField -Label $Label -Ui $Ui -Index $Index
@@ -153,6 +169,7 @@ function Set-MField {
     if ($Hide) { Start-Sleep -Milliseconds 200; Invoke-MKey ESC }
 }
 
+# Obsługuję ten etap procesu QA.
 function Invoke-MShellStdin {
     # Commands sent on stdin are not echoed by adbd's "service requested" log entry.
     param([Parameter(Mandatory = $true)][string]$Command, [int]$TimeoutMs = 20000)
@@ -182,6 +199,7 @@ function Invoke-MShellStdin {
     finally { $Command = $null; $p.Dispose() }
 }
 
+# Obsługuję ten etap procesu QA.
 function Enter-MSecret {
     param([Parameter(Mandatory = $true)][ValidateSet('admin', 'manager', 'worker')][string]$Role, [string]$Label = 'Hasło')
     $f = Find-MField -Label $Label
@@ -193,8 +211,10 @@ function Enter-MSecret {
     try { Invoke-MShellStdin "input text $text" } finally { $text = $null; $cred = $null }
 }
 
+# Obsługuję ten etap procesu QA.
 function Get-MEmail([ValidateSet('admin', 'manager', 'worker')][string]$Role) { (Get-QaCredential $Role).UserName }
 
+# Obsługuję ten etap procesu QA.
 function Invoke-MLogin {
     param([Parameter(Mandatory = $true)][ValidateSet('admin', 'manager', 'worker')][string]$Role, [int]$TimeoutSec = 30)
     $email = Get-MEmail $Role
@@ -221,6 +241,7 @@ function Invoke-MLogin {
     throw "Login as $Role did not reach the dashboard within $TimeoutSec s"
 }
 
+# Obsługuję ten etap procesu QA.
 function Invoke-MSwipe {
     param([ValidateSet('Up', 'Down')][string]$Direction = 'Up', [int]$Distance = 1000, [int]$Ms = 500)
     $y1 = 1900; $y2 = $y1 - $Distance
@@ -229,6 +250,7 @@ function Invoke-MSwipe {
     Start-Sleep -Milliseconds 450
 }
 
+# Obsługuję ten etap procesu QA.
 function Find-MScroll {
     param([Parameter(Mandatory = $true)][string]$Text, [switch]$Contains, [int]$Max = 8, [ValidateSet('Up', 'Down')][string]$Direction = 'Up', [int]$MaxY = 2180)
     for ($i = 0; $i -le $Max; $i++) {
@@ -240,6 +262,7 @@ function Find-MScroll {
     throw "Not found after scrolling: $Text"
 }
 
+# Obsługuję ten etap procesu QA.
 function Wait-M {
     param([Parameter(Mandatory = $true)][string]$Text, [switch]$Contains, [int]$TimeoutSeconds = 20)
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
@@ -251,6 +274,7 @@ function Wait-M {
     throw "Timeout ${TimeoutSeconds}s waiting for: $Text"
 }
 
+# Obsługuję ten etap procesu QA.
 function Save-MShot([Parameter(Mandatory = $true)][string]$Name) {
     New-Item -ItemType Directory -Force -Path $script:Out | Out-Null
     if ($Name -notmatch '\.png$') { $Name = "$Name.png" }
@@ -259,14 +283,18 @@ function Save-MShot([Parameter(Mandatory = $true)][string]$Name) {
     $path
 }
 
+# Obsługuję ten etap procesu QA.
 function Get-MFocus { (Invoke-MShell 'dumpsys window displays | grep -E mCurrentFocus') -replace '\s+', ' ' }
 
+# Obsługuję ten etap procesu QA.
 function Get-MAppPid { Invoke-MShell 'pidof pl.warehouse.mobile' }
 
+# Obsługuję ten etap procesu QA.
 function Get-MTexts([xml]$Ui) {
     @(Get-MNodes $Ui | Where-Object { $_.Text } | ForEach-Object { $_.Text -replace "`n", ' / ' })
 }
 
+# Obsługuję ten etap procesu QA.
 function Add-MStep {
     param([string]$Id, [string]$Module, [string]$Name, [ValidateSet('PASS', 'FAIL', 'BLOCKED', 'NOT RUN', 'INFO')][string]$Status, [string]$Evidence, [string]$Note)
     $step = [pscustomobject]@{ Time = (Get-Date).ToString('HH:mm:ss'); Id = $Id; Module = $Module; Name = $Name; Status = $Status; Evidence = $Evidence; Note = $Note }

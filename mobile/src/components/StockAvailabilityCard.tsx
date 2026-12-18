@@ -10,10 +10,12 @@ import type {
 import { styles }
   from '../styles/StockAvailabilityCard.styles'
 
+// Opisuję dane przekazywane do widoku stanów magazynowych.
 type Props = {
   availability: StockAvailability
 }
 
+// Formatuję stanów magazynowych.
 function formatQuantity(
   quantity: number,
 ): string {
@@ -22,6 +24,7 @@ function formatQuantity(
   })
 }
 
+// Obsługuję stan magazynowy.
 export default function StockAvailabilityCard({
   availability,
 }: Props) {

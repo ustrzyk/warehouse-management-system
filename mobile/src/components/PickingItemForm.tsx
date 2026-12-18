@@ -76,6 +76,7 @@ import { useBackInterceptor } from '../navigation/backInterceptor'
 import { styles }
   from '../styles/PickingItemForm.styles'
 
+// Opisuję dane przekazywane do widoku kompletacji zamówień.
 type Props = {
   token: string
   userId: string
@@ -87,11 +88,13 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
 type CameraMode =
   | 'pallet'
   | 'product'
   | null
 
+// Obsługuję kompletację.
 export default function PickingItemForm({
   token,
   userId,
@@ -167,6 +170,7 @@ export default function PickingItemForm({
     }
   })
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     return () => {
       requestRef.current?.abort()
@@ -174,6 +178,7 @@ export default function PickingItemForm({
     }
   }, [])
 
+  // Obsługuję kompletacji zamówień.
   async function runRequest(
     operation: (
       signal: AbortSignal,
@@ -282,6 +287,7 @@ export default function PickingItemForm({
     }
   }
 
+  // Obsługuję kompletacji zamówień.
   function resetPallet() {
     setPallet(null)
     setLocation(null)
@@ -293,6 +299,7 @@ export default function PickingItemForm({
     setAccepted(false)
   }
 
+  // Pobieram kompletacji zamówień.
   function searchPallet(value: string) {
     if (
       requestRef.current ||
@@ -430,6 +437,7 @@ export default function PickingItemForm({
     })
   }
 
+  // Obsługuję produkt.
   function verifyProduct(value: string) {
     if (
       requestRef.current ||
@@ -478,6 +486,7 @@ export default function PickingItemForm({
     }
   }
 
+  // Obsługuję zdarzenie dotyczące: kompletacji zamówień.
   function handleScan(scan: ScanResult) {
     const mode = cameraMode
 
@@ -540,6 +549,7 @@ export default function PickingItemForm({
     }
   }
 
+  // Obsługuję kompletacji zamówień.
   function sendRequest(
     request: CreatePickingRequest,
   ) {
@@ -568,6 +578,7 @@ export default function PickingItemForm({
     }, true)
   }
 
+  // Obsługuję kompletacji zamówień.
   function submit() {
     if (
       !canSubmit ||

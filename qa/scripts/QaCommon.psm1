@@ -6,6 +6,7 @@ $script:RepoRoot = Split-Path -Parent $script:QaRoot
 $script:CredentialDir = Join-Path $env:LOCALAPPDATA 'WarehouseQa\credentials'
 $script:Roles = @('admin', 'manager', 'worker')
 
+# Pobieram dane potrzebne do testów QA.
 function Get-QaPaths {
     [pscustomobject]@{
         QaRoot        = $script:QaRoot
@@ -18,6 +19,7 @@ function Get-QaPaths {
     }
 }
 
+# Pobieram dane potrzebne do testów QA.
 function Get-QaConfig {
     $config = [ordered]@{
         WMS_QA_API_BASE_URL  = 'https://localhost:7163'
@@ -48,6 +50,7 @@ function Get-QaConfig {
     [pscustomobject]$config
 }
 
+# Obsługuję ten etap procesu QA.
 function Assert-QaDatabaseName([string]$Name) {
     $cfg = Get-QaConfig
     if ($Name -notmatch '^[A-Za-z0-9_]+_QA$' -or $Name -eq $cfg.WMS_QA_SOURCE_DB) {
@@ -55,6 +58,7 @@ function Assert-QaDatabaseName([string]$Name) {
     }
 }
 
+# Pobieram dane potrzebne do testów QA.
 function Get-QaConnectionString([string]$Database) {
     $cfg = Get-QaConfig
     if (-not $Database) { $Database = $cfg.WMS_QA_DB }
@@ -62,6 +66,7 @@ function Get-QaConnectionString([string]$Database) {
     "Server=$($cfg.WMS_QA_SQL_SERVER);Database=$Database;Trusted_Connection=True;TrustServerCertificate=True"
 }
 
+# Uruchamiam krok przygotowania środowiska QA.
 function Invoke-QaSql {
     param(
         [string]$Database = 'master',
@@ -106,6 +111,7 @@ function Invoke-QaSql {
     }
 }
 
+# Pobieram dane potrzebne do testów QA.
 function Get-QaListener([int]$Port) {
     Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue |
         Select-Object -First 1 |
@@ -120,6 +126,7 @@ function Get-QaListener([int]$Port) {
         }
 }
 
+# Obsługuję ten etap procesu QA.
 function Assert-QaPortFree([int[]]$Port, [string]$Service) {
     foreach ($p in $Port) {
         $listener = Get-QaListener $p
@@ -129,6 +136,7 @@ function Assert-QaPortFree([int[]]$Port, [string]$Service) {
     }
 }
 
+# Obsługuję ten etap procesu QA.
 function Protect-QaText([string]$Text) {
     if (-not $Text) { return $Text }
     $t = $Text -replace 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', '[REDACTED_JWT]'
@@ -136,6 +144,7 @@ function Protect-QaText([string]$Text) {
     $t -replace '(Bearer\s+)[A-Za-z0-9._-]+', '$1[REDACTED]'
 }
 
+# Pobieram dane potrzebne do testów QA.
 function Get-QaBackendDatabase {
     $cfg = Get-QaConfig
     $listener = Get-QaListener 7163
@@ -151,6 +160,7 @@ function Get-QaBackendDatabase {
     }
 }
 
+# Obsługuję ten etap procesu QA.
 function Assert-QaBackendIsolated {
     $cfg = Get-QaConfig
     $info = Get-QaBackendDatabase
@@ -165,10 +175,12 @@ function Assert-QaBackendIsolated {
     $info
 }
 
+# Pobieram dane potrzebne do testów QA.
 function Get-QaCredentialPath([string]$Role) {
     Join-Path $script:CredentialDir "$Role.clixml"
 }
 
+# Ustawiam parametry środowiska QA.
 function Set-QaCredential {
     param(
         [Parameter(Mandatory = $true)][ValidateSet('admin', 'manager', 'worker')][string]$Role,
@@ -188,6 +200,7 @@ function Set-QaCredential {
     "Saved DPAPI-protected credential for role '$Role' ($Email)."
 }
 
+# Pobieram dane potrzebne do testów QA.
 function Get-QaCredential {
     param([Parameter(Mandatory = $true)][ValidateSet('admin', 'manager', 'worker')][string]$Role)
 
@@ -198,6 +211,7 @@ function Get-QaCredential {
     Import-Clixml -Path $path
 }
 
+# Pobieram dane potrzebne do testów QA.
 function Get-QaCredentialStatus {
     foreach ($role in $script:Roles) {
         $path = Get-QaCredentialPath $role
@@ -208,6 +222,7 @@ function Get-QaCredentialStatus {
     }
 }
 
+# Uruchamiam krok przygotowania środowiska QA.
 function Invoke-QaLogin {
     param([Parameter(Mandatory = $true)][ValidateSet('admin', 'manager', 'worker')][string]$Role)
 
@@ -228,12 +243,14 @@ function Invoke-QaLogin {
     }
 }
 
+# Pobieram dane potrzebne do testów QA.
 function Get-QaAuthHeader {
     param([Parameter(Mandatory = $true)][ValidateSet('admin', 'manager', 'worker')][string]$Role)
     $login = Invoke-QaLogin -Role $Role
     @{ Authorization = "Bearer $($login.accessToken)" }
 }
 
+# Obsługuję ten etap procesu QA.
 function Invoke-WithQaCredentials {
     param(
         [string[]]$Role = $script:Roles,
@@ -256,6 +273,7 @@ function Invoke-WithQaCredentials {
     }
 }
 
+# Uruchamiam krok przygotowania środowiska QA.
 function Invoke-QaAdb {
     param([Parameter(Mandatory = $true)][string[]]$Arguments, [int]$TimeoutSeconds = 30)
 

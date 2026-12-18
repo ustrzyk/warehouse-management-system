@@ -5,6 +5,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Pobieram i zapisuję dane magazynów.
 public sealed class UserAuditEventRepository
     : IUserAuditEventRepository
 {
@@ -16,6 +17,7 @@ public sealed class UserAuditEventRepository
         _context = context;
     }
 
+    // Pobieram raport.
     public async Task<(
         IReadOnlyList<UserAuditEventDto> Items,
         int TotalCount)>

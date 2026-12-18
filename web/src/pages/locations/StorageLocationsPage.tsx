@@ -10,6 +10,7 @@ import { getUserFacingErrorMessage,
 } from '../shared/goodsReceiptsApi'
 import './StorageLocationsPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za lokalizacji.
 type Zone = {
   id: number
   warehouseId: number
@@ -19,6 +20,7 @@ type Zone = {
   isActive: boolean
 }
 
+// Obsługuję część aplikacji odpowiedzialną za lokalizacji.
 type StorageLocation = {
   id: number
   warehouseZoneId: number
@@ -30,6 +32,7 @@ type StorageLocation = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku lokalizacji.
 type Props = {
   token: string
   canEditLocations: boolean
@@ -38,12 +41,14 @@ type Props = {
 
 const PAGE_SIZE = 8
 
+// Obsługuję lokalizacji.
 function positiveId(value: string | null): number {
   if (!value || !/^\d+$/.test(value)) return 0
   const id = Number(value)
   return Number.isSafeInteger(id) && id > 0 ? id : 0
 }
 
+// Obsługuję lokalizację.
 export default function StorageLocationsPage({
   token,
   canEditLocations,
@@ -94,10 +99,12 @@ export default function StorageLocationsPage({
     selectedWarehouse?.isActive === true &&
     selectedZone?.isActive === true
 
+  // Odświeżam lokalizacji.
   function refresh() {
     setReload(current => current + 1)
   }
 
+  // Obsługuję lokalizacji.
   function resetFilters() {
     setSearchInput('')
     setSearch('')
@@ -105,9 +112,11 @@ export default function StorageLocationsPage({
     setPage(1)
   }
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram magazyn.
     async function loadWarehouses() {
       setWarehousesLoading(true)
       setLookupError(null)
@@ -164,9 +173,11 @@ export default function StorageLocationsPage({
     return () => controller.abort()
   }, [token, setParams, onUnauthorized])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram strefę.
     async function loadZones() {
       setZones([])
 
@@ -239,9 +250,11 @@ export default function StorageLocationsPage({
     return () => controller.abort()
   }, [warehouseId, token, setParams, onUnauthorized])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram lokalizację.
     async function loadLocations() {
       setData(null)
       setListError(null)
@@ -332,6 +345,7 @@ export default function StorageLocationsPage({
     onUnauthorized,
   ])
 
+  // Aktualizuję magazyn.
   function changeWarehouse(id: number) {
     setParams({ warehouseId: String(id) })
     resetFilters()
@@ -339,6 +353,7 @@ export default function StorageLocationsPage({
     setSuccess(null)
   }
 
+  // Aktualizuję strefę.
   function changeZone(id: number) {
     setParams({
       warehouseId: String(warehouseId),
@@ -349,12 +364,14 @@ export default function StorageLocationsPage({
     setSuccess(null)
   }
 
+  // Obsługuję zdarzenie dotyczące: lokalizacji.
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearch(searchInput.trim())
     setPage(1)
   }
 
+  // Aktualizuję lokalizacji.
   async function changeStatus(location: StorageLocation) {
     if (!canEditLocations || mutationInProgress.current) return
 

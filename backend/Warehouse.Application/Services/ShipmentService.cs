@@ -9,6 +9,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe magazynów.
 public class ShipmentService : IShipmentService
 {
     private readonly IShipmentRepository _repository;
@@ -28,6 +29,7 @@ public class ShipmentService : IShipmentService
         }
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<ShipmentDto>> GetPageAsync(
         ShipmentListQuery query,
         CancellationToken cancellationToken)
@@ -43,6 +45,7 @@ public class ShipmentService : IShipmentService
             query.PageSize);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<ShipmentDto?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -53,6 +56,7 @@ public class ShipmentService : IShipmentService
         return shipment is null ? null : MapToDto(shipment);
     }
 
+    // Pobieram zamówienie.
     public async Task<ShipmentDto?> GetByOrderIdAsync(
         int orderId,
         CancellationToken cancellationToken)
@@ -63,6 +67,7 @@ public class ShipmentService : IShipmentService
         return shipment is null ? null : MapToDto(shipment);
     }
 
+    // Tworzę dane.
     public async Task<ShipmentDto> CreateAsync(
         CreateShipmentRequest request,
         string performedByUserId,
@@ -133,6 +138,7 @@ public class ShipmentService : IShipmentService
             : MapToDto(created);
     }
 
+    // Obsługuję dane.
     public async Task<ShipmentDto?> DispatchAsync(
         int id,
         string performedByUserId,
@@ -180,6 +186,7 @@ public class ShipmentService : IShipmentService
         return MapToDto(shipment);
     }
 
+    // Przekształcam dane: dane.
     private static ShipmentDto MapToDto(Shipment shipment)
     {
         return new ShipmentDto(

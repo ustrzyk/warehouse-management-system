@@ -10,12 +10,14 @@ import { getUserFacingErrorMessage,
 } from '../shared/goodsReceiptsApi'
 import './GoodsReceiptsPage.css'
 
+// Opisuję dane przekazywane do widoku przyjęć towaru.
 type Props = {
   token: string
   canOperateLogistics: boolean
   onUnauthorized: () => void
 }
 
+// Obsługuję przyjęcie towaru.
 export default function GoodsReceiptCreatePage({
   token,
   canOperateLogistics,
@@ -35,11 +37,13 @@ export default function GoodsReceiptCreatePage({
   const [reload, setReload] = useState(0)
   const mutationInProgress = useRef(false)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (!canOperateLogistics) return
 
     const controller = new AbortController()
 
+    // Pobieram magazyn.
     async function loadWarehouses() {
       setLoading(true)
       setError(null)
@@ -83,6 +87,7 @@ export default function GoodsReceiptCreatePage({
     return () => controller.abort()
   }, [token, canOperateLogistics, reload, onUnauthorized])
 
+  // Obsługuję zdarzenie dotyczące: przyjęć towaru.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 

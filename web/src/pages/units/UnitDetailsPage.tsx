@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 
+// Obsługuję część aplikacji odpowiedzialną za jednostek miary.
 type Unit = {
   id: number
   code: string
@@ -10,12 +11,14 @@ type Unit = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku jednostek miary.
 type Props = {
   token: string
   canEditUnits: boolean
   onUnauthorized: () => void
 }
 
+// Obsługuję jednostkę miary.
 export default function UnitDetailsPage({ token, canEditUnits, onUnauthorized }: Props) {
   const { id } = useParams()
   const location = useLocation()
@@ -28,9 +31,11 @@ export default function UnitDetailsPage({ token, canEditUnits, onUnauthorized }:
   const [reload, setReload] = useState(0)
   const notice = (location.state as { notice?: string } | null)?.notice
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (!validId) return
     const controller = new AbortController()
+    // Pobieram jednostek miary.
     async function load() {
       setLoading(true)
       setError(null)

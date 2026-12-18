@@ -5,12 +5,15 @@ if (-not (Get-Module QaMobile)) { Import-Module (Join-Path $PSScriptRoot 'QaMobi
 
 $script:Dir = Join-Path $env:TEMP 'm04pwd'
 
+# Obsługuję ten etap procesu QA.
 function Get-TmpEmail { (Get-Content (Join-Path $script:Dir 'email.txt') -Raw).Trim() }
 
+# Obsługuję ten etap procesu QA.
 function Get-TmpSecure([ValidateSet('p0', 'p1', 'p2')][string]$Name) {
     Get-Content (Join-Path $script:Dir "$Name.sec") | ConvertTo-SecureString
 }
 
+# Obsługuję ten etap procesu QA.
 function Enter-TmpSecret {
     param(
         [Parameter(Mandatory = $true)][ValidateSet('p0', 'p1', 'p2')][string]$Name,
@@ -25,6 +28,7 @@ function Enter-TmpSecret {
     Start-Sleep -Milliseconds 400
 }
 
+# Obsługuję ten etap procesu QA.
 function Get-TmpFieldMasked([Parameter(Mandatory = $true)][string]$Label) {
     $ui = Get-MUi
     $node = $ui.SelectNodes('//node') | Where-Object {
@@ -34,6 +38,7 @@ function Get-TmpFieldMasked([Parameter(Mandatory = $true)][string]$Label) {
     [pscustomobject]@{ Label = $Label; Password = $node.password; Length = $node.text.Length }
 }
 
+# Obsługuję ten etap procesu QA.
 function Invoke-TmpLogin {
     param([Parameter(Mandatory = $true)][ValidateSet('p0', 'p1', 'p2')][string]$Name)
     $email = Get-TmpEmail

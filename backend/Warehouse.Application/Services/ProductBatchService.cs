@@ -8,6 +8,7 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe magazynów.
 public class ProductBatchService : IProductBatchService
 {
     private readonly IProductBatchRepository _repository;
@@ -18,6 +19,7 @@ public class ProductBatchService : IProductBatchService
         _repository = repository;
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<ProductBatchDto>> GetPageAsync(
         ProductBatchListQuery query,
         CancellationToken cancellationToken)
@@ -33,6 +35,7 @@ public class ProductBatchService : IProductBatchService
             query.PageSize);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<ProductBatchDto?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -43,6 +46,7 @@ public class ProductBatchService : IProductBatchService
         return batch is null ? null : MapToDto(batch);
     }
 
+    // Tworzę dane.
     public async Task<ProductBatchDto> CreateAsync(
         CreateProductBatchRequest request,
         CancellationToken cancellationToken)
@@ -93,6 +97,7 @@ public class ProductBatchService : IProductBatchService
                 "Created batch could not be loaded."));
     }
 
+    // Aktualizuję dane.
     public async Task<ProductBatchDto?> UpdateAsync(
         int id,
         UpdateProductBatchRequest request,
@@ -142,6 +147,7 @@ public class ProductBatchService : IProductBatchService
         return updated is null ? null : MapToDto(updated);
     }
 
+    // Obsługuję dane.
     public async Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken)

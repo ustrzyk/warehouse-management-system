@@ -5,9 +5,11 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Infrastructure.Persistence.Configurations;
 
+// Obsługuję część odpowiedzialną za kompletacji zamówień.
 public class PickingOperationConfiguration
     : IEntityTypeConfiguration<PickingOperation>
 {
+    // Obsługuję dane.
     public void Configure(
         EntityTypeBuilder<PickingOperation> builder)
     {

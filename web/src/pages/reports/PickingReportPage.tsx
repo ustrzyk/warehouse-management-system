@@ -23,11 +23,13 @@ import './StockReportPage.css'
 import './DocumentReportsPage.css'
 import '../receipts/GoodsReceiptsPage.css'
 
+// Opisuję dane przekazywane do widoku kompletacji zamówień.
 type Props = {
   token: string
   onUnauthorized: () => void
 }
 
+// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
 type Order = {
   id: number
   number: string
@@ -39,6 +41,7 @@ type Order = {
   completedAtUtc: string | null
 }
 
+// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
 type Filters = {
   warehouseId: string
   status: string
@@ -47,6 +50,7 @@ type Filters = {
   dateTo: string
 }
 
+// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
 type Snapshot = {
   orders: Order[]
   report: TabularReport
@@ -64,6 +68,7 @@ const emptyFilters: Filters = {
   dateTo: '',
 }
 
+// Obsługuję kompletacji zamówień.
 function durationMinutes(order: Order): number | null {
   if (!order.releasedAtUtc || !order.completedAtUtc) {
     return null
@@ -80,11 +85,13 @@ function durationMinutes(order: Order): number | null {
   return Math.round(duration / 60000 * 100) / 100
 }
 
+// Sprawdzam warunki dla: kompletacji zamówień.
 function isCompleted(order: Order): boolean {
   return order.status === 'Completed' ||
     order.status === 'Shipped'
 }
 
+// Sprawdzam warunki dla: zamówienie.
 function isValidOrder(order: Order): boolean {
   return !!order &&
     Number.isSafeInteger(order.id) &&
@@ -94,6 +101,7 @@ function isValidOrder(order: Order): boolean {
     typeof order.status === 'string'
 }
 
+// Pobieram zamówienie.
 async function loadOrders(
   token: string,
   filters: Filters,
@@ -227,6 +235,7 @@ const columns = [
   'Czas realizacji (min)',
 ]
 
+// Obsługuję kompletacji zamówień.
 function rowCells(order: Order): ReportCell[] {
   return [
     order.number,
@@ -239,6 +248,7 @@ function rowCells(order: Order): ReportCell[] {
   ]
 }
 
+// Obsługuję kompletację.
 export default function PickingReportPage({
   token,
   onUnauthorized,
@@ -268,9 +278,11 @@ export default function PickingReportPage({
   const [reload, setReload] = useState(0)
   const [previewPage, setPreviewPage] = useState(1)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram magazyn.
     async function loadWarehouses() {
       try {
         const result = await fetchAllPages<Warehouse>(
@@ -301,9 +313,11 @@ export default function PickingReportPage({
     return () => controller.abort()
   }, [token, onUnauthorized])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram raport.
     async function loadReport() {
       setLoading(true)
       setSnapshot(null)
@@ -396,6 +410,7 @@ export default function PickingReportPage({
     previewPage * PREVIEW_SIZE,
   )
 
+  // Obsługuję kompletacji zamówień.
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -415,11 +430,13 @@ export default function PickingReportPage({
     })
   }
 
+  // Obsługuję kompletacji zamówień.
   function clearFilters() {
     setForm({ ...emptyFilters })
     setFilters({ ...emptyFilters })
   }
 
+  // Eksportuję kompletacji zamówień.
   function exportFile(format: 'xlsx' | 'csv' | 'pdf') {
     if (!snapshot || loading || error) return
 

@@ -1,5 +1,6 @@
 import type { PaginationQuery } from './common'
 
+// Opisuję dane i operacje dotyczące lokalizacji.
 export type StorageLocation = {
   id: number
   warehouseZoneId: number
@@ -11,6 +12,7 @@ export type StorageLocation = {
   isActive: boolean
 }
 
+// Opisuję dane i operacje dotyczące lokalizacji.
 export type StorageLocationListQuery =
   PaginationQuery & {
     warehouseId?: number

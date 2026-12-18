@@ -3,8 +3,10 @@ using Warehouse.Application.DTOs.UserAuditEvents;
 
 namespace Warehouse.Application.Interfaces.Services;
 
+// Definiuję operacje potrzebne do obsługi magazynów.
 public interface IUserAuditReportService
 {
+    // Pobieram raport.
     Task<PagedResult<UserAuditEventDto>>
         GetReportPageAsync(
             UserAuditEventReportQuery query,

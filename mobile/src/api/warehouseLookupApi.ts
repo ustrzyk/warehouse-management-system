@@ -17,6 +17,7 @@ import type {
 const PAGE_SIZE = 100
 const MAX_PAGES = 20
 
+// Obsługuję magazynów.
 async function collectMatches<T extends {
   id: number
 }>(
@@ -78,6 +79,7 @@ async function collectMatches<T extends {
   )
 }
 
+// Obsługuję magazyn.
 export async function lookupWarehouseCode(
   token: string,
   value: string,

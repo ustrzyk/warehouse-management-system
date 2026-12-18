@@ -36,6 +36,7 @@ import { colors } from '../theme/colors'
 import { styles }
   from '../styles/PickingRecoveryPanel.styles'
 
+// Opisuję dane przekazywane do widoku kompletacji zamówień.
 type Props = {
   token: string
   userId: string
@@ -44,6 +45,7 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Pobieram kompletacji zamówień.
 function getCurrentApiBaseUrl(): string | null {
   try {
     return getApiBaseUrl()
@@ -56,6 +58,7 @@ function getCurrentApiBaseUrl(): string | null {
   }
 }
 
+// Obsługuję kompletację.
 export default function PickingRecoveryPanel({
   token,
   userId,
@@ -84,6 +87,7 @@ export default function PickingRecoveryPanel({
     currentApiBaseUrl !== null &&
     pending.apiBaseUrl === currentApiBaseUrl
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     return () => {
       controllerRef.current?.abort()
@@ -92,6 +96,7 @@ export default function PickingRecoveryPanel({
     }
   }, [])
 
+  // Obsługuję kompletacji zamówień.
   async function execute(
     mode: 'verify' | 'retry',
   ) {
@@ -182,6 +187,7 @@ export default function PickingRecoveryPanel({
     }
   }
 
+  // Obsługuję kompletacji zamówień.
   function confirmRetry() {
     if (
       busy ||

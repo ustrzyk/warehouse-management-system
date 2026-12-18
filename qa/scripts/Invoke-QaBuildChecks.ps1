@@ -45,6 +45,7 @@ $commonEnv = @{
     EXPO_NO_TELEMETRY             = '1'
 }
 
+# Uruchamiam krok przygotowania środowiska QA.
 function Invoke-QaStep {
     param(
         [Parameter(Mandatory = $true)][string]$Id,
@@ -96,6 +97,7 @@ function Invoke-QaStep {
     "[{0}] {1,-32} exit={2,-4} {3,7}s  {4}" -f $index, $Id, $exit, $duration, $result.Log
 }
 
+# Sprawdzam działanie elementu środowiska QA.
 function Test-ShouldRun([string]$Id) {
     -not $Only -or $Only -contains $Id
 }

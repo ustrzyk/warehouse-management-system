@@ -23,11 +23,13 @@ import './StockReportPage.css'
 import './DocumentReportsPage.css'
 import '../receipts/GoodsReceiptsPage.css'
 
+// Opisuję dane przekazywane do widoku obsługi palet.
 type Props = {
   token: string
   onUnauthorized: () => void
 }
 
+// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
 type EventRow = {
   id: number
   logisticUnitId: number
@@ -46,6 +48,7 @@ type EventRow = {
   note: string | null
 }
 
+// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
 type Filters = {
   logisticUnitId: string
   eventType: string
@@ -55,6 +58,7 @@ type Filters = {
   dateTo: string
 }
 
+// Obsługuję część aplikacji odpowiedzialną za obsługi palet.
 type Snapshot = {
   rows: EventRow[]
   filters: Filters
@@ -97,22 +101,26 @@ const columns = [
   'Uwagi',
 ]
 
+// Obsługuję obsługi palet.
 function eventLabel(value: string): string {
   return eventTypes.find(item =>
     item.value === value
   )?.label ?? value
 }
 
+// Sprawdzam warunki dla: obsługi palet.
 function isPositiveId(value: number): boolean {
   return Number.isSafeInteger(value) &&
     value > 0
 }
 
+// Sprawdzam warunki dla: obsługi palet.
 function isNullableString(value: unknown): boolean {
   return value === null ||
     typeof value === 'string'
 }
 
+// Sprawdzam warunki dla: obsługi palet.
 function isValidRow(row: EventRow): boolean {
   return !!row &&
     isPositiveId(row.id) &&
@@ -131,12 +139,14 @@ function isValidRow(row: EventRow): boolean {
     isNullableString(row.note)
 }
 
+// Obsługuję obsługi palet.
 function workerName(row: EventRow): string {
   return row.performedByFullName?.trim() ||
     row.performedByUserName?.trim() ||
     `Nieznane konto (${row.performedByUserId})`
 }
 
+// Obsługuję obsługi palet.
 function rowCells(row: EventRow): ReportCell[] {
   return [
     row.id,
@@ -153,6 +163,7 @@ function rowCells(row: EventRow): ReportCell[] {
   ]
 }
 
+// Przygotowuję obsługi palet.
 function buildParams(
   filters: Filters,
   page: number,
@@ -202,6 +213,7 @@ function buildParams(
   return params
 }
 
+// Pobieram obsługi palet.
 async function loadEvents(
   token: string,
   filters: Filters,
@@ -312,6 +324,7 @@ async function loadEvents(
   return rows
 }
 
+// Przygotowuję raport.
 function buildReport(
   snapshot: Snapshot,
 ): TabularReport {
@@ -340,6 +353,7 @@ function buildReport(
   }
 }
 
+// Obsługuję paletę.
 export default function LogisticUnitEventsReportPage({
   token,
   onUnauthorized,
@@ -368,9 +382,11 @@ export default function LogisticUnitEventsReportPage({
   const [reload, setReload] = useState(0)
   const [previewPage, setPreviewPage] = useState(1)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram raport.
     async function loadReport() {
       setLoading(true)
       setSnapshot(null)
@@ -444,6 +460,7 @@ export default function LogisticUnitEventsReportPage({
     previewPage * PREVIEW_SIZE,
   )
 
+  // Obsługuję obsługi palet.
   function applyFilters(
     event: FormEvent<HTMLFormElement>,
   ) {
@@ -487,6 +504,7 @@ export default function LogisticUnitEventsReportPage({
     })
   }
 
+  // Obsługuję obsługi palet.
   function clearFilters() {
     setFilterError(null)
     setLoading(true)
@@ -496,12 +514,14 @@ export default function LogisticUnitEventsReportPage({
     setFilters({ ...emptyFilters })
   }
 
+  // Odświeżam obsługi palet.
   function refresh() {
     setLoading(true)
     setSnapshot(null)
     setReload(current => current + 1)
   }
 
+  // Pobieram obsługi palet.
   function selectPallet(logisticUnitId: number) {
     const next = {
       ...filters,
@@ -516,6 +536,7 @@ export default function LogisticUnitEventsReportPage({
     setFilters({ ...next })
   }
 
+  // Pobieram obsługi palet.
   function selectWorker(userId: string) {
     const next = {
       ...filters,
@@ -530,6 +551,7 @@ export default function LogisticUnitEventsReportPage({
     setFilters({ ...next })
   }
 
+  // Eksportuję obsługi palet.
   function exportFile(
     format: 'xlsx' | 'csv' | 'pdf',
   ) {

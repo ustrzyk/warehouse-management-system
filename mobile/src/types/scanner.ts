@@ -1,7 +1,9 @@
+// Opisuję dane i operacje dotyczące skanowania kodów.
 export type ScanSource =
   | 'camera'
   | 'manual'
 
+// Opisuję dane i operacje dotyczące skanowania kodów.
 export type ScanResult = {
   code: string
   format: string
@@ -9,6 +11,7 @@ export type ScanResult = {
   scannedAtUtc: string
 }
 
+// Udostępniam wspólne dane dotyczące skanowania kodów.
 export const barcodeFormatNames:
   Record<string, string> = {
   ean13: 'EAN-13',

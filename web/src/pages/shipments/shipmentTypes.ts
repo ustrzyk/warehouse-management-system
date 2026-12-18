@@ -1,4 +1,5 @@
 
+// Obsługuję część aplikacji odpowiedzialną za wysyłek.
 export type Shipment = {
   id: number
   number: string
@@ -12,6 +13,7 @@ export type Shipment = {
   revision: number
 }
 
+// Obsługuję wysyłkę.
 export function validShipmentId(value: string | undefined): number {
   if (!value || !/^[1-9]\d*$/.test(value)) return 0
 
@@ -19,6 +21,7 @@ export function validShipmentId(value: string | undefined): number {
   return Number.isSafeInteger(result) ? result : 0
 }
 
+// Obsługuję wysyłkę.
 export function shipmentStatus(status: string): string {
   switch (status) {
     case 'Prepared': return 'Przygotowana'

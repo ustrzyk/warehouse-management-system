@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router'
 import { getUserFacingErrorMessage, readApiError, type PagedResult } from '../shared/goodsReceiptsApi'
 import './WarehousesPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za magazynów.
 type Warehouse = {
   id: number
   code: string
@@ -11,6 +12,7 @@ type Warehouse = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku magazynów.
 type Props = {
   token: string
   canEditWarehouses: boolean
@@ -19,6 +21,7 @@ type Props = {
 
 const PAGE_SIZE = 8
 
+// Obsługuję magazyn.
 export default function WarehousesListPage({
   token,
   canEditWarehouses,
@@ -43,13 +46,16 @@ export default function WarehousesListPage({
   const [busyId, setBusyId] = useState<number | null>(null)
   const mutationInProgress = useRef(false)
 
+  // Odświeżam magazynów.
   function refresh() {
     setReload(current => current + 1)
   }
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram magazyn.
     async function loadWarehouses() {
       setLoading(true)
       setListError(null)
@@ -122,12 +128,14 @@ export default function WarehousesListPage({
     return () => controller.abort()
   }, [token, page, search, status, reload, onUnauthorized])
 
+  // Obsługuję zdarzenie dotyczące: magazynów.
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearch(searchInput.trim())
     setPage(1)
   }
 
+  // Obsługuję magazynów.
   function clearFilters() {
     setSearchInput('')
     setSearch('')
@@ -135,6 +143,7 @@ export default function WarehousesListPage({
     setPage(1)
   }
 
+  // Aktualizuję magazynów.
   async function changeStatus(warehouse: Warehouse) {
     if (!canEditWarehouses || mutationInProgress.current) return
 

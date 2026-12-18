@@ -5,6 +5,7 @@ import type { PagedResult } from '../types/common'
 const PAGE_SIZE = 100
 const MAX_PAGES = 20
 
+// Obsługuję systemu magazynowego.
 export async function collectPagedResults<
   T extends { id: number },
 >(

@@ -12,6 +12,7 @@ New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $checks = New-Object System.Collections.ArrayList
 
+# Obsługuję ten etap procesu QA.
 function Add-Check([string]$Id, [string]$Name, [string]$Expected, [string]$Actual, [bool]$Pass, $Details = $null, [string]$Status) {
     if (-not $Status) { $Status = if ($Pass) { 'PASS' } else { 'FAIL' } }
     [void]$checks.Add([pscustomobject]@{
@@ -20,6 +21,7 @@ function Add-Check([string]$Id, [string]$Name, [string]$Expected, [string]$Actua
     '{0,-8} {1,-5} {2} -> {3}' -f $Id, $Status, $Name, $Actual
 }
 
+# Obsługuję ten etap procesu QA.
 function Get-TlsInfo([string]$HostName, [int]$Port, [System.Security.Authentication.SslProtocols]$Protocol) {
     $client = New-Object System.Net.Sockets.TcpClient
     try {
@@ -55,6 +57,7 @@ function Get-TlsInfo([string]$HostName, [int]$Port, [System.Security.Authenticat
     finally { $client.Close() }
 }
 
+# Obsługuję ten etap procesu QA.
 function Invoke-Curl([string[]]$CurlArgs) {
     $ErrorActionPreference = 'Continue'
     $raw = (& curl.exe @CurlArgs 2>&1 | ForEach-Object { "$_" }) -join "`n"

@@ -10,6 +10,7 @@ import {
 } from './usersApi'
 import '../receipts/GoodsReceiptsPage.css'
 
+// Opisuję dane przekazywane do widoku użytkowników i dostępu.
 type Props = {
   token: string
   currentUserId: string
@@ -18,6 +19,7 @@ type Props = {
 
 const PAGE_SIZE = 8
 
+// Obsługuję użytkownika.
 export default function UsersPage({
   token,
   currentUserId,
@@ -32,9 +34,11 @@ export default function UsersPage({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram użytkownika.
     async function loadUsers() {
       setLoading(true)
       setError(null)

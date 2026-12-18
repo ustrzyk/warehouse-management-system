@@ -12,6 +12,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Pobieram i zapisuję dane magazynów.
 public class WarehouseOrderRepository : IWarehouseOrderRepository
 {
     private readonly WarehouseDbContext _context;
@@ -21,6 +22,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
         _context = context;
     }
 
+    // Obsługuję magazyn.
     public Task<T> ExecuteWithWarehouseReleaseLockAsync<T>(
         int warehouseId,
         Func<CancellationToken, Task<T>> operation,
@@ -49,6 +51,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
         }, cancellationToken);
     }
 
+    // Obsługuję magazyn.
     private async Task AcquireWarehouseReleaseLockAsync(
         int warehouseId,
         CancellationToken cancellationToken)
@@ -89,6 +92,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
         }
     }
 
+    // Pobieram dane.
     public async Task<(
         IReadOnlyList<WarehouseOrder> Items,
         int TotalCount)> GetPageAsync(
@@ -139,6 +143,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
         return (items, totalCount);
     }
 
+    // Pobieram dane po identyfikatorze.
     public Task<WarehouseOrder?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -151,6 +156,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
                 cancellationToken);
     }
 
+    // Pobieram dane po identyfikatorze.
     public Task<WarehouseOrder?> GetTrackedByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -162,6 +168,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
                 cancellationToken);
     }
 
+    // Obsługuję magazyn.
     public Task<bool> WarehouseIsActiveAsync(
         int warehouseId,
         CancellationToken cancellationToken)
@@ -173,6 +180,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
                 cancellationToken);
     }
 
+    // Obsługuję dane.
     public Task<bool> NumberExistsAsync(
         string number,
         CancellationToken cancellationToken)
@@ -184,6 +192,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
                 cancellationToken);
     }
 
+    // Obsługuję produkt.
     public Task<bool> ProductIsActiveAsync(
         int productId,
         CancellationToken cancellationToken)
@@ -195,6 +204,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
                 cancellationToken);
     }
 
+    // Obsługuję partię.
     public Task<bool> BatchIsActiveForProductAsync(
         int batchId,
         int productId,
@@ -209,6 +219,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
                 cancellationToken);
     }
 
+    // Obsługuję pozycję.
     public Task<bool> ItemExistsAsync(
         int orderId,
         int productId,
@@ -224,6 +235,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
                 cancellationToken);
     }
 
+    // Pobieram pozycję.
     public async Task<IReadOnlyList<WarehouseOrderItem>> GetItemsAsync(
         int orderId,
         CancellationToken cancellationToken)
@@ -239,6 +251,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
             .ToListAsync(cancellationToken);
     }
 
+    // Pobieram pozycję.
     public Task<WarehouseOrderItem?> GetItemByIdAsync(
         int orderId,
         int itemId,
@@ -255,6 +268,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
                 cancellationToken);
     }
 
+    // Tworzę dane.
     public async Task AddAsync(
         WarehouseOrder order,
         CancellationToken cancellationToken)
@@ -263,6 +277,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
             order, cancellationToken);
     }
 
+    // Tworzę pozycję.
     public async Task AddItemAsync(
         WarehouseOrderItem item,
         CancellationToken cancellationToken)
@@ -271,6 +286,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
             item, cancellationToken);
     }
 
+    // Zapisuję dane.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {
@@ -290,6 +306,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
         }
     }
 
+    // Pobieram pozycję.
     public Task<WarehouseOrder?> GetTrackedWithItemsAsync(
         int id,
         CancellationToken cancellationToken)
@@ -302,6 +319,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
                 cancellationToken);
     }
 
+    // Pobieram stan magazynowy.
     public async Task<IReadOnlyList<WarehouseStockBalance>>
         GetAvailableStockAsync(
             int warehouseId,
@@ -336,6 +354,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
             .ToListAsync(cancellationToken);
     }
 
+    // Pobieram stan magazynowy.
     public async Task<IReadOnlyList<WarehouseStockBalance>>
         GetOutstandingReleasedStockAsync(
             int warehouseId,
@@ -380,6 +399,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
             .ToList();
     }
 
+    // Pobieram pozycję.
     public async Task<IReadOnlyList<WarehouseOrderItemProgress>>
         GetItemProgressAsync(
             int orderId,
@@ -398,6 +418,7 @@ public class WarehouseOrderRepository : IWarehouseOrderRepository
             .ToListAsync(cancellationToken);
     }
 
+    // Pobieram dane.
     public Task<DateTime?> GetLastPickedAtUtcAsync(
         int orderId,
         CancellationToken cancellationToken)

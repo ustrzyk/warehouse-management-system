@@ -8,6 +8,7 @@ using WarehouseEntity = global::Warehouse.Domain.Entities.Warehouse;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe magazynów.
 public class WarehouseService : IWarehouseService
 {
     private readonly IWarehouseRepository _repository;
@@ -17,6 +18,7 @@ public class WarehouseService : IWarehouseService
         _repository = repository;
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<WarehouseDto>> GetPageAsync(
         WarehouseListQuery query,
         CancellationToken cancellationToken)
@@ -32,6 +34,7 @@ public class WarehouseService : IWarehouseService
             query.PageSize);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<WarehouseDto?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -42,6 +45,7 @@ public class WarehouseService : IWarehouseService
         return warehouse is null ? null : MapToDto(warehouse);
     }
 
+    // Tworzę dane.
     public async Task<WarehouseDto> CreateAsync(
         CreateWarehouseRequest request,
         CancellationToken cancellationToken)
@@ -71,6 +75,7 @@ public class WarehouseService : IWarehouseService
         return MapToDto(warehouse);
     }
 
+    // Aktualizuję dane.
     public async Task<WarehouseDto?> UpdateAsync(
         int id,
         UpdateWarehouseRequest request,
@@ -107,6 +112,7 @@ public class WarehouseService : IWarehouseService
         return MapToDto(warehouse);
     }
 
+    // Obsługuję dane.
     public async Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken)

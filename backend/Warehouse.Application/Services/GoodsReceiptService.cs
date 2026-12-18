@@ -9,6 +9,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe przyjęć towaru.
 public class GoodsReceiptService : IGoodsReceiptService
 {
     private readonly IGoodsReceiptRepository _repository;
@@ -19,6 +20,7 @@ public class GoodsReceiptService : IGoodsReceiptService
         _repository = repository;
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<GoodsReceiptDto>> GetPageAsync(
         GoodsReceiptListQuery query,
         CancellationToken cancellationToken)
@@ -34,6 +36,7 @@ public class GoodsReceiptService : IGoodsReceiptService
             query.PageSize);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<GoodsReceiptDto?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -44,6 +47,7 @@ public class GoodsReceiptService : IGoodsReceiptService
         return receipt is null ? null : MapToDto(receipt);
     }
 
+    // Tworzę dane.
     public async Task<GoodsReceiptDto> CreateAsync(
         CreateGoodsReceiptRequest request,
         CancellationToken cancellationToken)
@@ -95,6 +99,7 @@ public class GoodsReceiptService : IGoodsReceiptService
             : MapToDto(created);
     }
 
+    // Pobieram pozycję.
     public async Task<IReadOnlyList<GoodsReceiptItemDto>?>
         GetItemsAsync(
             int receiptId,
@@ -112,6 +117,7 @@ public class GoodsReceiptService : IGoodsReceiptService
         return items.Select(MapItemToDto).ToList();
     }
 
+    // Tworzę pozycję.
     public async Task<GoodsReceiptItemDto?> AddItemAsync(
         int receiptId,
         AddGoodsReceiptItemRequest request,
@@ -196,6 +202,7 @@ public class GoodsReceiptService : IGoodsReceiptService
     }
 
 
+    // Obsługuję dane.
     public Task<GoodsReceiptDto?> ConfirmAsync(
         int id,
         CancellationToken cancellationToken)
@@ -206,6 +213,7 @@ public class GoodsReceiptService : IGoodsReceiptService
             cancellationToken);
     }
 
+    // Obsługuję dane.
     public async Task<GoodsReceiptDto?> ConfirmAsync(
         int id,
         string performedByUserId,

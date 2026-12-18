@@ -3,11 +3,13 @@ const baseUrl =
     ?.trim()
     .replace(/\/+$/, '') ?? ''
 
+// Udostępniam wspólne dane dotyczące systemu magazynowego.
 export const apiConfig = {
   baseUrl,
   timeoutMs: 15000,
 } as const
 
+// Pobieram systemu magazynowego.
 export function getApiBaseUrl(): string {
   let url: URL
 

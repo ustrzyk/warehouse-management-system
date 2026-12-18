@@ -23,6 +23,7 @@ const statusValues:
     Shipped: 3,
   }
 
+// Sprawdzam warunki dla: magazynów.
 function isValidId(id: number): boolean {
   return (
     Number.isInteger(id) &&
@@ -31,6 +32,7 @@ function isValidId(id: number): boolean {
   )
 }
 
+// Obsługuję zamówienie.
 function orderPath(id: number): string {
   if (!isValidId(id)) {
     throw new ApiError(
@@ -42,6 +44,7 @@ function orderPath(id: number): string {
   return `/api/warehouse-orders/${id}`
 }
 
+// Pobieram zamówienie magazynowe.
 export async function getWarehouseOrders(
   token: string,
   query: WarehouseOrderListQuery = {},
@@ -128,6 +131,7 @@ export async function getWarehouseOrders(
   return result
 }
 
+// Pobieram zamówienie magazynowe.
 export async function getWarehouseOrder(
   token: string,
   id: number,
@@ -152,6 +156,7 @@ export async function getWarehouseOrder(
   return order
 }
 
+// Pobieram zamówienie magazynowe.
 export async function getWarehouseOrderItems(
   token: string,
   id: number,
@@ -188,6 +193,7 @@ export async function getWarehouseOrderItems(
   return items
 }
 
+// Pobieram zamówienie magazynowe.
 export async function getWarehouseOrderDetails(
   token: string,
   id: number,

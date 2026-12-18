@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import './ProductsPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
 type Product = {
   id: number
   code: string
@@ -14,6 +15,7 @@ type Product = {
   isActive: boolean
 }
 
+// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
 type ProductDetail = {
   id: number
   code: string
@@ -25,6 +27,7 @@ type ProductDetail = {
   isActive: boolean
 }
 
+// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
 type PagedResult<T> = {
   items: T[]
   totalCount: number
@@ -32,6 +35,7 @@ type PagedResult<T> = {
   pageSize: number
 }
 
+// Opisuję dane przekazywane do widoku produktów i partii.
 type Props = {
   token: string
   canEditProducts: boolean
@@ -40,6 +44,7 @@ type Props = {
 
 const PAGE_SIZE = 8
 
+// Obsługuję produkt.
 export default function ProductsPage({
   token,
   canEditProducts,
@@ -65,9 +70,11 @@ export default function ProductsPage({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram produkt.
     async function loadProducts() {
       setLoading(true)
       setError(null)
@@ -143,10 +150,12 @@ export default function ProductsPage({
     return () => controller.abort()
   }, [token, page, search, status, reloadKey, onUnauthorized])
 
+  // Odświeżam produkt.
   function refreshProducts() {
     setReloadKey(value => value + 1)
   }
 
+  // Obsługuję zdarzenie dotyczące: produktów i partii.
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setPage(1)
@@ -154,6 +163,7 @@ export default function ProductsPage({
     setSuccess(null)
   }
 
+  // Obsługuję produktów i partii.
   function clearFilters() {
     setSearchInput('')
     setSearch('')
@@ -161,10 +171,12 @@ export default function ProductsPage({
     setPage(1)
   }
 
+  // Obsługuję produktów i partii.
   function startCreating() {
     navigate('/products/new')
   }
 
+  // Obsługuję produktów i partii.
   function startEditing(productId: number) {
     navigate(`/products/${productId}/edit`)
   }

@@ -1,6 +1,7 @@
 ﻿
 namespace Warehouse.Infrastructure.Identity;
 
+// Obsługuję część odpowiedzialną za magazynów.
 public static class WarehouseRoles
 {
     public const string Administrator = "Administrator";

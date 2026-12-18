@@ -1,11 +1,13 @@
 import { colors } from '../theme/colors'
 
+// Obsługuję część aplikacji odpowiedzialną za magazynów.
 type StatusPresentation = {
   label: string
   color: string
   backgroundColor: string
 }
 
+// Pobieram zamówienie magazynowe.
 export function getWarehouseOrderStatus(
   status: string,
 ): StatusPresentation {

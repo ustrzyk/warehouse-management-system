@@ -10,6 +10,7 @@ import type {
   PickingItemProgress,
 } from '../types/picking'
 
+// Przekształcam dane dotyczące: jednostkę miary.
 function toMilliunits(
   quantity: number,
 ): number {
@@ -29,6 +30,7 @@ function toMilliunits(
   return result
 }
 
+// Obliczam kompletację.
 export function calculatePickingProgress(
   items: WarehouseOrderItem[],
   picks: PickingOperation[],

@@ -8,6 +8,7 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe magazynów.
 public class StorageLocationService : IStorageLocationService
 {
     private readonly IStorageLocationRepository _repository;
@@ -18,6 +19,7 @@ public class StorageLocationService : IStorageLocationService
         _repository = repository;
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<StorageLocationDto>> GetPageAsync(
         StorageLocationListQuery query,
         CancellationToken cancellationToken)
@@ -33,6 +35,7 @@ public class StorageLocationService : IStorageLocationService
             query.PageSize);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<StorageLocationDto?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -43,6 +46,7 @@ public class StorageLocationService : IStorageLocationService
         return location is null ? null : MapToDto(location);
     }
 
+    // Tworzę dane.
     public async Task<StorageLocationDto> CreateAsync(
         CreateStorageLocationRequest request,
         CancellationToken cancellationToken)
@@ -90,6 +94,7 @@ public class StorageLocationService : IStorageLocationService
             : MapToDto(created);
     }
 
+    // Aktualizuję dane.
     public async Task<StorageLocationDto?> UpdateAsync(
         int id,
         UpdateStorageLocationRequest request,
@@ -139,6 +144,7 @@ public class StorageLocationService : IStorageLocationService
         return MapToDto(location);
     }
 
+    // Obsługuję dane.
     public async Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken)

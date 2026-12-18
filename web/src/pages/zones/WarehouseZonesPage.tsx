@@ -10,6 +10,7 @@ import { getUserFacingErrorMessage,
 } from '../shared/goodsReceiptsApi'
 import './WarehouseZonesPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za magazynów.
 type Zone = {
   id: number
   warehouseId: number
@@ -19,6 +20,7 @@ type Zone = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku magazynów.
 type Props = {
   token: string
   canEditZones: boolean
@@ -27,6 +29,7 @@ type Props = {
 
 const PAGE_SIZE = 8
 
+// Obsługuję magazyn.
 export default function WarehouseZonesPage({
   token,
   canEditZones,
@@ -65,9 +68,11 @@ export default function WarehouseZonesPage({
   const selectedWarehouse =
     warehouses.find(item => item.id === warehouseId) ?? null
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram magazyn.
     async function loadWarehouses() {
       setWarehousesLoading(true)
       setWarehousesError(null)
@@ -117,9 +122,11 @@ export default function WarehouseZonesPage({
     return () => controller.abort()
   }, [token, warehouseId, setParams, onUnauthorized])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram strefę.
     async function loadZones() {
       setData(null)
       setError(null)
@@ -207,6 +214,7 @@ export default function WarehouseZonesPage({
     onUnauthorized,
   ])
 
+  // Aktualizuję magazyn.
   function changeWarehouse(id: number) {
     setParams({ warehouseId: String(id) })
     setSearchInput('')
@@ -217,16 +225,19 @@ export default function WarehouseZonesPage({
     setActionError(null)
   }
 
+  // Odświeżam magazynów.
   function refresh() {
     setReload(value => value + 1)
   }
 
+  // Obsługuję zdarzenie dotyczące: magazynów.
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearch(searchInput.trim())
     setPage(1)
   }
 
+  // Obsługuję magazynów.
   function clearFilters() {
     setSearchInput('')
     setSearch('')
@@ -234,6 +245,7 @@ export default function WarehouseZonesPage({
     setPage(1)
   }
 
+  // Aktualizuję magazynów.
   async function changeStatus(zone: Zone) {
     if (!canEditZones || mutationInProgress.current) return
 

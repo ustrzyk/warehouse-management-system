@@ -1,5 +1,6 @@
 import type { PaginationQuery } from './common'
 
+// Opisuję dane i operacje dotyczące produktów i partii.
 export type Product = {
   id: number
   code: string
@@ -19,11 +20,13 @@ export type Product = {
   isActive: boolean
 }
 
+// Opisuję dane i operacje dotyczące produktów i partii.
 export type ProductSortBy =
   | 'code'
   | 'name'
   | 'ean'
 
+// Opisuję dane i operacje dotyczące produktów i partii.
 export type ProductListQuery =
   PaginationQuery & {
     search?: string

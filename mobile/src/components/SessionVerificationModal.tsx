@@ -15,12 +15,14 @@ import { colors } from '../theme/colors'
 import { styles }
   from '../styles/SessionVerificationModal.styles'
 
+// Opisuję dane przekazywane do widoku systemu magazynowego.
 type Props = {
   verification: SessionVerificationState
   onRetry: () => void
   onLogout: () => void
 }
 
+// Obsługuję sesję.
 export default function SessionVerificationModal({
   verification,
   onRetry,

@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import './WarehousesPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za magazynów.
 type Warehouse = {
   id: number
   code: string
@@ -11,6 +12,7 @@ type Warehouse = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku magazynów.
 type Props = {
   mode: 'create' | 'edit'
   token: string
@@ -18,6 +20,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Obsługuję magazyn.
 export default function WarehouseFormPage({
   mode,
   token,
@@ -45,11 +48,13 @@ export default function WarehouseFormPage({
   const [reload, setReload] = useState(0)
   const mutationInProgress = useRef(false)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (mode !== 'edit' || !validId || !canEditWarehouses) return
 
     const controller = new AbortController()
 
+    // Pobieram magazyn.
     async function loadWarehouse() {
       setLoading(true)
       setWarehouse(null)
@@ -110,6 +115,7 @@ export default function WarehouseFormPage({
     onUnauthorized,
   ])
 
+  // Obsługuję zdarzenie dotyczące: magazynów.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 

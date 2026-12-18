@@ -19,6 +19,7 @@ $cfg = Get-QaConfig
 $paths = Get-QaPaths
 Assert-QaBackendIsolated | Out-Null
 
+# Obsługuję ten etap procesu QA.
 function Get-AuditState([string]$Database) {
     Invoke-QaSql -Database $Database -Query 'SELECT COUNT(*) AS Count, MAX(Id) AS MaxId FROM UserAuditEvents'
 }

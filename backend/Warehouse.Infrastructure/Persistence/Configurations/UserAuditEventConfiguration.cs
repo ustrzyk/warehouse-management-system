@@ -4,9 +4,11 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Infrastructure.Persistence.Configurations;
 
+// Obsługuję część odpowiedzialną za magazynów.
 public sealed class UserAuditEventConfiguration
     : IEntityTypeConfiguration<UserAuditEvent>
 {
+    // Obsługuję dane.
     public void Configure(
         EntityTypeBuilder<UserAuditEvent> builder)
     {

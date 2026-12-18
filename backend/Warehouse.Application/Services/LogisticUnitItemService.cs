@@ -8,6 +8,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe obsługi palet.
 public class LogisticUnitItemService : ILogisticUnitItemService
 {
     private readonly ILogisticUnitItemRepository _repository;

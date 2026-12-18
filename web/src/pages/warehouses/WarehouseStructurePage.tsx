@@ -4,12 +4,14 @@ import WarehousesPage from './WarehousesPage'
 import WarehouseZonesPage from '../zones/WarehouseZonesPage'
 import '../zones/WarehouseZonesPage.css'
 
+// Opisuję dane przekazywane do widoku magazynów.
 type Props = {
   token: string
   canEditWarehouses: boolean
   onUnauthorized: () => void
 }
 
+// Obsługuję magazyn.
 export default function WarehouseStructurePage({
   token,
   canEditWarehouses,

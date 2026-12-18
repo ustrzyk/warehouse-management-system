@@ -25,6 +25,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Tests.Integration;
 
+// Sprawdzam działanie magazynów.
 public class ApiSecurityIntegrationTests : IDisposable
 {
     private const string TestEmail = "integration@example.test";
@@ -148,6 +149,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             response.StatusCode);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task CreateProduct_WithoutToken_Returns401()
     {
@@ -162,6 +164,7 @@ public class ApiSecurityIntegrationTests : IDisposable
         VerifyProductNotCreated();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Products_InvalidToken_Returns401()
     {
@@ -195,6 +198,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             response.StatusCode);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Login_ValidCredentials_ReturnsJwtAndAllowsMe()
     {
@@ -215,6 +219,7 @@ public class ApiSecurityIntegrationTests : IDisposable
         Assert.Contains(TestEmail, json);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Jwt_ChangedSecurityStamp_Returns401()
     {
@@ -230,6 +235,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             response.StatusCode);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Jwt_DeactivatedAccount_Returns401()
     {
@@ -245,6 +251,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             response.StatusCode);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Jwt_DeletedAccount_Returns401()
     {
@@ -284,6 +291,7 @@ public class ApiSecurityIntegrationTests : IDisposable
         Assert.Equal("SKU-007", product!.Code);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task WarehouseWorker_CannotCreateProduct()
     {
@@ -300,6 +308,7 @@ public class ApiSecurityIntegrationTests : IDisposable
         VerifyProductNotCreated();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Theory]
     [InlineData(WarehouseRoles.Administrator)]
     [InlineData(WarehouseRoles.Manager)]
@@ -330,6 +339,7 @@ public class ApiSecurityIntegrationTests : IDisposable
         Assert.Equal("SKU-007", product.Code);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Manager_CannotAccessUserManagement()
     {
@@ -364,6 +374,7 @@ public class ApiSecurityIntegrationTests : IDisposable
         VerifyProductNotCreated();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task CreateProduct_DuplicateCode_Returns409()
     {
@@ -384,6 +395,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             response.StatusCode);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task CreateProduct_InvalidReference_Returns400()
     {
@@ -406,6 +418,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             response.StatusCode);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task ChangePassword_WithoutToken_Returns401()
     {
@@ -430,6 +443,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Never);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Theory]
     [InlineData(WarehouseRoles.Administrator)]
     [InlineData(WarehouseRoles.Manager)]
@@ -469,6 +483,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Once);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task ChangePassword_InvalidCurrentPassword_Returns400()
     {
@@ -504,6 +519,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             response.StatusCode);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task ChangePassword_MismatchedConfirmation_Returns400()
     {
@@ -531,6 +547,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Never);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task ChangePassword_SamePassword_Returns400()
     {
@@ -558,6 +575,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Never);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task ChangePassword_TooShortPassword_Returns400()
     {
@@ -584,6 +602,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Never);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Theory]
     [InlineData(WarehouseRoles.Manager)]
     [InlineData(WarehouseRoles.WarehouseWorker)]
@@ -612,6 +631,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Never);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Theory]
     [InlineData(WarehouseRoles.Manager)]
     [InlineData(WarehouseRoles.WarehouseWorker)]
@@ -629,6 +649,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             response.StatusCode);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Theory]
     [InlineData(WarehouseRoles.Manager)]
     [InlineData(WarehouseRoles.WarehouseWorker)]
@@ -651,6 +672,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Never);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task ChangePassword_RevokesPreviouslyIssuedJwt()
     {
@@ -691,6 +713,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             oldTokenResponse.StatusCode);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Login_ReturnsMustChangePassword()
     {
@@ -702,6 +725,7 @@ public class ApiSecurityIntegrationTests : IDisposable
         Assert.True(login.MustChangePassword);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Theory]
     [InlineData(WarehouseRoles.Administrator)]
     [InlineData(WarehouseRoles.Manager)]
@@ -734,6 +758,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Never);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task MustChangePassword_AllowsMe()
     {
@@ -750,6 +775,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             response.StatusCode);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task MustChangePassword_AllowsPasswordChange()
     {
@@ -783,6 +809,7 @@ public class ApiSecurityIntegrationTests : IDisposable
         Assert.False(_user.MustChangePassword);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task FailedPasswordChange_PreservesRequirement()
     {
@@ -829,6 +856,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             productsResponse.StatusCode);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task ExistingJwt_UsesCurrentPasswordRequirement()
     {
@@ -845,6 +873,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             response.StatusCode);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Login_Success_RecordsAuditEvent()
     {
@@ -861,6 +890,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Once);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Login_InvalidPassword_RecordsAuditEvent()
     {
@@ -887,6 +917,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Once);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Login_UnknownAccount_RecordsAuditEvent()
     {
@@ -912,6 +943,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Once);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Login_InactiveAccount_RecordsBlockedEvent()
     {
@@ -938,6 +970,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Once);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Login_LockedAccount_RecordsBlockedEvent()
     {
@@ -966,6 +999,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Once);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Login_FailedAttempt_RecordsAutomaticLockout()
     {
@@ -995,6 +1029,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Once);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task ChangePassword_Success_RecordsAuditEvent()
     {
@@ -1034,6 +1069,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             Times.Once);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task ChangePassword_Failure_RecordsAuditEvent()
     {
@@ -1127,6 +1163,7 @@ public class ApiSecurityIntegrationTests : IDisposable
         };
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     private static ProductDto TestProductDto()
     {
         return new ProductDto(
@@ -1145,6 +1182,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             true);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     public void Dispose()
     {
         _client.Dispose();
@@ -1198,6 +1236,7 @@ public class ApiSecurityIntegrationTests : IDisposable
             return base.CreateHost(builder);
         }
 
+        // Sprawdzam zachowanie systemu w tym przypadku.
         protected override void ConfigureWebHost(
             IWebHostBuilder builder)
         {

@@ -17,6 +17,7 @@ import type {
   StorageLocationListQuery,
 } from '../types/storageLocations'
 
+// Sprawdzam warunki dla: lokalizacji.
 function isValidId(id: number): boolean {
   return (
     Number.isInteger(id) &&
@@ -25,6 +26,7 @@ function isValidId(id: number): boolean {
   )
 }
 
+// Pobieram lokalizację.
 export async function getStorageLocations(
   token: string,
   query: StorageLocationListQuery = {},
@@ -114,6 +116,7 @@ export async function getStorageLocations(
   return result
 }
 
+// Pobieram lokalizację.
 export async function getStorageLocation(
   token: string,
   id: number,
@@ -142,6 +145,7 @@ export async function getStorageLocation(
   return location
 }
 
+// Pobieram lokalizację.
 export async function findStorageLocationsByCode(
   token: string,
   value: string,

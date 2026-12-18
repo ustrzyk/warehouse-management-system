@@ -68,6 +68,7 @@ import { useBackInterceptor } from '../navigation/backInterceptor'
 import { styles }
   from '../styles/PickingScreen.styles'
 
+// Opisuję dane przekazywane do widoku kompletacji zamówień.
 type Props = {
   token: string
   userId: string
@@ -76,11 +77,13 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
 type ListQuery =
   WarehouseOrderListQuery & {
     openExactMatch?: boolean
   }
 
+// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
 type PickingView =
   | {
       status: 'loading'
@@ -123,6 +126,7 @@ const filters: readonly {
   },
 ]
 
+// Formatuję kompletacji zamówień.
 function formatQuantity(
   quantity: number,
 ): string {
@@ -131,6 +135,7 @@ function formatQuantity(
   })
 }
 
+// Obsługuję kompletację.
 export default function PickingScreen({
   token,
   userId,
@@ -166,11 +171,13 @@ export default function PickingScreen({
   const invalidSessionRef =
     useRef(onSessionInvalid)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     invalidSessionRef.current =
       onSessionInvalid
   }, [onSessionInvalid])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (view.status !== 'loading') {
       return
@@ -183,6 +190,7 @@ export default function PickingScreen({
 
     const { signal } = controller
 
+    // Pobieram kompletacji zamówień.
     async function load() {
       try {
         if (orderId !== undefined) {
@@ -293,6 +301,7 @@ export default function PickingScreen({
     }
   }, [token, query, view])
 
+  // Pobieram kompletacji zamówień.
   function loadPage(nextQuery: ListQuery) {
     Keyboard.dismiss()
 
@@ -306,6 +315,7 @@ export default function PickingScreen({
     })
   }
 
+  // Obsługuję kompletacji zamówień.
   function submitSearch(
     value: string,
     scanned = false,
@@ -347,6 +357,7 @@ export default function PickingScreen({
     })
   }
 
+  // Aktualizuję kompletacji zamówień.
   function changePage(page: number) {
     loadPage({
       search: query.search,
@@ -356,6 +367,7 @@ export default function PickingScreen({
     })
   }
 
+  // Obsługuję kompletacji zamówień.
   function resetSearch() {
     setSearch('')
 
@@ -364,6 +376,7 @@ export default function PickingScreen({
     })
   }
 
+  // Obsługuję kompletacji zamówień.
   function returnToList() {
     loadPage({
       search: query.search,
@@ -373,6 +386,7 @@ export default function PickingScreen({
     })
   }
 
+  // Obsługuję zamówienie.
   function openNextOrder() {
     setSearch('')
 
@@ -405,6 +419,7 @@ export default function PickingScreen({
     const orderId =
       view.details.order.id
 
+    // Odświeżam zamówienie.
     function reloadOrder() {
       setResult(null)
 
@@ -781,11 +796,13 @@ export default function PickingScreen({
   )
 }
 
+// Opisuję dane przekazywane do widoku kompletacji zamówień.
 type OrderCardProps = {
   order: WarehouseOrder
   onPress: () => void
 }
 
+// Obsługuję zamówienie.
 function OrderCard({
   order,
   onPress,
@@ -873,6 +890,7 @@ function OrderCard({
   )
 }
 
+// Opisuję dane przekazywane do widoku kompletacji zamówień.
 type OrderDetailsProps = {
   details: WarehouseOrderDetails
   progress: PickingProgress
@@ -883,6 +901,7 @@ type OrderDetailsProps = {
   ) => void
 }
 
+// Obsługuję zamówienie.
 function OrderDetails({
   details,
   progress,

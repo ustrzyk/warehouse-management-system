@@ -1,3 +1,4 @@
+// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
 export type WarehouseRoute =
   | 'dashboard'
   | 'scanner'
@@ -10,6 +11,7 @@ export type WarehouseRoute =
   | 'stock'
   | 'account'
 
+// Obsługuję część aplikacji odpowiedzialną za systemu magazynowego.
 export type WarehouseModule = {
   route: WarehouseRoute
   title: string
@@ -18,6 +20,7 @@ export type WarehouseModule = {
   color: string
 }
 
+// Ustawiam kolejność i opisy modułów magazynowych.
 export const warehouseModules:
   readonly WarehouseModule[] = [
   {
@@ -78,6 +81,7 @@ export const warehouseModules:
   },
 ]
 
+// Przypisuję polskie nazwy do tras nawigacji.
 export const routeTitles:
   Record<WarehouseRoute, string> = {
   dashboard: 'Panel magazynowy',
@@ -92,6 +96,7 @@ export const routeTitles:
   account: 'Moje konto',
 }
 
+// Sprawdzam warunki dla: magazyn.
 export function canAccessWarehouse(
   roles: string[],
 ): boolean {

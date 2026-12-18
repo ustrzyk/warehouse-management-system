@@ -5,9 +5,11 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Infrastructure.Persistence.Configurations;
 
+// Obsługuję część odpowiedzialną za magazynów.
 public class WarehouseZoneConfiguration
     : IEntityTypeConfiguration<WarehouseZone>
 {
+    // Obsługuję dane.
     public void Configure(EntityTypeBuilder<WarehouseZone> builder)
     {
         builder.ToTable("WarehouseZones");

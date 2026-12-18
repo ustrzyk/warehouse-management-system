@@ -10,6 +10,7 @@ import type {
   StockAvailabilityQuery,
 } from '../types/stock'
 
+// Pobieram stan magazynowy.
 export async function getStockPositions(
   token: string,
   query: StockPositionQuery = {},
@@ -115,6 +116,7 @@ export async function getStockPositions(
   return result
 }
 
+// Pobieram stan magazynowy.
 export async function getStockAvailability(
   token: string,
   query: StockAvailabilityQuery = {},

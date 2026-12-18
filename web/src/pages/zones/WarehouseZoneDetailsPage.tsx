@@ -4,6 +4,7 @@ import { Link, useLocation, useParams } from 'react-router'
 import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import '../receipts/GoodsReceiptsPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za magazynów.
 type Zone = {
   id: number
   warehouseId: number
@@ -13,12 +14,14 @@ type Zone = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku magazynów.
 type Props = {
   token: string
   canEditZones: boolean
   onUnauthorized: () => void
 }
 
+// Obsługuję magazyn.
 export default function WarehouseZoneDetailsPage({
   token,
   canEditZones,
@@ -43,11 +46,13 @@ export default function WarehouseZoneDetailsPage({
     location.state as { notice?: string } | null
   )?.notice
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (!validId) return
 
     const controller = new AbortController()
 
+    // Pobieram strefę.
     async function loadZone() {
       setLoading(true)
       setError(null)

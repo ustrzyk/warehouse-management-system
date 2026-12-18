@@ -5,6 +5,7 @@ Every adb call goes through Invoke-QaAdb, so a hanging device never blocks a ses
 Set-StrictMode -Version 2.0
 Import-Module (Join-Path $PSScriptRoot 'QaCommon.psm1')
 
+# Pobieram dane potrzebne do testów QA.
 function Get-QaUi {
     param([int]$TimeoutSeconds = 30)
     Invoke-QaAdb -Arguments 'shell', 'uiautomator dump /sdcard/qa-window.xml' -TimeoutSeconds $TimeoutSeconds | Out-Null
@@ -14,6 +15,7 @@ function Get-QaUi {
     [xml]$raw.Substring($start)
 }
 
+# Obsługuję ten etap procesu QA.
 function Show-QaUi {
     $ui = Get-QaUi
     foreach ($node in $ui.SelectNodes('//node')) {
@@ -24,6 +26,7 @@ function Show-QaUi {
     }
 }
 
+# Obsługuję ten etap procesu QA.
 function Find-QaUiNode {
     param([Parameter(Mandatory = $true)][string]$Text, [switch]$Contains, [xml]$Ui)
     if (-not $Ui) { $Ui = Get-QaUi }
@@ -33,6 +36,7 @@ function Find-QaUiNode {
         })
 }
 
+# Pobieram dane potrzebne do testów QA.
 function Get-QaNodeCenter($Node) {
     if ($Node.bounds -match '\[(\d+),(\d+)\]\[(\d+),(\d+)\]') {
         return @([int](([int]$Matches[1] + [int]$Matches[3]) / 2), [int](([int]$Matches[2] + [int]$Matches[4]) / 2))
@@ -40,6 +44,7 @@ function Get-QaNodeCenter($Node) {
     throw "Unexpected bounds: $($Node.bounds)"
 }
 
+# Uruchamiam krok przygotowania środowiska QA.
 function Invoke-QaTap {
     param([Parameter(Mandatory = $true)][string]$Text, [switch]$Contains, [int]$Index = 0)
     $nodes = @(Find-QaUiNode -Text $Text -Contains:$Contains)
@@ -48,6 +53,7 @@ function Invoke-QaTap {
     Invoke-QaAdb -Arguments 'shell', "input tap $($c[0]) $($c[1])" -TimeoutSeconds 15 | Out-Null
 }
 
+# Obsługuję ten etap procesu QA.
 function Wait-QaUiText {
     param([Parameter(Mandatory = $true)][string]$Text, [switch]$Contains, [int]$TimeoutSeconds = 30)
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
@@ -59,12 +65,14 @@ function Wait-QaUiText {
     throw "Timed out after ${TimeoutSeconds}s waiting for UI text: $Text"
 }
 
+# Uruchamiam krok przygotowania środowiska QA.
 function Invoke-QaSwipe {
     param([ValidateSet('Up', 'Down')][string]$Direction = 'Up')
     $arguments = if ($Direction -eq 'Up') { 'input swipe 530 1900 530 900 600' } else { 'input swipe 530 700 530 1900 600' }
     Invoke-QaAdb -Arguments 'shell', $arguments -TimeoutSeconds 15 | Out-Null
 }
 
+# Obsługuję ten etap procesu QA.
 function Save-QaScreen {
     param([Parameter(Mandatory = $true)][string]$Name)
     $paths = Get-QaPaths

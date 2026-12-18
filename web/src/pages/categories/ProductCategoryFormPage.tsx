@@ -5,6 +5,7 @@ import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceipts
 import '../products/ProductCreateForm.css'
 import '../products/ProductsPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za produktów i partii.
 type Category = {
   id: number
   code: string
@@ -13,6 +14,7 @@ type Category = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku produktów i partii.
 type Props = {
   mode: 'create' | 'edit'
   token: string
@@ -20,6 +22,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Obsługuję produkt.
 export default function ProductCategoryFormPage({
   mode,
   token,
@@ -48,11 +51,13 @@ export default function ProductCategoryFormPage({
   const [reload, setReload] = useState(0)
   const mutationInProgress = useRef(false)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (mode !== 'edit' || !validId || !canEditCategories) return
 
     const controller = new AbortController()
 
+    // Pobieram produktów i partii.
     async function loadCategory() {
       setLoading(true)
       setError(null)
@@ -114,6 +119,7 @@ export default function ProductCategoryFormPage({
     onUnauthorized,
   ])
 
+  // Obsługuję zdarzenie dotyczące: produktów i partii.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 

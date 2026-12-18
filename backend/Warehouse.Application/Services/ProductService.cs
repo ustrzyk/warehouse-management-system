@@ -8,6 +8,7 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe magazynów.
 public class ProductService : IProductService
 {
     private readonly IProductRepository _repository;
@@ -17,6 +18,7 @@ public class ProductService : IProductService
         _repository = repository;
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<ProductDto>> GetPageAsync(
         ProductListQuery query,
         CancellationToken cancellationToken)
@@ -32,6 +34,7 @@ public class ProductService : IProductService
             query.PageSize);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<ProductDto?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -42,6 +45,7 @@ public class ProductService : IProductService
         return product is null ? null : MapToDto(product);
     }
 
+    // Tworzę dane.
     public async Task<ProductDto> CreateAsync(
         CreateProductRequest request,
         CancellationToken cancellationToken)
@@ -84,6 +88,7 @@ public class ProductService : IProductService
                 "Created product could not be loaded."));
     }
 
+    // Aktualizuję dane.
     public async Task<ProductDto?> UpdateAsync(
         int id,
         UpdateProductRequest request,
@@ -126,6 +131,7 @@ public class ProductService : IProductService
         return updated is null ? null : MapToDto(updated);
     }
 
+    // Obsługuję dane.
     public async Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken)
@@ -147,6 +153,7 @@ public class ProductService : IProductService
         return true;
     }
 
+    // Sprawdzam poprawność danych: dane.
     private async Task ValidateReferencesAsync(
         int categoryId,
         int unitId,
@@ -174,6 +181,7 @@ public class ProductService : IProductService
             : value.Trim();
     }
 
+    // Przekształcam dane: dane.
     private static ProductDto MapToDto(Product product)
     {
         return new ProductDto(

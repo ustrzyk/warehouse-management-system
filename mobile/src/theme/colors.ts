@@ -1,3 +1,4 @@
+// Trzymam wspólną paletę kolorów interfejsu.
 export const colors = {
   primary: '#086ba8',
   primaryDark: '#075889',

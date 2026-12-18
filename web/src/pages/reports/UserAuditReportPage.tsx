@@ -28,11 +28,13 @@ import './StockReportPage.css'
 import './DocumentReportsPage.css'
 import '../receipts/GoodsReceiptsPage.css'
 
+// Opisuję dane przekazywane do widoku użytkowników i dostępu.
 type Props = {
   token: string
   onUnauthorized: () => void
 }
 
+// Obsługuję część aplikacji odpowiedzialną za użytkowników i dostępu.
 type AuditRow = {
   id: number
   eventType: number | string
@@ -47,6 +49,7 @@ type AuditRow = {
   note: string | null
 }
 
+// Obsługuję część aplikacji odpowiedzialną za użytkowników i dostępu.
 type Filters = {
   eventType: string
   search: string
@@ -56,6 +59,7 @@ type Filters = {
   dateTo: string
 }
 
+// Obsługuję część aplikacji odpowiedzialną za użytkowników i dostępu.
 type Snapshot = {
   rows: AuditRow[]
   filters: Filters
@@ -157,6 +161,7 @@ const columns = [
   'Uwagi',
 ]
 
+// Obsługuję użytkowników i dostępu.
 function eventCode(
   value: number | string,
 ): string {
@@ -166,6 +171,7 @@ function eventCode(
   )?.value ?? String(value)
 }
 
+// Obsługuję użytkowników i dostępu.
 function eventLabel(
   value: number | string,
 ): string {
@@ -176,6 +182,7 @@ function eventLabel(
   )?.label ?? code
 }
 
+// Sprawdzam warunki dla: użytkowników i dostępu.
 function isNullableString(
   value: unknown,
 ): boolean {
@@ -183,6 +190,7 @@ function isNullableString(
     typeof value === 'string'
 }
 
+// Sprawdzam warunki dla: użytkowników i dostępu.
 function isValidRow(row: AuditRow): boolean {
   return !!row &&
     Number.isSafeInteger(row.id) &&
@@ -204,12 +212,14 @@ function isValidRow(row: AuditRow): boolean {
     isNullableString(row.note)
 }
 
+// Obsługuję użytkowników i dostępu.
 function actorLabel(row: AuditRow): string {
   return row.performedByEmail ||
     row.performedByUserId ||
     'Nieuwierzytelniony'
 }
 
+// Obsługuję użytkowników i dostępu.
 function targetLabel(row: AuditRow): string {
   return row.targetUserFullName ||
     row.targetUserEmail ||
@@ -217,6 +227,7 @@ function targetLabel(row: AuditRow): string {
     'Nieznane konto'
 }
 
+// Obsługuję użytkowników i dostępu.
 function rowCells(row: AuditRow): ReportCell[] {
   return [
     String(row.id),
@@ -233,6 +244,7 @@ function rowCells(row: AuditRow): ReportCell[] {
   ]
 }
 
+// Przygotowuję użytkowników i dostępu.
 function buildParams(
   filters: Filters,
   page: number,
@@ -297,6 +309,7 @@ function buildParams(
   return params
 }
 
+// Pobieram użytkowników i dostępu.
 async function loadAuditEvents(
   token: string,
   filters: Filters,
@@ -412,6 +425,7 @@ async function loadAuditEvents(
   return rows
 }
 
+// Przygotowuję raport.
 function buildReport(
   snapshot: Snapshot,
 ): TabularReport {
@@ -462,6 +476,7 @@ function buildReport(
   }
 }
 
+// Obsługuję użytkownika.
 export default function UserAuditReportPage({
   token,
   onUnauthorized,
@@ -494,9 +509,11 @@ export default function UserAuditReportPage({
   const [previewPage, setPreviewPage] =
     useState(1)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram użytkowników i dostępu.
     async function load() {
       setLoading(true)
       setSnapshot(null)
@@ -589,6 +606,7 @@ export default function UserAuditReportPage({
     previewPage * PREVIEW_SIZE,
   )
 
+  // Aktualizuję użytkowników i dostępu.
   function updateField(
     key: keyof Filters,
     value: string,
@@ -599,6 +617,7 @@ export default function UserAuditReportPage({
     }))
   }
 
+  // Obsługuję użytkowników i dostępu.
   function applyFilters(
     event: FormEvent<HTMLFormElement>,
   ) {
@@ -632,6 +651,7 @@ export default function UserAuditReportPage({
     })
   }
 
+  // Obsługuję użytkowników i dostępu.
   function clearFilters() {
     setFilterError(null)
     setSnapshot(null)
@@ -641,6 +661,7 @@ export default function UserAuditReportPage({
     setFilters({ ...emptyFilters })
   }
 
+  // Odświeżam użytkowników i dostępu.
   function refresh() {
     setSnapshot(null)
     setLoading(true)
@@ -648,6 +669,7 @@ export default function UserAuditReportPage({
     setReload(current => current + 1)
   }
 
+  // Obsługuję użytkownika.
   function filterByUser(userId: string) {
     const next = {
       ...filters,
@@ -662,6 +684,7 @@ export default function UserAuditReportPage({
     setFilters({ ...next })
   }
 
+  // Eksportuję użytkowników i dostępu.
   function exportFile(
     format: 'xlsx' | 'csv' | 'pdf',
   ) {

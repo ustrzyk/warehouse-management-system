@@ -3,12 +3,14 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import GoodsReceiptDetails from './GoodsReceiptDetails'
 import './GoodsReceiptsPage.css'
 
+// Opisuję dane przekazywane do widoku przyjęć towaru.
 type Props = {
   token: string
   canOperateLogistics: boolean
   onUnauthorized: () => void
 }
 
+// Obsługuję przyjęcie towaru.
 export default function GoodsReceiptDetailsRoute({
   token,
   canOperateLogistics,

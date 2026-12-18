@@ -8,6 +8,7 @@ import type {
   WarehouseListQuery,
 } from '../types/warehouses'
 
+// Pobieram magazyn.
 export async function getWarehouses(
   token: string,
   query: WarehouseListQuery = {},
@@ -79,6 +80,7 @@ export async function getWarehouses(
   return result
 }
 
+// Pobieram magazyn.
 export async function getActiveWarehouses(
   token: string,
   signal?: AbortSignal,
@@ -124,6 +126,7 @@ export async function getActiveWarehouses(
   )
 }
 
+// Pobieram magazyn.
 export async function getWarehouse(
   token: string,
   id: number,

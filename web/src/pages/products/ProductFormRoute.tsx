@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import ProductCreateForm from './ProductCreateForm'
 import ProductEditForm from './ProductEditForm'
 
+// Opisuję dane przekazywane do widoku produktów i partii.
 type Props = {
   mode: 'create' | 'edit'
   token: string
@@ -10,6 +11,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Obsługuję produkt.
 export default function ProductFormRoute({
   mode,
   token,

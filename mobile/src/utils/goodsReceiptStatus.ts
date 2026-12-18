@@ -4,6 +4,7 @@ import type {
   GoodsReceiptStatus,
 } from '../types/goodsReceipts'
 
+// Obsługuję część aplikacji odpowiedzialną za przyjęć towaru.
 type StatusPresentation = {
   label: string
   color: string
@@ -24,6 +25,7 @@ const statuses: Record<GoodsReceiptStatus, StatusPresentation> = {
   },
 }
 
+// Pobieram przyjęcie towaru.
 export function getGoodsReceiptStatus(
   status: GoodsReceiptStatus,
 ): StatusPresentation {

@@ -8,6 +8,7 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe magazynów.
 public class WarehouseZoneService : IWarehouseZoneService
 {
     private readonly IWarehouseZoneRepository _repository;
@@ -18,6 +19,7 @@ public class WarehouseZoneService : IWarehouseZoneService
         _repository = repository;
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<WarehouseZoneDto>> GetPageAsync(
         WarehouseZoneListQuery query,
         CancellationToken cancellationToken)
@@ -33,6 +35,7 @@ public class WarehouseZoneService : IWarehouseZoneService
             query.PageSize);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<WarehouseZoneDto?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -43,6 +46,7 @@ public class WarehouseZoneService : IWarehouseZoneService
         return zone is null ? null : MapToDto(zone);
     }
 
+    // Tworzę dane.
     public async Task<WarehouseZoneDto> CreateAsync(
         CreateWarehouseZoneRequest request,
         CancellationToken cancellationToken)
@@ -91,6 +95,7 @@ public class WarehouseZoneService : IWarehouseZoneService
             : MapToDto(created);
     }
 
+    // Aktualizuję dane.
     public async Task<WarehouseZoneDto?> UpdateAsync(
         int id,
         UpdateWarehouseZoneRequest request,
@@ -137,6 +142,7 @@ public class WarehouseZoneService : IWarehouseZoneService
         return MapToDto(zone);
     }
 
+    // Obsługuję dane.
     public async Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken)

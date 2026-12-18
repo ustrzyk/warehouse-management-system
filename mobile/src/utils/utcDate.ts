@@ -1,3 +1,4 @@
+// Przetwarzam systemu magazynowego.
 export function parseUtcDate(value: string): Date {
   const hasTimezone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(value)
 

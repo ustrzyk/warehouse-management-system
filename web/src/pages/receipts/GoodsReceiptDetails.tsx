@@ -9,6 +9,7 @@ import { getUserFacingErrorMessage,
   type GoodsReceipt, type GoodsReceiptItem, type Product, type ProductBatch,
 } from '../shared/goodsReceiptsApi'
 
+// Opisuję dane przekazywane do widoku przyjęć towaru.
 type Props = {
   receiptId: number
   token: string
@@ -17,10 +18,12 @@ type Props = {
   onClose: () => void
 }
 
+// Formatuję przyjęcie.
 function formatReceiptPalletCode(receiptId: number): string {
   return `LE-GR-${String(receiptId).padStart(8, '0')}-AUTO`
 }
 
+// Obsługuję przyjęcie towaru.
 export default function GoodsReceiptDetails({
   receiptId,
   token,
@@ -50,8 +53,10 @@ export default function GoodsReceiptDetails({
   const [batchId, setBatchId] = useState(0)
   const [quantity, setQuantity] = useState('1')
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
+    // Pobieram przyjęć towaru.
     async function loadDetails() {
       setDetailsLoading(true)
       setDetailsError(null)
@@ -117,8 +122,10 @@ export default function GoodsReceiptDetails({
   const isDraft = receipt?.status === 'Draft'
   const canAdd = isDraft && canOperateLogistics
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
+    // Pobieram produkt.
     async function loadProducts() {
       if (!canAdd) {
         setProducts([])
@@ -152,8 +159,10 @@ export default function GoodsReceiptDetails({
     return () => controller.abort()
   }, [canAdd, token, onUnauthorized])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
+    // Pobieram partię.
     async function loadBatches() {
       setBatches([])
       setBatchId(0)
@@ -185,6 +194,7 @@ export default function GoodsReceiptDetails({
     return () => controller.abort()
   }, [productId, canAdd, token, onUnauthorized])
 
+  // Obsługuję zdarzenie dotyczące: pozycję.
   async function handleAddItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (working || detailsLoading || detailsError) {
@@ -244,6 +254,7 @@ export default function GoodsReceiptDetails({
     }
   }
 
+  // Obsługuję zdarzenie dotyczące: przyjęć towaru.
   async function handleConfirm() {
     if (
       !isDraft ||

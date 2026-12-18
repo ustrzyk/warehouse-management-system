@@ -5,9 +5,11 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Infrastructure.Persistence.Configurations;
 
+// Obsługuję część odpowiedzialną za magazynów.
 public class ShipmentConfiguration
     : IEntityTypeConfiguration<Shipment>
 {
+    // Obsługuję dane.
     public void Configure(
         EntityTypeBuilder<Shipment> builder)
     {

@@ -8,6 +8,7 @@ import {
 
 import { parseUtcDate } from './utcDate'
 
+// Obsługuję część aplikacji odpowiedzialną za kompletacji zamówień.
 export type PickingSummary = {
   totalItems: number
   completedItems: number
@@ -18,6 +19,7 @@ export type PickingSummary = {
   isFullyPicked: boolean
 }
 
+// Obliczam kompletację.
 export function calculatePickingSummary(
   details: WarehouseOrderDetails,
 ): PickingSummary {
@@ -82,6 +84,7 @@ export function calculatePickingSummary(
   }
 }
 
+// Formatuję kompletację.
 export function formatPickingDuration(
   seconds: number | null,
 ): string {

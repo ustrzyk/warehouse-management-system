@@ -1,3 +1,4 @@
+// Opisuję dane i operacje dotyczące systemu magazynowego.
 export type PagedResult<T> = {
   items: T[]
   totalCount: number
@@ -5,6 +6,7 @@ export type PagedResult<T> = {
   pageSize: number
 }
 
+// Opisuję dane i operacje dotyczące systemu magazynowego.
 export type PaginationQuery = {
   page?: number
   pageSize?: number

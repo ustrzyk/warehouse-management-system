@@ -7,6 +7,7 @@ using WarehouseEntity = global::Warehouse.Domain.Entities.Warehouse;
 
 namespace Warehouse.Infrastructure.Persistence;
 
+// Obsługuję część odpowiedzialną za magazynów.
 public class WarehouseDbContext : IdentityDbContext<ApplicationUser>
 {
     public WarehouseDbContext(
@@ -77,6 +78,7 @@ public class WarehouseDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<UserAuditEvent> UserAuditEvents
         => Set<UserAuditEvent>();
 
+    // Obsługuję zdarzenie dotyczące dane.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

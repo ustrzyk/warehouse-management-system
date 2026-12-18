@@ -1,5 +1,6 @@
 import type { PaginationQuery } from './common'
 
+// Opisuję dane i operacje dotyczące stanów magazynowych.
 export type StockPosition = {
   warehouseId: number
   warehouseCode: string
@@ -22,6 +23,7 @@ export type StockPosition = {
   quantity: number
 }
 
+// Opisuję dane i operacje dotyczące stanów magazynowych.
 export type StockPositionQuery =
   PaginationQuery & {
     warehouseId?: number
@@ -30,6 +32,7 @@ export type StockPositionQuery =
     locationCode?: string
   }
 
+// Opisuję dane i operacje dotyczące stanów magazynowych.
 export type StockAvailability = {
   warehouseId: number
   warehouseCode: string
@@ -45,6 +48,7 @@ export type StockAvailability = {
   freeQuantity: number
 }
 
+// Opisuję dane i operacje dotyczące stanów magazynowych.
 export type StockAvailabilityQuery =
   PaginationQuery & {
     warehouseId?: number

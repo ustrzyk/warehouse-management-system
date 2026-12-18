@@ -7,6 +7,7 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Application.Services;
 
+// Obsługuję reguły biznesowe magazynów.
 public class UnitOfMeasureService : IUnitOfMeasureService
 {
     private readonly IUnitOfMeasureRepository _repository;
@@ -17,6 +18,7 @@ public class UnitOfMeasureService : IUnitOfMeasureService
         _repository = repository;
     }
 
+    // Pobieram dane.
     public async Task<PagedResult<UnitOfMeasureDto>> GetPageAsync(
         UnitOfMeasureListQuery query,
         CancellationToken cancellationToken)
@@ -32,6 +34,7 @@ public class UnitOfMeasureService : IUnitOfMeasureService
             query.PageSize);
     }
 
+    // Pobieram dane po identyfikatorze.
     public async Task<UnitOfMeasureDto?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -42,6 +45,7 @@ public class UnitOfMeasureService : IUnitOfMeasureService
         return unit is null ? null : MapToDto(unit);
     }
 
+    // Tworzę dane.
     public async Task<UnitOfMeasureDto> CreateAsync(
         CreateUnitOfMeasureRequest request,
         CancellationToken cancellationToken)
@@ -68,6 +72,7 @@ public class UnitOfMeasureService : IUnitOfMeasureService
         return MapToDto(unit);
     }
 
+    // Aktualizuję dane.
     public async Task<UnitOfMeasureDto?> UpdateAsync(
         int id,
         UpdateUnitOfMeasureRequest request,
@@ -97,6 +102,7 @@ public class UnitOfMeasureService : IUnitOfMeasureService
         return MapToDto(unit);
     }
 
+    // Obsługuję dane.
     public async Task<bool> DeactivateAsync(
         int id,
         CancellationToken cancellationToken)

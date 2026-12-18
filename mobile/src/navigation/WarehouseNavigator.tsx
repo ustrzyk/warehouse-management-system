@@ -73,6 +73,7 @@ import type {
 
 import { styles } from '../styles/WarehouseNavigator.styles'
 
+// Opisuję dane przekazywane do widoku magazynów.
 type Props = {
   session: AuthSession
   onChangePassword: () => void
@@ -80,6 +81,7 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Obsługuję część aplikacji odpowiedzialną za magazynów.
 type Tab = {
   route: WarehouseRoute
   title: string
@@ -104,6 +106,7 @@ const tabs: readonly Tab[] = [
   },
 ]
 
+// Obsługuję magazyn.
 export default function WarehouseNavigator({
   session,
   onChangePassword,
@@ -191,6 +194,7 @@ export default function WarehouseNavigator({
     }
   }, [activeLookupTarget, navigate])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (!hasWarehouseAccess) {
       setLookupTarget(null)
@@ -203,6 +207,7 @@ export default function WarehouseNavigator({
     }
   }, [hasWarehouseAccess])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const subscription =
       BackHandler.addEventListener(
@@ -232,6 +237,7 @@ export default function WarehouseNavigator({
     }
   }, [activeRoute, goBack])
 
+  // Obsługuję magazynów.
   function renderScreen() {
     switch (activeRoute) {
       case 'dashboard':

@@ -12,12 +12,14 @@ import {
 } from './shipmentTypes'
 import '../receipts/GoodsReceiptsPage.css'
 
+// Opisuję dane przekazywane do widoku wysyłek.
 type Props = {
   token: string
   canManageShipments: boolean
   onUnauthorized: () => void
 }
 
+// Obsługuję wysyłkę.
 export default function ShipmentDetailsPage({
   token,
   canManageShipments,
@@ -42,11 +44,13 @@ export default function ShipmentDetailsPage({
 
   const mutationInProgress = useRef(false)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (shipmentId <= 0) return
 
     const controller = new AbortController()
 
+    // Pobieram wysyłkę.
     async function loadShipment() {
       setLoading(true)
       setLoadError(null)
@@ -106,6 +110,7 @@ export default function ShipmentDetailsPage({
     return () => controller.abort()
   }, [shipmentId, token, reload, onUnauthorized])
 
+  // Obsługuję wysyłkę.
   async function dispatchShipment() {
     if (
       !shipment ||

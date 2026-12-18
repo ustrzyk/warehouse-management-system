@@ -12,6 +12,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Tests.Services;
 
+// Sprawdzam działanie obsługi palet.
 public class LogisticUnitServiceTests
 {
     private const int UnitId = 10;
@@ -58,6 +59,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task GetPage_RecognizesGeneratedPalletsWithoutCheckingCodes()
     {
@@ -91,6 +93,7 @@ public class LogisticUnitServiceTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task GetById_MissingUnit_ReturnsNull()
     {
@@ -103,6 +106,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task GetById_ExistingUnit_ReturnsDto()
     {
@@ -124,6 +128,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task GetById_ReceiptPallet_HasOriginFlag()
     {
@@ -164,6 +169,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Create_DuplicateNormalizedCode_ThrowsException()
     {
@@ -181,6 +187,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Create_Valid_NormalizesCodeAndSaves()
     {
@@ -245,6 +252,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Theory]
     [InlineData(LogisticUnitStatus.Stored)]
     [InlineData(LogisticUnitStatus.Picking)]
@@ -263,6 +271,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Store_EmptyUnit_ThrowsException()
     {
@@ -284,6 +293,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Store_DisallowedLocation_ThrowsException()
     {
@@ -305,6 +315,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Store_Valid_ChangesStatusAndLocationAndSaves()
     {
@@ -342,6 +353,7 @@ public class LogisticUnitServiceTests
         VerifySavedOnce();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Store_ReloadFails_ThrowsInvalidOperation()
     {
@@ -374,6 +386,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Theory]
     [InlineData(LogisticUnitStatus.Created, true)]
     [InlineData(LogisticUnitStatus.Picking, true)]
@@ -395,6 +408,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Move_SameLocation_ThrowsException()
     {
@@ -413,6 +427,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Move_InvalidDestination_ThrowsException()
     {
@@ -430,6 +445,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Move_MissingSourceLocationCode_ThrowsInvalidOperation()
     {
@@ -445,6 +461,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Move_Valid_SavesMovementAndTrimsNote()
     {
@@ -492,6 +509,7 @@ public class LogisticUnitServiceTests
         VerifySavedOnce();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -511,6 +529,7 @@ public class LogisticUnitServiceTests
         VerifySavedOnce();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task Move_ReloadMovementFails_ThrowsInvalidOperation()
     {
@@ -553,6 +572,7 @@ public class LogisticUnitServiceTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task GetMovementsPage_ExistingUnit_ReturnsMappedPage()
     {
@@ -581,6 +601,7 @@ public class LogisticUnitServiceTests
         Assert.Equal("check label", dto.Note);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task GetMovementById_MissingMovement_ReturnsNull()
     {
@@ -594,6 +615,7 @@ public class LogisticUnitServiceTests
         Assert.Null(result);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task GetMovementById_ExistingMovement_ReturnsSnapshot()
     {
@@ -644,6 +666,7 @@ public class LogisticUnitServiceTests
             Times.Never);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task GetEvents_EmptyHistory_ReturnsEmptyPage()
     {
@@ -689,6 +712,7 @@ public class LogisticUnitServiceTests
         Assert.Equal(20, result.PageSize);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task GetEvents_ExistingHistory_ReturnsPage()
     {
@@ -763,6 +787,7 @@ public class LogisticUnitServiceTests
         Assert.Equal("A-01", audit.ToLocationCode);
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task GetEventReport_Empty_ReturnsEmptyPage()
     {
@@ -795,6 +820,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task GetEventReport_ExistingEvents_ReturnsPage()
     {
@@ -876,6 +902,7 @@ public class LogisticUnitServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     [Fact]
     public async Task GetEventReport_WithFilters_PassesQueryToRepository()
     {
@@ -971,6 +998,7 @@ public class LogisticUnitServiceTests
         };
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     private static LogisticUnitMovement TestMovement()
     {
         return new LogisticUnitMovement
@@ -1013,6 +1041,7 @@ public class LogisticUnitServiceTests
             .ReturnsAsync(TestLocation(ToLocationId, "B-01"));
     }
 
+    // Sprawdzam zachowanie systemu w tym przypadku.
     private void SetupCreatedMovement(
         LogisticUnit unit,
         Action<LogisticUnitMovement>? onCreate = null)

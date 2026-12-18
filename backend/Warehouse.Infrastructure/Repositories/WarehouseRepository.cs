@@ -9,6 +9,7 @@ using WarehouseEntity = global::Warehouse.Domain.Entities.Warehouse;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Pobieram i zapisuję dane magazynów.
 public class WarehouseRepository : IWarehouseRepository
 {
     private readonly WarehouseDbContext _context;
@@ -18,6 +19,7 @@ public class WarehouseRepository : IWarehouseRepository
         _context = context;
     }
 
+    // Pobieram dane.
     public async Task<(
         IReadOnlyList<WarehouseEntity> Items,
         int TotalCount)> GetPageAsync(
@@ -56,6 +58,7 @@ public class WarehouseRepository : IWarehouseRepository
         return (items, totalCount);
     }
 
+    // Pobieram dane po identyfikatorze.
     public Task<WarehouseEntity?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -67,6 +70,7 @@ public class WarehouseRepository : IWarehouseRepository
                 cancellationToken);
     }
 
+    // Pobieram dane po identyfikatorze.
     public Task<WarehouseEntity?> GetTrackedByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -77,6 +81,7 @@ public class WarehouseRepository : IWarehouseRepository
                 cancellationToken);
     }
 
+    // Obsługuję dane.
     public Task<bool> CodeExistsAsync(
         string code,
         int? excludeId,
@@ -95,6 +100,7 @@ public class WarehouseRepository : IWarehouseRepository
         return query.AnyAsync(cancellationToken);
     }
 
+    // Sprawdzam warunki dla: palety.
     public Task<bool> HasLocatedLogisticUnitsAsync(
         int warehouseId,
         CancellationToken cancellationToken)
@@ -108,6 +114,7 @@ public class WarehouseRepository : IWarehouseRepository
                 cancellationToken);
     }
 
+    // Tworzę dane.
     public async Task AddAsync(
         WarehouseEntity warehouse,
         CancellationToken cancellationToken)
@@ -116,6 +123,7 @@ public class WarehouseRepository : IWarehouseRepository
             warehouse, cancellationToken);
     }
 
+    // Zapisuję dane.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {

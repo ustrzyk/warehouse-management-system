@@ -19,6 +19,7 @@ const ini = Object.fromEntries(
     .map(line => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]),
 )
 
+// Obsługuję systemu magazynowego.
 function floatFields(values) {
   const parts = []
   values.forEach((value, index) => {
@@ -30,6 +31,7 @@ function floatFields(values) {
   return Buffer.concat(parts)
 }
 
+// Obsługuję systemu magazynowego.
 function call(method, message) {
   return new Promise((resolve, reject) => {
     const client = http2.connect(`http://127.0.0.1:${ini['grpc.port']}`)
@@ -71,6 +73,7 @@ function call(method, message) {
   })
 }
 
+// Obsługuję systemu magazynowego.
 function readVarint(buffer, offset) {
   let result = 0
   let shift = 0
@@ -83,6 +86,7 @@ function readVarint(buffer, offset) {
   }
 }
 
+// Obsługuję systemu magazynowego.
 function decodeParameterFloats(buffer) {
   const floats = []
   let offset = 0
@@ -113,6 +117,7 @@ function decodeParameterFloats(buffer) {
   return floats
 }
 
+// Obsługuję systemu magazynowego.
 function physicalModelMessage(target, values) {
   const parts = [Buffer.from([0x08, target])]
   if (values) {
@@ -128,6 +133,7 @@ const physicalTargets = { position: 0, rotation: 1 }
 
 const [command, ...args] = process.argv.slice(2)
 const numbers = args.map(Number)
+// Przekształcam dane dotyczące: systemu magazynowego.
 const toRad = degrees => (degrees * Math.PI) / 180
 
 if (command === 'get') {

@@ -2,12 +2,14 @@ import type {
   ChangePasswordRequest,
 } from '../types/auth'
 
+// Obsługuję część aplikacji odpowiedzialną za użytkowników i dostępu.
 export type PasswordRequirement = {
   id: string
   label: string
   satisfied: boolean
 }
 
+// Pobieram hasło.
 export function getPasswordRequirements(
   password: string,
 ): PasswordRequirement[] {
@@ -42,6 +44,7 @@ export function getPasswordRequirements(
   ]
 }
 
+// Sprawdzam poprawność danych dla: hasło.
 export function validatePasswordChange(
   request: ChangePasswordRequest,
 ): string | null {

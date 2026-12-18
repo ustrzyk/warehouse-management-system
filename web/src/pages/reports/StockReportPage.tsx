@@ -19,16 +19,19 @@ import {
 import './StockReportPage.css'
 import '../receipts/GoodsReceiptsPage.css'
 
+// Opisuję dane przekazywane do widoku stanów magazynowych.
 type Props = {
   token: string
   onUnauthorized: () => void
 }
 
+// Obsługuję część aplikacji odpowiedzialną za stanów magazynowych.
 type Filters = {
   warehouseId: string
   search: string
 }
 
+// Obsługuję część aplikacji odpowiedzialną za stanów magazynowych.
 type ReportSnapshot = {
   rows: AvailabilityRow[]
   info: ReportInfo
@@ -39,6 +42,7 @@ const PAGE_SIZE = 100
 const PREVIEW_SIZE = 5
 const MAX_REPORT_ROWS = 5000
 
+// Obsługuję stanów magazynowych.
 function validRow(item: AvailabilityRow): boolean {
   return (
     Number.isSafeInteger(item.warehouseId) &&
@@ -55,6 +59,7 @@ function validRow(item: AvailabilityRow): boolean {
   )
 }
 
+// Pobieram raport.
 async function fetchCompleteReport(
   token: string,
   filters: Filters,
@@ -149,6 +154,7 @@ async function fetchCompleteReport(
   return resultRows
 }
 
+// Obsługuję stan magazynowy.
 export default function StockReportPage({
   token,
   onUnauthorized,
@@ -166,9 +172,11 @@ export default function StockReportPage({
   const [reload, setReload] = useState(0)
   const [previewPage, setPreviewPage] = useState(1)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram magazyn.
     async function loadWarehouses() {
       setWarehouseError(null)
 
@@ -200,9 +208,11 @@ export default function StockReportPage({
     return () => controller.abort()
   }, [token, onUnauthorized])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram raport.
     async function loadReport() {
       setLoading(true)
       setError(null)
@@ -255,6 +265,7 @@ export default function StockReportPage({
     return () => controller.abort()
   }, [token, filters, warehouses, reload, onUnauthorized])
 
+  // Obsługuję stanów magazynowych.
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setView('results')
@@ -265,12 +276,14 @@ export default function StockReportPage({
     setReload(current => current + 1)
   }
 
+  // Obsługuję stanów magazynowych.
   function clearFilters() {
     setForm(emptyFilters)
     setFilters(emptyFilters)
     setReload(current => current + 1)
   }
 
+  // Obsługuję raport.
   function printReport() {
     if (!snapshot || loading) return
     setExportError(null)
@@ -284,6 +297,7 @@ export default function StockReportPage({
     }
   }
 
+  // Eksportuję stanów magazynowych.
   function exportFile(format: 'xlsx' | 'csv') {
     if (!snapshot || loading || exporting) return
     setExportError(null)

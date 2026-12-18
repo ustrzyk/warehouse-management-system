@@ -13,6 +13,7 @@ import { getUserFacingErrorMessage,
 } from '../shared/goodsReceiptsApi'
 import './GoodsReceiptsPage.css'
 
+// Opisuję dane przekazywane do widoku przyjęć towaru.
 type Props = {
   token: string
   canOperateLogistics: boolean
@@ -21,6 +22,7 @@ type Props = {
 
 const PAGE_SIZE = 8
 
+// Obsługuję przyjęcie towaru.
 export default function GoodsReceiptsPage({
   token,
   canOperateLogistics,
@@ -46,9 +48,11 @@ export default function GoodsReceiptsPage({
   const [page, setPage] = useState(1)
   const [reload, setReload] = useState(0)
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram magazyn.
     async function loadWarehouses() {
       setLookupError(null)
 
@@ -80,9 +84,11 @@ export default function GoodsReceiptsPage({
     return () => controller.abort()
   }, [token, onUnauthorized])
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     const controller = new AbortController()
 
+    // Pobieram przyjęcie.
     async function loadReceipts() {
       setLoading(true)
       setError(null)
@@ -171,16 +177,19 @@ export default function GoodsReceiptsPage({
     onUnauthorized,
   ])
 
+  // Odświeżam przyjęć towaru.
   function refresh() {
     setReload(value => value + 1)
   }
 
+  // Obsługuję zdarzenie dotyczące: przyjęć towaru.
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearch(searchInput.trim())
     setPage(1)
   }
 
+  // Obsługuję przyjęć towaru.
   function clearFilters() {
     setSearchInput('')
     setSearch('')

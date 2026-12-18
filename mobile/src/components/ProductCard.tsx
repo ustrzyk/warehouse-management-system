@@ -10,11 +10,13 @@ import type {
 
 import { styles } from '../styles/ProductCard.styles'
 
+// Opisuję dane przekazywane do widoku produktów i partii.
 type Props = {
   product: Product
   onPress: () => void
 }
 
+// Obsługuję produkt.
 export default function ProductCard({
   product,
   onPress,

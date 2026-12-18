@@ -5,9 +5,11 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Infrastructure.Persistence.Configurations;
 
+// Obsługuję część odpowiedzialną za przyjęć towaru.
 public class GoodsReceiptItemConfiguration
     : IEntityTypeConfiguration<GoodsReceiptItem>
 {
+    // Obsługuję dane.
     public void Configure(
         EntityTypeBuilder<GoodsReceiptItem> builder)
     {

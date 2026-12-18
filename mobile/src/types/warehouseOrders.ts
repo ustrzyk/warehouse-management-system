@@ -1,12 +1,14 @@
 import type { PaginationQuery } from './common'
 import type { PickingOperation } from './picking'
 
+// Opisuję dane i operacje dotyczące magazynów.
 export type WarehouseOrderStatus =
   | 'Draft'
   | 'Released'
   | 'Completed'
   | 'Shipped'
 
+// Opisuję dane i operacje dotyczące magazynów.
 export type WarehouseOrder = {
   id: number
   number: string
@@ -21,6 +23,7 @@ export type WarehouseOrder = {
   shippedAtUtc: string | null
 }
 
+// Opisuję dane i operacje dotyczące magazynów.
 export type WarehouseOrderItem = {
   id: number
   warehouseOrderId: number
@@ -32,6 +35,7 @@ export type WarehouseOrderItem = {
   quantityRequested: number
 }
 
+// Opisuję dane i operacje dotyczące magazynów.
 export type WarehouseOrderListQuery =
   PaginationQuery & {
     search?: string
@@ -39,6 +43,7 @@ export type WarehouseOrderListQuery =
     status?: WarehouseOrderStatus
   }
 
+// Opisuję dane i operacje dotyczące magazynów.
 export type WarehouseOrderDetails = {
   order: WarehouseOrder
   items: WarehouseOrderItem[]

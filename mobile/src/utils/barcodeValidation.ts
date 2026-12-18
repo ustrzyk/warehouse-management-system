@@ -1,5 +1,7 @@
+// Udostępniam wspólne dane dotyczące skanowania kodów.
 export const MAX_BARCODE_LENGTH = 100
 
+// Przetwarzam kod kreskowy.
 export function normalizeBarcode(
   value: string,
 ): string {
@@ -31,6 +33,7 @@ export function isSameEan(
   return false
 }
 
+// Sprawdzam poprawność danych dla: kod kreskowy.
 export function validateBarcode(
   value: string,
 ): string | null {

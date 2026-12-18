@@ -15,6 +15,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Api.Controllers;
 
+// Udostępniam operacje dotyczące magazynów.
 [ApiController]
 [Route("api/users")]
 [Authorize(Roles = WarehouseRoles.Administrator)]
@@ -37,6 +38,7 @@ public class UsersController : ControllerBase
         _configuration = configuration;
     }
 
+    // Pobieram dane.
     [HttpGet]
     public async Task<ActionResult<PagedResult<UserDto>>> GetPage(
         [FromQuery] int page = 1,
@@ -77,6 +79,7 @@ public class UsersController : ControllerBase
             pageSize));
     }
 
+    // Pobieram dane po identyfikatorze.
     [HttpGet("{id}")]
     public async Task<ActionResult<UserDto>> GetById(
         string id)
@@ -89,6 +92,7 @@ public class UsersController : ControllerBase
         return Ok(await ToDtoAsync(user));
     }
 
+    // Tworzę dane.
     [HttpPost]
     public Task<IActionResult> Create(
         [FromBody] CreateUserRequest request)
@@ -154,6 +158,7 @@ public class UsersController : ControllerBase
         });
     }
 
+    // Aktualizuję rolę.
     [HttpPut("{id}/role")]
     public Task<IActionResult> ChangeRole(
         string id,
@@ -256,6 +261,7 @@ public class UsersController : ControllerBase
         });
     }
 
+    // Aktualizuję dane.
     [HttpPut("{id}/active")]
     public Task<IActionResult> SetActive(
         string id,
@@ -342,6 +348,7 @@ public class UsersController : ControllerBase
         });
     }
 
+    // Obsługuję hasło.
     [HttpPost("{id}/reset-password")]
     public Task<IActionResult> ResetPassword(
         string id,
@@ -391,6 +398,7 @@ public class UsersController : ControllerBase
         });
     }
 
+    // Obsługuję użytkownika.
     [HttpPost("{id}/unlock")]
     public Task<IActionResult> UnlockUser(string id)
     {
@@ -422,6 +430,7 @@ public class UsersController : ControllerBase
         });
     }
 
+    // Obsługuję sesję.
     [HttpPost("{id}/revoke-sessions")]
     public Task<IActionResult> RevokeSessions(string id)
     {
@@ -460,6 +469,7 @@ public class UsersController : ControllerBase
         });
     }
 
+    // Obsługuję dane.
     private async Task<IActionResult> ExecuteInTransactionAsync(
         Func<Task<IActionResult>> operation)
     {
@@ -499,6 +509,7 @@ public class UsersController : ControllerBase
             });
     }
 
+    // Tworzę wpis audytowy.
     private void AddAuditEvent(
         UserAuditEventType eventType,
         ApplicationUser targetUser,

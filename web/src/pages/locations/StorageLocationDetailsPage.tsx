@@ -4,6 +4,7 @@ import { Link, useLocation, useParams } from 'react-router'
 import { getUserFacingErrorMessage, readApiError } from '../shared/goodsReceiptsApi'
 import '../receipts/GoodsReceiptsPage.css'
 
+// Obsługuję część aplikacji odpowiedzialną za lokalizacji.
 type StorageLocation = {
   id: number
   warehouseZoneId: number
@@ -15,12 +16,14 @@ type StorageLocation = {
   isActive: boolean
 }
 
+// Opisuję dane przekazywane do widoku lokalizacji.
 type Props = {
   token: string
   canEditLocations: boolean
   onUnauthorized: () => void
 }
 
+// Obsługuję lokalizację.
 export default function StorageLocationDetailsPage({
   token,
   canEditLocations,
@@ -46,11 +49,13 @@ export default function StorageLocationDetailsPage({
     routeLocation.state as { notice?: string } | null
   )?.notice
 
+  // Odświeżam dane po zmianie parametrów widoku.
   useEffect(() => {
     if (!validId) return
 
     const controller = new AbortController()
 
+    // Pobieram lokalizację.
     async function loadLocation() {
       setLoading(true)
       setError(null)
