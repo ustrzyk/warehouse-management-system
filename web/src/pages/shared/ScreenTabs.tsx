@@ -6,6 +6,7 @@ type Props = {
   disabled?: boolean
 }
 
+// Renderuję zakładki jako linki z parametrem ?view, zachowując resztę query stringa.
 export default function ScreenTabs({ tabs, active, disabled = false }: Props) {
   const [params] = useSearchParams()
 

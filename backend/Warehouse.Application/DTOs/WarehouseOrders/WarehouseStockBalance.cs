@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.DTOs.WarehouseOrders;
 
+// Stan produktu (opcjonalnie partii) w magazynie, którym sprawdzam pokrycie zamówienia.
 public record WarehouseStockBalance(
     int ProductId,
     int? ProductBatchId,

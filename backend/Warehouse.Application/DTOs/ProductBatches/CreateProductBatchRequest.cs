@@ -7,6 +7,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.ProductBatches;
 
+// Dane nowej partii produktu.
 public class CreateProductBatchRequest
 {
     [Range(1, int.MaxValue)]

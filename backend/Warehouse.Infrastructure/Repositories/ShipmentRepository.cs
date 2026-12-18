@@ -9,6 +9,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Dostęp do bazy dla wysyłek powiązanych z zamówieniami.
 public class ShipmentRepository : IShipmentRepository
 {
     private readonly WarehouseDbContext _context;
@@ -18,6 +19,7 @@ public class ShipmentRepository : IShipmentRepository
         _context = context;
     }
 
+    // Pobieram stronę wysyłek z filtrami po magazynie, frazie i statusie.
     public async Task<(
         IReadOnlyList<Shipment> Items,
         int TotalCount)> GetPageAsync(
@@ -41,6 +43,7 @@ public class ShipmentRepository : IShipmentRepository
         {
             var search = filter.Search.Trim();
 
+            // Szukam po numerze wysyłki, zamówienia, przewoźniku i numerze śledzenia.
             query = query.Where(x =>
                 x.Number.Contains(search) ||
                 x.WarehouseOrder.Number.Contains(search) ||
@@ -60,6 +63,7 @@ public class ShipmentRepository : IShipmentRepository
         var totalCount = await query.CountAsync(
             cancellationToken);
 
+        // Sortuję od najnowszych i stronicuję.
         var items = await query
             .OrderByDescending(x => x.CreatedAtUtc)
             .ThenByDescending(x => x.Id)
@@ -70,6 +74,7 @@ public class ShipmentRepository : IShipmentRepository
         return (items, totalCount);
     }
 
+    // Pobieram zamówienie, do którego tworzę wysyłkę.
     public Task<WarehouseOrder?> GetOrderByIdAsync(
         int orderId,
         CancellationToken cancellationToken)
@@ -81,6 +86,7 @@ public class ShipmentRepository : IShipmentRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy zamówienie ma już wysyłkę (jedna wysyłka na zamówienie).
     public Task<bool> ExistsForOrderAsync(
         int orderId,
         CancellationToken cancellationToken)
@@ -92,6 +98,7 @@ public class ShipmentRepository : IShipmentRepository
                 cancellationToken);
     }
 
+    // Pobieram wysyłkę z zamówieniem, tylko do odczytu.
     public Task<Shipment?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -104,6 +111,7 @@ public class ShipmentRepository : IShipmentRepository
                 cancellationToken);
     }
 
+    // Szukam wysyłki po Id zamówienia.
     public Task<Shipment?> GetByOrderIdAsync(
         int orderId,
         CancellationToken cancellationToken)
@@ -116,6 +124,7 @@ public class ShipmentRepository : IShipmentRepository
                 cancellationToken);
     }
 
+    // Pobieram wysyłkę ze śledzeniem, np. do zmiany statusu.
     public Task<Shipment?> GetTrackedByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -127,6 +136,7 @@ public class ShipmentRepository : IShipmentRepository
                 cancellationToken);
     }
 
+    // Dodaję nową wysyłkę do kontekstu.
     public async Task AddAsync(
         Shipment shipment,
         CancellationToken cancellationToken)
@@ -135,6 +145,7 @@ public class ShipmentRepository : IShipmentRepository
             shipment, cancellationToken);
     }
 
+    // Zapisuję zmiany; konflikt wersji i duplikat wysyłki zamieniam na wyjątki domenowe.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {

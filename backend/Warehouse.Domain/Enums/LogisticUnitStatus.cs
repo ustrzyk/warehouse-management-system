@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Domain.Enums;
 
+// Cykl życia palety: utworzona, odłożona, w kompletacji, wysłana.
 public enum LogisticUnitStatus
 {
     Created = 0,

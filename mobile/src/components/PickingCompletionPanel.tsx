@@ -30,6 +30,7 @@ type Props = {
   onRefresh: () => void
 }
 
+// Formatuję ilość po polsku, z maksymalnie trzema miejscami po przecinku.
 function formatQuantity(
   quantity: number,
 ): string {
@@ -43,6 +44,7 @@ type MetricProps = {
   value: string
 }
 
+// Mały kafelek z jedną liczbą w siatce podsumowania.
 function Metric({
   label,
   value,
@@ -60,6 +62,7 @@ function Metric({
   )
 }
 
+// Podsumowanie po zakończonej kompletacji albo wysyłce zamówienia.
 export default function PickingCompletionPanel({
   details,
   onNextOrder,
@@ -67,6 +70,7 @@ export default function PickingCompletionPanel({
 }: Props) {
   const { order, items, picks } = details
 
+  // Liczę statystyki i postęp na podstawie pozycji oraz historii pobrań.
   const summary =
     calculatePickingSummary(details)
 
@@ -80,10 +84,12 @@ export default function PickingCompletionPanel({
     order.status === 'Completed' ||
     shipped
 
+  // Panel pokazuję tylko dla zamówień zakończonych lub wysłanych.
   if (!completed) {
     return null
   }
 
+  // Status jest końcowy, a pobrania się nie zgadzają: ostrzegam i proszę o odświeżenie.
   if (!summary.isFullyPicked) {
     return (
       <View style={styles.warningBox}>

@@ -8,6 +8,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Udostępniam słownik jednostek miary.
 [ApiController]
 [Route("api/units-of-measure")]
 public class UnitsOfMeasureController : ControllerBase
@@ -20,6 +21,7 @@ public class UnitsOfMeasureController : ControllerBase
         _service = service;
     }
 
+    // Zwracam stronę jednostek miary.
     [HttpGet]
     public async Task<ActionResult<PagedResult<UnitOfMeasureDto>>>
         GetPage(
@@ -32,6 +34,7 @@ public class UnitsOfMeasureController : ControllerBase
         return Ok(result);
     }
 
+    // Pobieram jednostkę miary po ID.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UnitOfMeasureDto>> GetById(
         int id,
@@ -48,6 +51,7 @@ public class UnitsOfMeasureController : ControllerBase
             : Ok(unit);
     }
 
+    // Dodaję nową jednostkę miary.
     [Authorize(Roles = WarehouseRoles.CatalogEditors)]
     [HttpPost]
     public async Task<ActionResult<UnitOfMeasureDto>> Create(
@@ -63,6 +67,7 @@ public class UnitsOfMeasureController : ControllerBase
             unit);
     }
 
+    // Zmieniam dane jednostki miary.
     [Authorize(Roles = WarehouseRoles.CatalogEditors)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<UnitOfMeasureDto>> Update(
@@ -81,6 +86,7 @@ public class UnitsOfMeasureController : ControllerBase
             : Ok(unit);
     }
 
+    // Dezaktywuję jednostkę miary.
     [Authorize(Roles = WarehouseRoles.CatalogEditors)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(

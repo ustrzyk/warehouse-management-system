@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.Exceptions;
 
+// Rzucam, gdy ktoś inny zmienił przyjęcie w trakcie mojej operacji.
 public sealed class ConcurrentGoodsReceiptModificationException
     : Exception
 {

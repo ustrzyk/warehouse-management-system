@@ -19,12 +19,14 @@ type Props = {
   onChangePassword: () => void
 }
 
+// Zamieniam kody ról na czytelne nazwy po polsku.
 const roleNames: Record<string, string> = {
   Administrator: 'Administrator',
   Manager: 'Kierownik magazynu',
   WarehouseWorker: 'Magazynier',
 }
 
+// Wyświetlam dane zalogowanego konta oraz akcje zmiany hasła i wylogowania.
 export default function SessionScreen({
   session,
   onLogout,

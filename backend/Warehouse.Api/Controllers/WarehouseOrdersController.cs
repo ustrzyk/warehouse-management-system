@@ -8,6 +8,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Obsługuję zlecenia magazynowe: tworzenie, pozycje, zwolnienie i zakończenie.
 [ApiController]
 [Route("api/warehouse-orders")]
 public class WarehouseOrdersController : ControllerBase
@@ -20,6 +21,7 @@ public class WarehouseOrdersController : ControllerBase
         _service = service;
     }
 
+    // Zwracam stronę zleceń według filtrów z query.
     [HttpGet]
     public async Task<ActionResult<PagedResult<WarehouseOrderDto>>>
         GetPage(
@@ -35,6 +37,7 @@ public class WarehouseOrdersController : ControllerBase
         }
         catch (OperationCanceledException)
         {
+            // Klient przerwał żądanie -> 499, w innym przypadku traktuję to jako 503.
             if (HttpContext.RequestAborted.IsCancellationRequested
                 || cancellationToken.IsCancellationRequested)
             {
@@ -45,6 +48,7 @@ public class WarehouseOrdersController : ControllerBase
         }
     }
 
+    // Pobieram zlecenie po ID.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<WarehouseOrderDto>> GetById(
         int id,
@@ -61,6 +65,7 @@ public class WarehouseOrdersController : ControllerBase
             : Ok(order);
     }
 
+    // Zakładam nowe zlecenie magazynowe.
     [Authorize(Roles = WarehouseRoles.OrderManagers)]
     [HttpPost]
     public async Task<ActionResult<WarehouseOrderDto>> Create(
@@ -76,6 +81,7 @@ public class WarehouseOrdersController : ControllerBase
             order);
     }
 
+    // Zwracam pozycje zlecenia.
     [HttpGet("{id:int}/items")]
     public async Task<ActionResult<
         IReadOnlyList<WarehouseOrderItemDto>>> GetItems(
@@ -93,6 +99,7 @@ public class WarehouseOrdersController : ControllerBase
             : Ok(items);
     }
 
+    // Dodaję pozycję do zlecenia.
     [Authorize(Roles = WarehouseRoles.OrderManagers)]
     [HttpPost("{id:int}/items")]
     public async Task<ActionResult<WarehouseOrderItemDto>> AddItem(
@@ -111,6 +118,7 @@ public class WarehouseOrdersController : ControllerBase
             : StatusCode(StatusCodes.Status201Created, item);
     }
 
+    // Zwalniam zlecenie do realizacji, żeby można było zacząć kompletację.
     [Authorize(Roles = WarehouseRoles.OrderManagers)]
     [HttpPost("{id:int}/release")]
     public async Task<ActionResult<WarehouseOrderDto>> Release(
@@ -128,6 +136,7 @@ public class WarehouseOrdersController : ControllerBase
             : Ok(order);
     }
 
+    // Zamykam zlecenie po zakończeniu kompletacji.
     [Authorize(Roles = WarehouseRoles.LogisticsOperators)]
     [HttpPost("{id:int}/complete")]
     public async Task<ActionResult<WarehouseOrderDto>> Complete(

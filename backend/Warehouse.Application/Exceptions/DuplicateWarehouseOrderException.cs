@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.Exceptions;
 
+// Rzucam przy zdublowanym numerze zamówienia albo powtórzonej pozycji.
 public sealed class DuplicateWarehouseOrderException : Exception
 {
     public DuplicateWarehouseOrderException(

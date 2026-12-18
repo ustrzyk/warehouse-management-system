@@ -7,6 +7,7 @@ using Warehouse.Application.Interfaces.Services;
 
 namespace Warehouse.Api.Controllers;
 
+// Udostępniam listę pozycji magazynowych (stan na lokalizacjach).
 [ApiController]
 [Authorize]
 [Route("api/stock/positions")]
@@ -20,6 +21,7 @@ public class StockPositionsController : ControllerBase
         _service = service;
     }
 
+    // Zwracam stronicowane stany według filtrów.
     [HttpGet]
     public async Task<ActionResult<
         PagedResult<StockPositionDto>>> GetPage(

@@ -8,6 +8,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Trasa szczegółów palety; klucz z id wymusza świeży stan przy przejściu na inną paletę.
 export default function PalletDetailsRoute(props: Props) {
   const { id } = useParams()
 

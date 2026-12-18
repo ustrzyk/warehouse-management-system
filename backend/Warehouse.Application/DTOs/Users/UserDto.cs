@@ -1,5 +1,6 @@
 ﻿namespace Warehouse.Application.DTOs.Users;
 
+// Użytkownik z rolami i informacją, czy musi zmienić hasło.
 public record UserDto(
     string Id,
     string Email,

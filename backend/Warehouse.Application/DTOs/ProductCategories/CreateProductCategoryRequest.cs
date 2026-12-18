@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.ProductCategories;
 
+// Dane nowej kategorii produktów.
 public class CreateProductCategoryRequest
 {
     [Required]

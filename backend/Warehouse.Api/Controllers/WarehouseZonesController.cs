@@ -8,6 +8,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Zarządzam strefami w obrębie magazynów.
 [ApiController]
 [Route("api/warehouse-zones")]
 public class WarehouseZonesController : ControllerBase
@@ -20,6 +21,7 @@ public class WarehouseZonesController : ControllerBase
         _service = service;
     }
 
+    // Zwracam stronę stref według filtrów.
     [HttpGet]
     public async Task<ActionResult<PagedResult<WarehouseZoneDto>>>
         GetPage(
@@ -35,6 +37,7 @@ public class WarehouseZonesController : ControllerBase
         }
         catch (OperationCanceledException)
         {
+            // Na przerwane żądanie odpowiadam 499, na pozostałe anulowania 503.
             if (HttpContext.RequestAborted.IsCancellationRequested
                 || cancellationToken.IsCancellationRequested)
             {
@@ -45,6 +48,7 @@ public class WarehouseZonesController : ControllerBase
         }
     }
 
+    // Pobieram strefę po ID.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<WarehouseZoneDto>> GetById(
         int id,
@@ -61,6 +65,7 @@ public class WarehouseZonesController : ControllerBase
             : Ok(zone);
     }
 
+    // Dodaję nową strefę do magazynu.
     [Authorize(Roles = WarehouseRoles.StructureEditors)]
     [HttpPost]
     public async Task<ActionResult<WarehouseZoneDto>> Create(
@@ -76,6 +81,7 @@ public class WarehouseZonesController : ControllerBase
             zone);
     }
 
+    // Aktualizuję dane strefy.
     [Authorize(Roles = WarehouseRoles.StructureEditors)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<WarehouseZoneDto>> Update(
@@ -94,6 +100,7 @@ public class WarehouseZonesController : ControllerBase
             : Ok(zone);
     }
 
+    // Dezaktywuję strefę.
     [Authorize(Roles = WarehouseRoles.StructureEditors)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(

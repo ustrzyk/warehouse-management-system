@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.Exceptions;
 
+// Zgłaszam konflikt kompletacji, np. ponowione żądanie z innymi danymi.
 public sealed class PickingConflictException : Exception
 {
     public PickingConflictException(

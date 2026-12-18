@@ -9,6 +9,7 @@ import type {
   LoginResponse,
 } from '../types/auth'
 
+// Pobieram zalogowanego użytkownika i sprawdzam, czy odpowiedź ma oczekiwany kształt.
 export async function getCurrentUser(
   token: string,
   signal?: AbortSignal,
@@ -41,6 +42,7 @@ export async function getCurrentUser(
   return user
 }
 
+// Loguję się, weryfikuję token i od razu dociągam dane użytkownika do sesji.
 export async function login(
   request: LoginRequest,
   signal?: AbortSignal,
@@ -71,6 +73,7 @@ export async function login(
     )
   }
 
+  // Nie przyjmuję sesji z nieczytelną albo już minioną datą wygaśnięcia.
   const expiresAt = Date.parse(
     response.expiresAtUtc,
   )
@@ -90,6 +93,7 @@ export async function login(
     signal,
   )
 
+  // Wymuszam zmianę hasła, jeśli zgłosi ją login albo /me.
   return {
     accessToken: response.accessToken,
     expiresAtUtc: response.expiresAtUtc,
@@ -102,6 +106,7 @@ export async function login(
   }
 }
 
+// Wysyłam zmianę hasła dla bieżącej sesji.
 export async function changePassword(
   token: string,
   request: ChangePasswordRequest,

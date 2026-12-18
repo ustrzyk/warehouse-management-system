@@ -21,6 +21,7 @@ import './StockReportPage.css'
 import './DocumentReportsPage.css'
 import '../receipts/GoodsReceiptsPage.css'
 
+// Jedna strona obsługuje dwa raporty: przyjęć i wysyłek.
 type Kind = 'receipts' | 'shipments'
 
 type Props = {
@@ -64,12 +65,14 @@ type Filters = {
   dateTo: string
 }
 
+// Zamrożony wynik raportu razem z filtrami, z którymi go pobrałem.
 type Snapshot = {
   rows: DocumentRow[]
   generatedAt: string
   filters: Filters
 }
 
+// Limity: maksymalny rozmiar raportu, strona API i liczba wierszy w podglądzie.
 const MAX_REPORT_ROWS = 5000
 const PAGE_SIZE = 100
 const PREVIEW_SIZE = 5
@@ -77,10 +80,12 @@ const emptyFilters: Filters = {
   warehouseId: '', search: '', status: '', dateFrom: '', dateTo: '',
 }
 
+// Rozpoznaję przyjęcie po polu warehouseCode, którego wysyłka nie ma.
 function isReceipt(row: DocumentRow): row is Receipt {
   return 'warehouseCode' in row
 }
 
+// Sprawdzam kształt wiersza z API, zanim wpuszczę go do raportu.
 function isValidRow(row: DocumentRow, kind: Kind): boolean {
   if (!row || typeof row !== 'object' ||
     !Number.isSafeInteger(row.id) || row.id <= 0 ||
@@ -97,6 +102,7 @@ function isValidRow(row: DocumentRow, kind: Kind): boolean {
     && typeof row.carrierName === 'string'
 }
 
+// Tłumaczę status z API na polską etykietę; nieznany zostawiam bez zmian.
 function statusLabel(kind: Kind, status: string): string {
   if (kind === 'receipts') {
     if (status === 'Draft') return 'Szkic'
@@ -108,12 +114,14 @@ function statusLabel(kind: Kind, status: string): string {
   return status
 }
 
+// Opcje filtra statusu – wartości liczbowe, bo takich oczekuje API.
 function statusOptions(kind: Kind): { value: string; label: string }[] {
   return kind === 'receipts'
     ? [{ value: '0', label: 'Szkic' }, { value: '1', label: 'Przyjęte' }]
     : [{ value: '0', label: 'Przygotowana' }, { value: '1', label: 'Wysłana' }]
 }
 
+// Daty filtra traktuję jako lokalne dni kalendarzowe; "do" obejmuje cały wybrany dzień.
 function filterByDates<T extends DocumentRow>(rows: T[], filters: Filters): T[] {
   const from = filters.dateFrom
     ? new Date(`${filters.dateFrom}T00:00:00`).getTime() : -Infinity
@@ -129,6 +137,8 @@ function filterByDates<T extends DocumentRow>(rows: T[], filters: Filters): T[] 
   })
 }
 
+// Pobieram wszystkie strony dokumentów i pilnuję, żeby lista nie zmieniła się w trakcie.
+// Po dacie filtruję dopiero u siebie, bo API tego filtra nie ma.
 async function getCompleteDocumentList(
   kind: Kind,
   token: string,
@@ -140,6 +150,7 @@ async function getCompleteDocumentList(
     ? '/api/goods-receipts' : '/api/shipments'
   let expectedCount: number | null = null
 
+  // Idę strona po stronie, aż zbiorę tyle pozycji, ile zgłosił serwer.
   for (let page = 1; ; page += 1) {
     if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
     const params = new URLSearchParams({
@@ -158,6 +169,7 @@ async function getCompleteDocumentList(
       throw new Error(await readApiError(response, 'Błąd pobierania raportu'))
     }
 
+    // Waliduję stronę i limit, zanim dołożę wiersze do wyniku.
     const result = await response.json() as PagedResult<DocumentRow>
     if (!Array.isArray(result.items) ||
       !Number.isSafeInteger(result.totalCount) || result.totalCount < 0 ||
@@ -181,6 +193,7 @@ async function getCompleteDocumentList(
     }
   }
 
+  // Na koniec sprawdzam, czy nie ma duplikatów ani brakujących pozycji.
   const uniqueIds = new Set(items.map(item => item.id))
   if (expectedCount !== items.length || uniqueIds.size !== items.length) {
     throw new Error('Dane zmieniły się w trakcie pobierania. Odśwież raport.')
@@ -189,12 +202,14 @@ async function getCompleteDocumentList(
   return filterByDates(items, filters)
 }
 
+// Kolumny raportu zależą od rodzaju dokumentu.
 function reportColumns(kind: Kind): string[] {
   return kind === 'receipts'
     ? ['Dokument', 'Magazyn', 'Dostawca', 'Status', 'Utworzono', 'Przyjęto', 'Paleta LE (ID)']
     : ['Wysyłka', 'Zamówienie', 'Przewoźnik', 'Numer śledzenia', 'Status', 'Utworzono', 'Wysłano']
 }
 
+// Zamieniam dokument na komórki w tej samej kolejności co reportColumns.
 function rowCells(row: DocumentRow, kind: Kind): ReportCell[] {
   if (kind === 'receipts' && isReceipt(row)) {
     return [row.number, row.warehouseCode, row.supplierName,
@@ -208,6 +223,7 @@ function rowCells(row: DocumentRow, kind: Kind): ReportCell[] {
     dateLabel(shipment.shippedAtUtc)]
 }
 
+// Składam raport do eksportu, a w nagłówku opisuję użyte filtry.
 function buildReport(
   kind: Kind,
   snapshot: Snapshot,
@@ -239,10 +255,12 @@ function buildReport(
   }
 }
 
+// Strona raportu przyjęć lub wysyłek: filtry, podgląd wyników i eksport.
 export default function DocumentReportsPage({ kind, token, onUnauthorized }: Props) {
   const [view, setView] = useScreenView('filters')
   const [warehouses, setWarehouses] = useState<Warehouse[]>([])
   const [warehouseError, setWarehouseError] = useState<string | null>(null)
+  // form to bieżący stan formularza, a filters to filtry zatwierdzone do pobrania.
   const [form, setForm] = useState<Filters>(emptyFilters)
   const [filters, setFilters] = useState<Filters>(emptyFilters)
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
@@ -252,6 +270,7 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
   const [reload, setReload] = useState(0)
   const [previewPage, setPreviewPage] = useState(1)
 
+  // Pobieram listę magazynów do filtra.
   useEffect(() => {
     const controller = new AbortController()
     async function loadWarehouses() {
@@ -272,6 +291,7 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
     return () => controller.abort()
   }, [token, onUnauthorized])
 
+  // Pobieram raport od nowa po zmianie filtrów albo kliknięciu Odśwież.
   useEffect(() => {
     const controller = new AbortController()
     async function loadReport() {
@@ -301,10 +321,12 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
     return () => controller.abort()
   }, [kind, token, filters, reload, onUnauthorized])
 
+  // Buduję raport do eksportu z ostatniego udanego pobrania.
   const report = useMemo(() => snapshot
     ? buildReport(kind, snapshot, warehouses) : null,
   [kind, snapshot, warehouses])
 
+  // Zatwierdzam filtry, sprawdzam zakres dat i przechodzę do wyników.
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (form.dateFrom && form.dateTo && form.dateFrom > form.dateTo) {
@@ -316,12 +338,14 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
     setReload(current => current + 1)
   }
 
+  // Czyszczę formularz i od razu pobieram raport bez filtrów.
   function clearFilters() {
     setForm({ ...emptyFilters })
     setFilters({ ...emptyFilters })
     setReload(current => current + 1)
   }
 
+  // Eksport zawsze bierze cały raport, a nie tylko bieżącą stronę podglądu.
   function exportFile(format: 'xlsx' | 'csv' | 'pdf') {
     if (!report || loading) return
     setExportError(null)
@@ -335,6 +359,7 @@ export default function DocumentReportsPage({ kind, token, onUnauthorized }: Pro
   }
 
   const heading = kind === 'receipts' ? 'Raport przyjęć towaru' : 'Raport wysyłek'
+  // Tnę wyniki na strony podglądu i liczę dokumenty już zakończone.
   const rows = snapshot?.rows ?? []
   const pages = Math.max(1, Math.ceil(rows.length / PREVIEW_SIZE))
   const visible = rows.slice((previewPage - 1) * PREVIEW_SIZE,

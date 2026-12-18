@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.DTOs.GoodsReceipts;
 
+// Pozycja przyjęcia razem z kodem, nazwą produktu i numerem partii.
 public record GoodsReceiptItemDto(
     int Id,
     int GoodsReceiptId,

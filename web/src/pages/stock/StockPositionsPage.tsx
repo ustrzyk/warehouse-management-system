@@ -10,6 +10,7 @@ import { getUserFacingErrorMessage,
 import '../receipts/GoodsReceiptsPage.css'
 import './StockPositionsPage.css'
 
+// Pozycja stanu: konkretny produkt i partia na palecie LE w danej lokalizacji.
 type StockPosition = {
   warehouseId: number
   warehouseCode: string
@@ -48,12 +49,14 @@ const emptyFilters: Filters = {
   locationCode: '',
 }
 
+// Formatuję ilość w polskim zapisie, do trzech miejsc po przecinku.
 function formatQty(value: number) {
   return value.toLocaleString('pl-PL', {
     maximumFractionDigits: 3,
   })
 }
 
+// Zamieniam datę ISO na format DD.MM.RRRR bez przeliczania stref czasowych.
 function formatDateOnly(value: string | null) {
   if (!value) return '—'
 
@@ -64,6 +67,7 @@ function formatDateOnly(value: string | null) {
   return `${parts[2]}.${parts[1]}.${parts[0]}`
 }
 
+// Oznaczam partie przeterminowane i te, którym zostało najwyżej 90 dni ważności.
 function getExpiryStatus(value: string | null) {
   if (!value) return null
 
@@ -74,6 +78,7 @@ function getExpiryStatus(value: string | null) {
   }
 
   const [year, month, day] = parts
+  // Liczę różnicę w pełnych dniach w UTC, żeby zmiana czasu nie przesuwała wyniku.
   const expiry = Date.UTC(year, month - 1, day)
 
   const today = new Date()
@@ -104,6 +109,7 @@ function getExpiryStatus(value: string | null) {
   return null
 }
 
+// Pokazuję stany fizyczne na paletach z filtrami: magazyn, produkt, partia, lokalizacja.
 export default function StockPositionsPage({
   token,
   onUnauthorized,
@@ -112,6 +118,7 @@ export default function StockPositionsPage({
   const [warehouseError, setWarehouseError] =
     useState<string | null>(null)
 
+  // Formularz edytuję na bieżąco, a do API idą dopiero zatwierdzone filtry.
   const [form, setForm] = useState<Filters>(emptyFilters)
   const [filters, setFilters] = useState<Filters>(emptyFilters)
 
@@ -167,6 +174,7 @@ export default function StockPositionsPage({
       setLoading(true)
       setError(null)
 
+      // Do zapytania dokładam tylko te filtry, które ktoś faktycznie wypełnił.
       const params = new URLSearchParams({
         Page: String(page),
         PageSize: String(PAGE_SIZE),
@@ -220,6 +228,7 @@ export default function StockPositionsPage({
 
         if (controller.signal.aborted) return
 
+        // Jeśli bieżąca strona już nie istnieje, przeskakuję na ostatnią dostępną.
         const lastPage = Math.max(
           1,
           Math.ceil(result.totalCount / PAGE_SIZE),
@@ -256,6 +265,7 @@ export default function StockPositionsPage({
     onUnauthorized,
   ])
 
+  // Przycinam wpisane wartości, zatwierdzam filtry i wracam na pierwszą stronę.
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -268,6 +278,7 @@ export default function StockPositionsPage({
     })
   }
 
+  // Resetuję filtry i licznikiem reload wymuszam świeże pobranie listy.
   function clearFilters() {
     setForm(emptyFilters)
     setFilters(emptyFilters)

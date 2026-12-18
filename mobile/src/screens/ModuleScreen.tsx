@@ -20,6 +20,7 @@ type Props = {
   route: WarehouseRoute
 }
 
+// Opisy modułów, które wyświetlam na ekranie zastępczym.
 const moduleDescriptions:
   Partial<Record<WarehouseRoute, string>> = {
   scanner:
@@ -55,9 +56,11 @@ const moduleDescriptions:
     'oraz dostępnego stanu magazynowego.',
 }
 
+// Pokazuję kartę modułu, który nie jest jeszcze podłączony do backendu.
 export default function ModuleScreen({
   route,
 }: Props) {
+  // Szukam definicji modułu, żeby wziąć z niej ikonę i kolor.
   const module = warehouseModules.find(
     item => item.route === route,
   )

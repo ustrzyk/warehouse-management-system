@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.Warehouses;
 
+// Dane do edycji magazynu, łącznie z aktywnością.
 public class UpdateWarehouseRequest
 {
     [Required]

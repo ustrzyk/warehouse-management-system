@@ -6,8 +6,10 @@ using Warehouse.Application.Services;
 
 namespace Warehouse.Tests.Services;
 
+// Testy raportu przesunięć jednostek logistycznych między lokalizacjami.
 public sealed class LogisticUnitMovementReportTests
 {
+    // Sprawdzam, że raport przesunięć zwraca stronę z lokalizacją źródłową i docelową.
     [Fact]
     public async Task GetMovementReport_ReturnsPagedResult()
     {
@@ -25,6 +27,7 @@ public sealed class LogisticUnitMovementReportTests
                 PageSize = 10
             };
 
+        // Przygotowuję jedno przesunięcie jednostki z A-01 do B-01.
         IReadOnlyList<LogisticUnitMovementReportItemDto>
             items = new List<LogisticUnitMovementReportItemDto>
             {
@@ -80,6 +83,7 @@ public sealed class LogisticUnitMovementReportTests
             Times.Never);
     }
 
+    // Upewniam się, że bez przesunięć raport jest pusty i ma domyślne stronicowanie.
     [Fact]
     public async Task GetMovementReport_NoMovements_ReturnsEmpty()
     {

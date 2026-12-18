@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.Exceptions;
 
+// Zgłaszam powtórzony kod strefy w tym samym magazynie.
 public sealed class DuplicateWarehouseZoneCodeException : Exception
 {
     public DuplicateWarehouseZoneCodeException(

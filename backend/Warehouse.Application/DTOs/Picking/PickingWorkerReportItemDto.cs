@@ -1,5 +1,6 @@
 ﻿namespace Warehouse.Application.DTOs.Picking;
 
+// Podsumowanie pracy jednego kompletującego: liczba operacji, zamówień i produktów.
 public sealed record PickingWorkerReportItemDto(
     string UserId,
     string? UserName,

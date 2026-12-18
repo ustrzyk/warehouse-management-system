@@ -1,4 +1,5 @@
 
+// Konto użytkownika w postaci, w jakiej zwraca je API administracji.
 export type UserAccount = {
   id: string
   email: string
@@ -8,6 +9,7 @@ export type UserAccount = {
   mustChangePassword: boolean
 }
 
+// Trzymam tu jedyną listę ról z polskimi etykietami do formularzy i tabel.
 export const USER_ROLES = [
   { value: 'WarehouseWorker', label: 'Pracownik magazynu' },
   { value: 'Manager', label: 'Kierownik' },
@@ -16,14 +18,17 @@ export const USER_ROLES = [
 
 export type UserRole = (typeof USER_ROLES)[number]['value']
 
+// Sprawdzam, czy tekst z API jest jedną ze znanych ról.
 export function isUserRole(value: string): value is UserRole {
   return USER_ROLES.some(role => role.value === value)
 }
 
+// Zwracam polską nazwę roli, a dla nieznanej po prostu jej kod.
 export function roleLabel(value: string): string {
   return USER_ROLES.find(role => role.value === value)?.label ?? value
 }
 
+// Wyciągam komunikat błędu z odpowiedzi API: tekst, ProblemDetails lub błędy walidacji.
 export async function readUserApiError(
   response: Response,
   fallback: string,
@@ -59,6 +64,7 @@ export async function readUserApiError(
 
     const errors = data.errors
 
+    // Błędy walidacji mogą przyjść jako tablica albo słownik pól - spłaszczam oba warianty.
     let messages: unknown[] = []
 
     if (Array.isArray(errors)) {

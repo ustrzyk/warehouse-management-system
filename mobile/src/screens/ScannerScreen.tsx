@@ -46,6 +46,7 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Ekran skanera: czytam kod aparatem lub ręcznie i pokazuję, co to jest w magazynie.
 export default function ScannerScreen({
   token,
   onOpenResult,
@@ -63,9 +64,11 @@ export default function ScannerScreen({
   const [errorMessage, setErrorMessage] =
     useState('')
 
+  // Licznik skanów służy mi jako key, żeby panel wyszukiwania startował od nowa.
   const [scanSequence, setScanSequence] =
     useState(0)
 
+  // Po odczycie zamykam aparat, zapisuję wynik i czyszczę pole ręczne.
   function handleScan(
     scanResult: ScanResult,
   ) {
@@ -77,6 +80,7 @@ export default function ScannerScreen({
     setScanSequence(previous => previous + 1)
   }
 
+  // Chowam klawiaturę, czyszczę poprzedni wynik i włączam aparat.
   function openScanner() {
     Keyboard.dismiss()
 
@@ -85,6 +89,7 @@ export default function ScannerScreen({
     setCameraOpen(true)
   }
 
+  // Wpisany kod normalizuję i sprawdzam, a potem traktuję jak zwykły skan.
   function handleManualCode(value: string) {
     const code = normalizeBarcode(value)
 
@@ -106,6 +111,7 @@ export default function ScannerScreen({
     })
   }
 
+  // Wracam do stanu początkowego bez wyniku i błędów.
   function clearResult() {
     setResult(null)
     setErrorMessage('')

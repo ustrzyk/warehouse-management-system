@@ -16,6 +16,7 @@ type Props = {
   onPress: () => void
 }
 
+// Kafelek modułu na pulpicie, który przenosi do wybranej części magazynu.
 export default function DashboardTile({
   module,
   onPress,

@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.Exceptions;
 
+// Blokuję zmiany w zamówieniu, które poszło już do kompletacji.
 public sealed class WarehouseOrderAlreadyReleasedException
     : Exception
 {

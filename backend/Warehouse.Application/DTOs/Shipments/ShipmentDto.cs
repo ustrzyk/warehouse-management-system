@@ -1,5 +1,6 @@
 ﻿namespace Warehouse.Application.DTOs.Shipments;
 
+// Wysyłka zwracana do klienta; Revision przydaje się przy kontroli współbieżności.
 public record ShipmentDto(
     int Id,
     string Number,

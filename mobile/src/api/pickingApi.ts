@@ -19,6 +19,7 @@ import type {
   CreatePickingRequest,
 } from '../types/picking'
 
+// Sprawdzam, czy id jest dodatnią liczbą całkowitą z zakresu int32.
 function isValidId(id: number): boolean {
   return (
     Number.isInteger(id) &&
@@ -27,6 +28,7 @@ function isValidId(id: number): boolean {
   )
 }
 
+// Pobieram stronę historii pobrań dla zamówienia.
 export async function getPickingOperations(
   token: string,
   orderId: number,
@@ -67,6 +69,7 @@ export async function getPickingOperations(
       },
     )
 
+  // Odrzucam całą stronę, jeśli choć jedno pobranie ma błędne id albo ilość.
   if (
     !Array.isArray(result?.items) ||
     !Number.isInteger(result.totalCount) ||
@@ -93,6 +96,7 @@ export async function getPickingOperations(
   return result
 }
 
+// Zbieram całą historię pobrań zamówienia ze wszystkich stron.
 export async function getAllPickingOperations(
   token: string,
   orderId: number,
@@ -117,6 +121,7 @@ export async function getAllPickingOperations(
   )
 }
 
+// Zapisuję pobranie z palety; requestId (UUID v4) chroni przed podwójnym zapisem.
 export async function createPickingOperation(
   token: string,
   orderId: number,
@@ -162,6 +167,7 @@ export async function createPickingOperation(
       },
     )
 
+  // Porównuję odpowiedź z żądaniem, requestId bez względu na wielkość liter.
   if (
     !result ||
     !isValidId(result.id) ||

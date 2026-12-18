@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.WarehouseOrders;
 
+// Dane pozycji dodawanej do zamówienia.
 public class AddWarehouseOrderItemRequest
 {
     [Range(1, int.MaxValue)]

@@ -6,8 +6,10 @@ using Xunit;
 
 namespace Warehouse.Tests.Services;
 
+// Testy raportu operacji kompletacji w serwisie pickingu.
 public sealed class PickingReportTests
 {
+    // Sprawdzam, że druga strona raportu zwraca pozycje i poprawne dane stronicowania.
     [Fact]
     public async Task GetReportPageAsync_ReturnsPagedResult()
     {
@@ -44,6 +46,7 @@ public sealed class PickingReportTests
                     DateTime.UtcNow)
             };
 
+        // Symuluję 11 wyników w bazie, z czego na tej stronie jest tylko jeden.
         repository
             .Setup(x => x.GetReportPageAsync(
                 query,
@@ -79,6 +82,7 @@ public sealed class PickingReportTests
             Times.Never);
     }
 
+    // Upewniam się, że bez operacji dostaję pusty wynik z domyślnym stronicowaniem.
     [Fact]
     public async Task GetReportPageAsync_NoOperations_ReturnsEmptyResult()
     {

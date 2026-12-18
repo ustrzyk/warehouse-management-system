@@ -3,6 +3,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Domain.Entities;
 
+// Zamówienie magazynowe (wydanie), które przechodzi przez kompletację aż do wysyłki.
 public class WarehouseOrder
 {
     public int Id { get; set; }

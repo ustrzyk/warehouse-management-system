@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Domain.Entities;
 
+// Jednostka miary, w której prowadzę ilości produktu.
 public class UnitOfMeasure
 {
     public int Id { get; set; }

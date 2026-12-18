@@ -9,6 +9,7 @@ import { getUserFacingErrorMessage,
 } from '../shared/goodsReceiptsApi'
 import '../receipts/GoodsReceiptsPage.css'
 
+// Wiersz dostępności: stan fizyczny, zapotrzebowanie z zamówień i wolny zapas.
 type StockAvailability = {
   warehouseId: number
   warehouseCode: string
@@ -33,12 +34,14 @@ type Props = {
 
 const PAGE_SIZE = 5
 
+// Formatuję ilość po polsku, maksymalnie z trzema miejscami po przecinku.
 function formatQuantity(quantity: number) {
   return quantity.toLocaleString('pl-PL', {
     maximumFractionDigits: 3,
   })
 }
 
+// Pokazuję dostępność towaru z filtrem po magazynie i produkcie oraz stronicowaniem.
 export default function StockAvailabilityPage({
   token,
   onUnauthorized,
@@ -52,6 +55,7 @@ export default function StockAvailabilityPage({
     search: '',
   })
 
+  // Osobno trzymam filtry zatwierdzone - dopiero one wyzwalają pobranie danych.
   const [filters, setFilters] = useState<Filters>({
     warehouseId: '',
     search: '',
@@ -110,6 +114,7 @@ export default function StockAvailabilityPage({
       setError(null)
       setData(null)
 
+      // Składam query string tylko z ustawionych filtrów.
       const params = new URLSearchParams({
         Page: String(page),
         PageSize: String(PAGE_SIZE),
@@ -155,6 +160,7 @@ export default function StockAvailabilityPage({
 
         if (controller.signal.aborted) return
 
+        // Gdy strona wyszła poza zakres (np. po zmianie danych), cofam się na ostatnią.
         const lastPage = Math.max(
           1,
           Math.ceil(result.totalCount / PAGE_SIZE),
@@ -184,6 +190,7 @@ export default function StockAvailabilityPage({
     return () => controller.abort()
   }, [token, page, filters, reload, onUnauthorized])
 
+  // Zatwierdzam filtry z formularza i wracam na pierwszą stronę.
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -194,6 +201,7 @@ export default function StockAvailabilityPage({
     })
   }
 
+  // Czyszczę filtry i wymuszam ponowne pobranie, nawet jeśli były już puste.
   function clearFilters() {
     const empty = {
       warehouseId: '',

@@ -2,6 +2,7 @@
 
 namespace Warehouse.Application.DTOs.Picking;
 
+// Filtry raportu wydajności kompletujących.
 public sealed class PickingWorkerReportQuery
     : IValidatableObject
 {
@@ -21,6 +22,7 @@ public sealed class PickingWorkerReportQuery
     [Range(1, 100)]
     public int PageSize { get; set; } = 20;
 
+    // Pilnuję, żeby zakres dat był poprawny.
     public IEnumerable<ValidationResult> Validate(
         ValidationContext validationContext)
     {

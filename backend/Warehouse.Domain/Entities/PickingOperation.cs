@@ -1,5 +1,6 @@
 namespace Warehouse.Domain.Entities;
 
+// Pojedyncze pobranie towaru z palety na poczet pozycji zamówienia.
 public class PickingOperation
 {
     public int Id { get; set; }

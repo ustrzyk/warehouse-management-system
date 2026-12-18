@@ -8,6 +8,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Udostępniam CRUD partii produktów.
 [ApiController]
 [Route("api/product-batches")]
 public class ProductBatchesController : ControllerBase
@@ -20,6 +21,7 @@ public class ProductBatchesController : ControllerBase
         _service = service;
     }
 
+    // Zwracam stronicowaną listę partii.
     [HttpGet]
     public async Task<ActionResult<PagedResult<ProductBatchDto>>>
         GetPage(
@@ -32,6 +34,7 @@ public class ProductBatchesController : ControllerBase
         return Ok(result);
     }
 
+    // Pobieram partię po ID.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ProductBatchDto>> GetById(
         int id,
@@ -48,6 +51,7 @@ public class ProductBatchesController : ControllerBase
             : Ok(batch);
     }
 
+    // Dodaję nową partię; dostęp tylko dla edytorów katalogu.
     [Authorize(Roles = WarehouseRoles.CatalogEditors)]
     [HttpPost]
     public async Task<ActionResult<ProductBatchDto>> Create(
@@ -63,6 +67,7 @@ public class ProductBatchesController : ControllerBase
             batch);
     }
 
+    // Aktualizuję dane partii.
     [Authorize(Roles = WarehouseRoles.CatalogEditors)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<ProductBatchDto>> Update(
@@ -81,6 +86,7 @@ public class ProductBatchesController : ControllerBase
             : Ok(batch);
     }
 
+    // Nie usuwam partii fizycznie, tylko ją dezaktywuję.
     [Authorize(Roles = WarehouseRoles.CatalogEditors)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(

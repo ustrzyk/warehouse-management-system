@@ -4,6 +4,7 @@ type Props = {
   onPage: (page: number) => void
 }
 
+// Pokazuję przyciski poprzedniej i następnej strony; przy jednej stronie nic nie renderuję.
 export default function PageNavigation({ page, pages, onPage }: Props) {
   if (pages <= 1) return null
   return (

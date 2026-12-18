@@ -3,6 +3,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Application.DTOs.LogisticUnitEvents;
 
+// Filtry historii zdarzeń palety: typ, użytkownik i zakres dat.
 public class LogisticUnitEventListQuery
     : IValidatableObject
 {
@@ -22,6 +23,7 @@ public class LogisticUnitEventListQuery
 
     public DateTimeOffset? ToUtc { get; set; }
 
+    // Odrzucam zakres dat, w którym początek nie jest przed końcem.
     public IEnumerable<ValidationResult> Validate(
         ValidationContext validationContext)
     {

@@ -2,6 +2,7 @@
 
 namespace Warehouse.Application.DTOs.LogisticUnitMovements;
 
+// Filtry raportu przesunięć palet: magazyn, paleta, fraza i zakres dat.
 public sealed class LogisticUnitMovementReportQuery
     : IValidatableObject
 {
@@ -24,6 +25,7 @@ public sealed class LogisticUnitMovementReportQuery
     [Range(1, 100)]
     public int PageSize { get; set; } = 20;
 
+    // Sprawdzam, czy data początkowa jest wcześniejsza od końcowej.
     public IEnumerable<ValidationResult> Validate(
         ValidationContext validationContext)
     {

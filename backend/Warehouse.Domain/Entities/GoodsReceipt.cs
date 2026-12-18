@@ -3,6 +3,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Domain.Entities;
 
+// Dokument przyjęcia towaru do magazynu, od szkicu do zatwierdzonego przyjęcia.
 public class GoodsReceipt
 {
     public int Id { get; set; }

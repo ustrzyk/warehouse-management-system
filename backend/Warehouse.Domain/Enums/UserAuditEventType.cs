@@ -1,5 +1,6 @@
 namespace Warehouse.Domain.Enums;
 
+// Typy zdarzeń audytu użytkowników: najpierw akcje administracyjne, potem logowania i hasła.
 public enum UserAuditEventType
 {
     UserCreated = 1,

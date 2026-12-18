@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.Authentication;
 
+// Dane logowania: e-mail i hasło.
 public class LoginRequest
 {
     [Required]

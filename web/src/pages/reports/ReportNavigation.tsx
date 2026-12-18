@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import ScreenTabs from '../shared/ScreenTabs'
 
+// Wspólny pasek raportu: powrót do listy i zakładki, a "Wykres" tylko gdy raport go ma.
 export default function ReportNavigation({
   active,
   chart = false,

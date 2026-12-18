@@ -1,5 +1,6 @@
 ﻿namespace Warehouse.Application.DTOs.LogisticUnitMovements;
 
+// Wiersz raportu przesunięć z magazynem i strefami źródła oraz celu.
 public sealed record LogisticUnitMovementReportItemDto(
     int Id,
     int LogisticUnitId,

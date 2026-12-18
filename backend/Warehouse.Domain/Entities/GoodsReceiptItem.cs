@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Domain.Entities;
 
+// Pojedyncza pozycja przyjęcia: produkt, opcjonalna partia i przyjmowana ilość.
 public class GoodsReceiptItem
 {
     public int Id { get; set; }

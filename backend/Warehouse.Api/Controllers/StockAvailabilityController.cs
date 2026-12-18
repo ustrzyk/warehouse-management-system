@@ -7,6 +7,7 @@ using Warehouse.Application.Interfaces.Services;
 
 namespace Warehouse.Api.Controllers;
 
+// Udostępniam podgląd dostępności towaru na magazynie.
 [ApiController]
 [Authorize]
 [Route("api/stock/availability")]
@@ -20,6 +21,7 @@ public class StockAvailabilityController : ControllerBase
         _service = service;
     }
 
+    // Zwracam stronę dostępności; anulowanie mapuję na 499 lub 503.
     [HttpGet]
     public async Task<ActionResult<
         PagedResult<StockAvailabilityDto>>> GetPage(

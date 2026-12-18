@@ -32,6 +32,7 @@ import type {
 import { styles } from '../styles/ChangePasswordScreen.styles'
 import { colors } from '../theme/colors'
 
+// Przez required wiem, czy zmianę hasła wymusza serwer (wtedy blokuję anulowanie).
 type Props = {
   session: AuthSession
   required: boolean
@@ -41,6 +42,7 @@ type Props = {
   onLogout: () => void
 }
 
+// Obsługuję tu zmianę hasła – dobrowolną z konta albo wymuszoną po zalogowaniu.
 export default function ChangePasswordScreen({
   session,
   required,
@@ -67,15 +69,18 @@ export default function ChangePasswordScreen({
   const [errorMessage, setErrorMessage] =
     useState('')
 
+  // Trzymam kontroler bieżącego żądania, żeby nie wysłać zmiany hasła dwa razy.
   const requestRef =
     useRef<AbortController | null>(null)
 
+  // Przy odmontowaniu ekranu przerywam trwające żądanie.
   useEffect(() => {
     return () => {
       requestRef.current?.abort()
     }
   }, [])
 
+  // Przycisk wstecz anuluje zmianę hasła, ale tylko gdy nie jest wymuszona.
   useEffect(() => {
     if (required) {
       return
@@ -98,9 +103,11 @@ export default function ChangePasswordScreen({
     }
   }, [required, isLoading, onCancel])
 
+  // Na bieżąco sprawdzam, które wymagania spełnia nowe hasło.
   const requirements =
     getPasswordRequirements(newPassword)
 
+  // Czyszczę wszystkie pola haseł i ukrywam ich treść.
   function clearPasswords() {
     setCurrentPassword('')
     setNewPassword('')
@@ -108,6 +115,7 @@ export default function ChangePasswordScreen({
     setShowPasswords(false)
   }
 
+  // Waliduję formularz lokalnie, a potem wysyłam zmianę hasła na serwer.
   async function handleChangePassword() {
     if (requestRef.current) {
       return
@@ -154,6 +162,7 @@ export default function ChangePasswordScreen({
         return
       }
 
+      // Przy 401 kończę sesję, a dla pozostałych błędów dobieram komunikat.
       if (error instanceof ApiError) {
         if (error.status === 401) {
           clearPasswords()
@@ -168,6 +177,7 @@ export default function ChangePasswordScreen({
             'Sprawdź aktualne hasło oraz wymagania ' +
             'dotyczące nowego hasła.',
           )
+        // Przy problemach z siecią nie wiem, czy hasło się zmieniło, więc ostrzegam.
         } else if (
           error.kind === 'network' ||
           error.kind === 'timeout' ||
@@ -194,6 +204,7 @@ export default function ChangePasswordScreen({
       setCurrentPassword('')
       setShowPasswords(false)
     } finally {
+      // Zwalniam blokadę tylko wtedy, gdy to wciąż moje żądanie.
       if (requestRef.current === controller) {
         requestRef.current = null
       }

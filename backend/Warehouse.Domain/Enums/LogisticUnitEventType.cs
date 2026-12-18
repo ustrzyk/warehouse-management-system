@@ -1,5 +1,6 @@
 ﻿namespace Warehouse.Domain.Enums;
 
+// Rodzaje zdarzeń, które odkładam w historii palety.
 public enum LogisticUnitEventType
 {
     Created = 0,

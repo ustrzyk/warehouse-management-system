@@ -9,6 +9,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Dostęp do bazy dla kartoteki produktów.
 public class ProductRepository : IProductRepository
 {
     private readonly WarehouseDbContext _context;
@@ -18,6 +19,7 @@ public class ProductRepository : IProductRepository
         _context = context;
     }
 
+    // Pobieram stronę produktów z kategorią i jednostką, filtrując i sortując wg zapytania.
     public async Task<(
         IReadOnlyList<Product> Items,
         int TotalCount)> GetPageAsync(
@@ -34,6 +36,7 @@ public class ProductRepository : IProductRepository
         {
             var search = query.Search.Trim();
 
+            // Szukam po kodzie, nazwie albo EAN (jeśli produkt go ma).
             products = products.Where(x =>
                 x.Code.Contains(search) ||
                 x.Name.Contains(search) ||
@@ -63,6 +66,7 @@ public class ProductRepository : IProductRepository
         var totalCount = await products
             .CountAsync(CancellationToken.None);
 
+        // Sortuję po kodzie, EAN lub nazwie; domyślnie po nazwie rosnąco.
         products = (query.SortBy.ToLowerInvariant(),
                     query.Descending) switch
         {
@@ -99,6 +103,7 @@ public class ProductRepository : IProductRepository
         return (items, totalCount);
     }
 
+    // Pobieram produkt z kategorią i jednostką miary, tylko do odczytu.
     public Task<Product?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -112,6 +117,7 @@ public class ProductRepository : IProductRepository
                 cancellationToken);
     }
 
+    // Pobieram produkt ze śledzeniem zmian do edycji.
     public Task<Product?> GetTrackedByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -122,6 +128,7 @@ public class ProductRepository : IProductRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy kod produktu jest zajęty, pomijając edytowany rekord.
     public Task<bool> CodeExistsAsync(
         string code,
         int? excludeId,
@@ -136,6 +143,7 @@ public class ProductRepository : IProductRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy kategoria istnieje i jest aktywna.
     public Task<bool> CategoryIsActiveAsync(
         int categoryId,
         CancellationToken cancellationToken)
@@ -147,6 +155,7 @@ public class ProductRepository : IProductRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy jednostka miary istnieje i jest aktywna.
     public Task<bool> UnitIsActiveAsync(
         int unitId,
         CancellationToken cancellationToken)
@@ -158,6 +167,7 @@ public class ProductRepository : IProductRepository
                 cancellationToken);
     }
 
+    // Dodaję nowy produkt do kontekstu.
     public async Task AddAsync(
         Product product,
         CancellationToken cancellationToken)
@@ -166,6 +176,7 @@ public class ProductRepository : IProductRepository
             product, cancellationToken);
     }
 
+    // Zapisuję zmiany; duplikat kodu z unikalnego indeksu zamieniam na wyjątek domenowy.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {

@@ -4,8 +4,10 @@ using Xunit;
 
 namespace Warehouse.Tests.Services;
 
+// Testy zestawów ról, którymi zabezpieczam endpointy magazynu.
 public class WarehouseRolesTests
 {
+    // Sprawdzam, że operacje logistyczne są dostępne dla każdej z trzech ról.
     [Theory]
     [InlineData(WarehouseRoles.Administrator)]
     [InlineData(WarehouseRoles.Manager)]
@@ -19,6 +21,7 @@ public class WarehouseRolesTests
         Assert.Contains(role, permittedRoles);
     }
 
+    // Upewniam się, że zamówieniami mogą zarządzać kierownik i administrator.
     [Theory]
     [InlineData(WarehouseRoles.Administrator)]
     [InlineData(WarehouseRoles.Manager)]
@@ -31,6 +34,7 @@ public class WarehouseRolesTests
         Assert.Contains(role, permittedRoles);
     }
 
+    // Sprawdzam, że zwykły magazynier nie ma uprawnień do zarządzania zamówieniami.
     [Fact]
     public void WarehouseWorker_CannotManageOrders()
     {
@@ -42,6 +46,7 @@ public class WarehouseRolesTests
             permittedRoles);
     }
 
+    // Weryfikuję, że magazynier nie może edytować katalogu produktów.
     [Fact]
     public void WarehouseWorker_CannotEditCatalog()
     {

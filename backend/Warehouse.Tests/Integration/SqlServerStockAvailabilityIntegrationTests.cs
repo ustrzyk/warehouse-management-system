@@ -10,9 +10,11 @@ using WarehouseEntity = Warehouse.Domain.Entities.Warehouse;
 
 namespace Warehouse.Tests.Integration;
 
+// Testuję wyliczanie dostępności (stan fizyczny, zapotrzebowanie, wolne) na SQL Serverze.
 [Trait("Category", "SqlServer")]
 public class SqlServerStockAvailabilityIntegrationTests
 {
+    // Sprawdzam: wolne = fizyczne minus to, co zostało do pobrania na zleceniach Released.
     [Fact]
     public async Task GetPage_CalculatesPhysicalOutstandingAndFreeStock()
     {
@@ -81,6 +83,7 @@ public class SqlServerStockAvailabilityIntegrationTests
         });
     }
 
+    // Upewniam się, że częściowe pobranie nie odejmuje tej samej ilości dwa razy.
     [Fact]
     public async Task GetPage_PartialPickingDoesNotDoubleSubtractStock()
     {
@@ -119,6 +122,7 @@ public class SqlServerStockAvailabilityIntegrationTests
                 await picking.SaveChangesAsync();
             }
 
+            // Po pierwszym pobraniu wolny stan nie powinien się zmienić.
             await using (var verification =
                 new WarehouseDbContext(options))
             {
@@ -173,6 +177,7 @@ public class SqlServerStockAvailabilityIntegrationTests
                 await picking.SaveChangesAsync();
             }
 
+            // Weryfikuję stan po zakończeniu zlecenia: brak zapotrzebowania, wolne = fizyczne.
             await using var finalDb =
                 new WarehouseDbContext(options);
 
@@ -197,6 +202,7 @@ public class SqlServerStockAvailabilityIntegrationTests
         });
     }
 
+    // Identyfikatory z seeda potrzebne w testach pobrań.
     private record SeedIds(
         int AgroId,
         int HomeId,
@@ -204,6 +210,7 @@ public class SqlServerStockAvailabilityIntegrationTests
         int ReleasedOrderId,
         int ReleasedItemId);
 
+    // Przygotowuję dwa magazyny, trzy palety i zlecenia w różnych statusach.
     private static async Task<SeedIds> SeedAsync(
         WarehouseDbContext db)
     {
@@ -375,6 +382,7 @@ public class SqlServerStockAvailabilityIntegrationTests
 
         released.ReleasedAtUtc = DateTime.UtcNow;
 
+        // Tylko zlecenie Released powinno liczyć się do zapotrzebowania.
         db.WarehouseOrders.AddRange(
             released,
             CreateOrder(
@@ -401,6 +409,7 @@ public class SqlServerStockAvailabilityIntegrationTests
             released.Items.Single().Id);
     }
 
+    // Tworzę osobną bazę testową na LocalDB, żeby testy sobie nie przeszkadzały.
     private static async Task WithDatabaseAsync(
         Func<DbContextOptions<WarehouseDbContext>, Task> test)
     {
@@ -437,6 +446,7 @@ public class SqlServerStockAvailabilityIntegrationTests
         }
         finally
         {
+            // Sprzątam bazę po teście.
             if (created)
             {
                 await using var cleanup =

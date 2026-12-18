@@ -8,6 +8,7 @@ import type {
   ProductBatchListQuery,
 } from '../types/productBatches'
 
+// Pobieram stronę partii z filtrami po produkcie, aktywności i tekście.
 export async function getProductBatches(
   token: string,
   query: ProductBatchListQuery = {},
@@ -74,6 +75,7 @@ export async function getProductBatches(
       { token, signal },
     )
 
+  // Sprawdzam, czy serwer oddał poprawną listę dla żądanej strony.
   if (
     !Array.isArray(result?.items) ||
     !Number.isInteger(result.totalCount) ||
@@ -90,6 +92,7 @@ export async function getProductBatches(
   return result
 }
 
+// Zbieram wszystkie aktywne partie produktu, maksymalnie 20 stron po 100 sztuk.
 export async function getActiveProductBatches(
   token: string,
   productId: number,
@@ -119,6 +122,7 @@ export async function getActiveProductBatches(
       signal,
     )
 
+    // Zbieram partie w mapie po id, żeby nie dublować ich między stronami.
     for (const batch of result.items) {
       if (
         batch.productId === productId &&

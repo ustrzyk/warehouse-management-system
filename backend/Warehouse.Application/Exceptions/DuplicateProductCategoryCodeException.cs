@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.Exceptions;
 
+// Zgłaszam zajęty kod kategorii produktów.
 public sealed class DuplicateProductCategoryCodeException
     : Exception
 {

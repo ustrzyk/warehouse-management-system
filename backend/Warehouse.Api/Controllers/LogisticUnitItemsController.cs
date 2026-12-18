@@ -7,6 +7,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Obsługuję zawartość jednostki logistycznej (pozycje towarowe na palecie).
 [ApiController]
 [Route("api/logistic-units/{logisticUnitId:int}/items")]
 public class LogisticUnitItemsController : ControllerBase
@@ -19,6 +20,7 @@ public class LogisticUnitItemsController : ControllerBase
         _service = service;
     }
 
+    // Zwracam wszystkie pozycje danej jednostki.
     [HttpGet]
     public async Task<ActionResult<
         IReadOnlyList<LogisticUnitItemDto>>> GetItems(
@@ -36,6 +38,7 @@ public class LogisticUnitItemsController : ControllerBase
             : Ok(items);
     }
 
+    // Pobieram pojedynczą pozycję w obrębie wskazanej jednostki.
     [HttpGet("{itemId:int}")]
     public async Task<ActionResult<LogisticUnitItemDto>> GetById(
         int logisticUnitId,
@@ -53,6 +56,7 @@ public class LogisticUnitItemsController : ControllerBase
             : Ok(item);
     }
 
+    // Dodaję towar do jednostki; 404, gdy jednostka nie istnieje.
     [Authorize(Roles = WarehouseRoles.LogisticsOperators)]
     [HttpPost]
     public async Task<ActionResult<LogisticUnitItemDto>> Create(

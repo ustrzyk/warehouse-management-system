@@ -15,6 +15,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Formularz zakładania nowego konta przez administratora.
 export default function UserCreatePage({
   token,
   onUnauthorized,
@@ -28,11 +29,14 @@ export default function UserCreatePage({
   const [confirmPassword, setConfirmPassword] = useState('')
 
   const [saving, setSaving] = useState(false)
+  // Po niepewnym wyniku zapisu blokuję formularz, żeby nie założyć konta dwa razy.
   const [uncertainSave, setUncertainSave] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Ref chroni przed podwójnym wysłaniem, zanim React zdąży przerenderować stan.
   const mutationInProgress = useRef(false)
 
+  // Waliduję dane, wysyłam POST /api/users i po sukcesie przechodzę do szczegółów konta.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -47,6 +51,7 @@ export default function UserCreatePage({
     const normalizedEmail = email.trim()
     const normalizedName = fullName.trim()
 
+    // Sprawdzam podstawowe pola i hasło jeszcze przed wysłaniem do API.
     if (
       !normalizedEmail ||
       normalizedName.length < 2 ||
@@ -66,6 +71,7 @@ export default function UserCreatePage({
       return
     }
 
+    // Konto Administratora tworzę dopiero po dodatkowym potwierdzeniu.
     if (
       role === 'Administrator' &&
       !window.confirm(
@@ -100,6 +106,7 @@ export default function UserCreatePage({
       }
 
       if (!response.ok) {
+        // Przy błędzie 5xx nie wiem, czy konto powstało, więc blokuję ponowny zapis.
         if (response.status >= 500) {
           setUncertainSave(true)
         }
@@ -122,6 +129,7 @@ export default function UserCreatePage({
         )
       }
 
+      // Czyszczę hasła z pamięci formularza i przechodzę do nowego konta z komunikatem.
       setPassword('')
       setConfirmPassword('')
 
@@ -133,6 +141,7 @@ export default function UserCreatePage({
         },
       })
     } catch (err) {
+      // Błąd sieci lub nieczytelna odpowiedź oznacza, że zapis mógł się udać.
       if (
         err instanceof TypeError ||
         err instanceof SyntaxError

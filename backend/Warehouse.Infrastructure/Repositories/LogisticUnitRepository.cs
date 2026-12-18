@@ -12,6 +12,7 @@ using Warehouse.Application.DTOs.LogisticUnitEvents;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Dostęp do bazy dla jednostek logistycznych (palet), ich ruchów i historii zdarzeń.
 public class LogisticUnitRepository : ILogisticUnitRepository
 {
     private readonly WarehouseDbContext _context;
@@ -21,6 +22,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         _context = context;
     }
 
+    // Pobieram stronę palet z lokalizacją, opcjonalnie filtrując po kodzie.
     public async Task<(
         IReadOnlyList<LogisticUnit> Items,
         int TotalCount)> GetPageAsync(
@@ -42,6 +44,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         var totalCount = await units
             .CountAsync(cancellationToken);
 
+        // Sortuję po kodzie palety i stronicuję.
         var items = await units
             .OrderBy(x => x.Code)
             .ThenBy(x => x.Id)
@@ -52,6 +55,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         return (items, totalCount);
     }
 
+    // Pobieram paletę z lokalizacją, tylko do odczytu.
     public Task<LogisticUnit?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -91,6 +95,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
             x => x.WarehouseId);
     }
 
+    // Sprawdzam, czy kod palety jest już zajęty.
     public Task<bool> CodeExistsAsync(
         string code,
         CancellationToken cancellationToken)
@@ -102,6 +107,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
                 cancellationToken);
     }
 
+    // Dodaję nową paletę do kontekstu.
     public async Task AddAsync(
         LogisticUnit unit,
         CancellationToken cancellationToken)
@@ -110,6 +116,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
             unit, cancellationToken);
     }
 
+    // Zapisuję zmiany; konflikt wersji i duplikat kodu zamieniam na wyjątki domenowe.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {
@@ -130,6 +137,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
     }
 
 
+    // Pobieram paletę ze śledzeniem zmian, żeby ją potem zmodyfikować.
     public Task<LogisticUnit?> GetTrackedByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -142,11 +150,13 @@ public class LogisticUnitRepository : ILogisticUnitRepository
     }
 
 
+    // Zwracam lokalizację docelową, jeśli jest aktywna i w magazynie źródła.
     public async Task<StorageLocation?> GetValidMoveDestinationAsync(
         int fromStorageLocationId,
         int toStorageLocationId,
         CancellationToken cancellationToken)
     {
+        // Ustalam magazyn, w którym leży lokalizacja źródłowa.
         var warehouseId = await _context.StorageLocations
             .AsNoTracking()
             .Where(x => x.Id == fromStorageLocationId)
@@ -156,6 +166,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         if (!warehouseId.HasValue)
             return null;
 
+        // Cel musi mieć aktywną lokalizację, strefę i magazyn.
         return await _context.StorageLocations
             .AsNoTracking()
             .FirstOrDefaultAsync(
@@ -169,6 +180,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
     }
 
 
+    // Dodaję wpis o przesunięciu palety.
     public async Task AddMovementAsync(
         LogisticUnitMovement movement,
         CancellationToken cancellationToken)
@@ -178,6 +190,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
     }
 
 
+    // Pobieram stronę ruchów jednej palety, od najnowszych.
     public async Task<(
         IReadOnlyList<LogisticUnitMovement> Items,
         int TotalCount)> GetMovementsPageAsync(
@@ -204,6 +217,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         return (items, totalCount);
     }
 
+    // Pobieram pojedynczy ruch, pilnując, żeby dotyczył tej palety.
     public Task<LogisticUnitMovement?> GetMovementByIdAsync(
         int logisticUnitId,
         int movementId,
@@ -218,6 +232,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy lokalizacja, jej strefa i magazyn są aktywne.
     public Task<bool> LocationIsActiveAsync(
         int storageLocationId,
         CancellationToken cancellationToken)
@@ -232,6 +247,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy na palecie jest jakikolwiek towar.
     public Task<bool> HasItemsAsync(
         int logisticUnitId,
         CancellationToken cancellationToken)
@@ -243,12 +259,14 @@ public class LogisticUnitRepository : ILogisticUnitRepository
                 cancellationToken);
     }
 
+    // Zwracam miejsce odłożenia palety; paleta z przyjęcia zostaje w jego magazynie.
     public async Task<StorageLocation?>
         GetAllowedStoreLocationAsync(
             int logisticUnitId,
             int storageLocationId,
             CancellationToken cancellationToken)
     {
+        // Jeśli paleta powstała z przyjęcia, biorę magazyn tego przyjęcia jako ograniczenie.
         var receiptWarehouseId = await _context.GoodsReceipts
             .AsNoTracking()
             .Where(x => x.LogisticUnitId == logisticUnitId)
@@ -268,6 +286,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
                 cancellationToken);
     }
 
+    // Buduję raport ruchów palet z filtrami po magazynie, palecie, frazie i zakresie dat.
     public async Task<(
         IReadOnlyList<LogisticUnitMovementReportItemDto> Items,
         int TotalCount)>
@@ -283,6 +302,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         {
             var warehouseId = filter.WarehouseId.Value;
 
+            // Magazyn ruchu ustalam po lokalizacji źródłowej.
             query = query.Where(x =>
                 x.FromLocation.WarehouseZone.WarehouseId
                     == warehouseId);
@@ -301,6 +321,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         {
             var search = filter.Search.Trim();
 
+            // Szukam po kodzie palety, lokalizacji, strefy, magazynu i po notatce.
             query = query.Where(x =>
                 x.LogisticUnit.Code.Contains(search) ||
                 x.FromLocationCode.Contains(search) ||
@@ -336,6 +357,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         var totalCount = await query.CountAsync(
             cancellationToken);
 
+        // Sortuję od najnowszych, stronicuję i od razu rzutuję na DTO raportu.
         var items = await query
             .OrderByDescending(x => x.MovedAtUtc)
             .ThenByDescending(x => x.Id)
@@ -358,6 +380,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
                     x.Note))
             .ToListAsync(cancellationToken);
 
+        // EF zwraca daty bez Kind, więc oznaczam je jawnie jako UTC.
         var result = items
             .Select(x => x with
             {
@@ -370,6 +393,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         return (result, totalCount);
     }
 
+    // Pobieram historię zdarzeń jednej palety, resztę filtrów robi wspólny helper.
     public Task<(
         IReadOnlyList<LogisticUnitEventDto> Items,
         int TotalCount)>
@@ -389,6 +413,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
             cancellationToken);
     }
 
+    // Buduję globalny raport zdarzeń palet z opcjonalnym filtrem palety i wyszukiwaniem.
     public Task<(
         IReadOnlyList<LogisticUnitEventDto> Items,
         int TotalCount)>
@@ -413,6 +438,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         {
             var search = filter.Search.Trim();
 
+            // Szukam w kodach, numerze PZ, notatce oraz w loginie i nazwisku wykonawcy.
             query = query.Where(x =>
                 x.LogisticUnitCode.Contains(search) ||
 
@@ -445,6 +471,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
             cancellationToken);
     }
 
+    // Nakładam wspólne filtry, stronicuję i dokładam dane użytkowników.
     private async Task<(
         IReadOnlyList<LogisticUnitEventDto> Items,
         int TotalCount)>
@@ -490,6 +517,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
         var totalCount = await query.CountAsync(
             CancellationToken.None);
 
+        // Sortuję zdarzenia od najnowszych i biorę tylko bieżącą stronę.
         var events = await query
             .OrderByDescending(x => x.OccurredAtUtc)
             .ThenByDescending(x => x.Id)
@@ -497,6 +525,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
             .Take(filter.PageSize)
             .ToListAsync(CancellationToken.None);
 
+        // Dociągam użytkowników jednym zapytaniem tylko dla zdarzeń z tej strony.
         var userIds = events
             .Select(x => x.PerformedByUserId)
             .Distinct()
@@ -515,6 +544,7 @@ public class LogisticUnitRepository : ILogisticUnitRepository
                 x => x.Id,
                 CancellationToken.None);
 
+        // Składam DTO; jeśli użytkownika już nie ma, login i nazwisko zostają puste.
         var items = events.Select(x =>
         {
             users.TryGetValue(

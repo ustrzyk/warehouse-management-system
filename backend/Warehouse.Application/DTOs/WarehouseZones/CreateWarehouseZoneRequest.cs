@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.WarehouseZones;
 
+// Dane nowej strefy w wybranym magazynie.
 public class CreateWarehouseZoneRequest
 {
     [Range(1, int.MaxValue)]

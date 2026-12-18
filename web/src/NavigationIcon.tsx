@@ -1,3 +1,4 @@
+// Trzymam tu ścieżki SVG ikon menu, każda w siatce 24x24.
 const paths = {
   dashboard: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   product: 'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5',
@@ -22,6 +23,7 @@ const paths = {
 
 export type IconName = keyof typeof paths
 
+// Rysuję ikonę obrysem w kolorze tekstu, więc dopasowuje się do stanu linku.
 export default function NavigationIcon({ name }: { name: IconName }) {
   return (
     <svg className="nav-icon" aria-hidden="true" viewBox="0 0 24 24"

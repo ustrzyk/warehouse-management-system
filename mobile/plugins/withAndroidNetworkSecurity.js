@@ -7,6 +7,7 @@ const {
 const fs = require('node:fs/promises')
 const path = require('node:path')
 
+// Wersja dla debug: HTTP tylko do localhost, do tego ufam certyfikatom użytkownika.
 const networkSecurityConfig = `<?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
@@ -28,6 +29,7 @@ const networkSecurityConfig = `<?xml version="1.0" encoding="utf-8"?>
 </network-security-config>
 `
 
+// Wersja produkcyjna: blokuję nieszyfrowany ruch i ufam tylko certyfikatom systemowym.
 const productionNetworkSecurityConfig = `<?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
@@ -38,7 +40,9 @@ const productionNetworkSecurityConfig = `<?xml version="1.0" encoding="utf-8"?>
 </network-security-config>
 `
 
+// Plugin Expo: podpinam network_security_config w manifeście i zapisuję pliki XML.
 function withAndroidNetworkSecurity(config) {
+  // Wskazuję w AndroidManifest plik z regułami bezpieczeństwa sieci.
   config = withAndroidManifest(config, (config) => {
     const application =
       AndroidConfig.Manifest.getMainApplicationOrThrow(
@@ -51,6 +55,7 @@ function withAndroidNetworkSecurity(config) {
     return config
   })
 
+  // Przy prebuildzie tworzę katalogi res/xml dla main, debug i debugOptimized.
   config = withDangerousMod(config, [
     'android',
     async (config) => {
@@ -96,6 +101,7 @@ function withAndroidNetworkSecurity(config) {
         recursive: true,
       })
 
+      // Main dostaje wersję produkcyjną, a warianty debug tę z localhostem.
       await fs.writeFile(
         path.join(
           mainXmlDirectory,

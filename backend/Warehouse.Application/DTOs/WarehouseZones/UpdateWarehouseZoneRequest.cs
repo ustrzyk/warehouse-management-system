@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.WarehouseZones;
 
+// Dane do edycji strefy; magazynu tu nie przenoszę.
 public class UpdateWarehouseZoneRequest
 {
     [Required]

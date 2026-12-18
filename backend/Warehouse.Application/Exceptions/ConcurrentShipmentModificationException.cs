@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.Exceptions;
 
+// Sygnalizuję, że wysyłkę lub zamówienie zmieniła równolegle inna operacja.
 public sealed class ConcurrentShipmentModificationException : Exception
 {
     public ConcurrentShipmentModificationException(Exception innerException)

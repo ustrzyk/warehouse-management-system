@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.ProductBatches;
 
+// Dane do edycji istniejącej partii.
 public class UpdateProductBatchRequest
 {
     [Required]

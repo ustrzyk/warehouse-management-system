@@ -1,3 +1,4 @@
+// Rodzaje błędów, po których w UI dobieram odpowiedni komunikat.
 export type ApiErrorKind =
   | 'http'
   | 'network'
@@ -6,6 +7,7 @@ export type ApiErrorKind =
   | 'invalid-response'
   | 'configuration'
 
+// Jeden typ błędu dla całego API, z opcjonalnym statusem HTTP i kodem z backendu.
 export class ApiError extends Error {
   constructor(
     public readonly kind: ApiErrorKind,

@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.StorageLocations;
 
+// Filtry i stronicowanie listy lokalizacji.
 public class StorageLocationListQuery
 {
     [Range(1, int.MaxValue)]

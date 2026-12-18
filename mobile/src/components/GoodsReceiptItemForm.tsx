@@ -62,6 +62,7 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Z którego pola uruchomiłem aparat: produktu, partii, albo aparat jest zamknięty.
 type CameraMode =
   | 'product'
   | 'batch'
@@ -69,6 +70,7 @@ type CameraMode =
 
 const PAGE_SIZE = 20
 
+// Formularz dodawania pozycji do przyjęcia: produkt, partia i ilość.
 export default function GoodsReceiptItemForm({
   token,
   details,
@@ -91,6 +93,7 @@ export default function GoodsReceiptItemForm({
   const [batches, setBatches] =
     useState<ProductBatch[]>([])
 
+  // undefined oznacza brak wyboru, a null świadomie wybraną opcję "Bez partii".
   const [batchId, setBatchId] =
     useState<number | null | undefined>(
       undefined,
@@ -108,21 +111,25 @@ export default function GoodsReceiptItemForm({
   const [busy, setBusy] =
     useState(false)
 
+  // Po niepewnym zapisie blokuję formularz, żeby nie dodać pozycji drugi raz.
   const [saveUncertain, setSaveUncertain] =
     useState(false)
 
   const [errorMessage, setErrorMessage] =
     useState('')
 
+  // Jedno wspólne żądanie dla wyszukiwania, pobierania partii i zapisu.
   const requestRef =
     useRef<AbortController | null>(null)
 
+  // Nie wypuszczam z formularza przyciskiem wstecz, dopóki trwa operacja.
   useBackInterceptor(true, () => {
     if (!busy) {
       onCancel()
     }
   })
 
+  // Anuluję trwające żądanie przy zamknięciu formularza.
   useEffect(() => {
     return () => {
       requestRef.current?.abort()
@@ -130,6 +137,8 @@ export default function GoodsReceiptItemForm({
     }
   }, [])
 
+  // Każde żądanie puszczam tędy: pilnuję blokady, anulowania i tłumaczę błędy API.
+  // Przy zapisie (saving) nieznany wynik traktuję jako niepewny i blokuję ponowienie.
   async function runRequest(
     operation: (
       signal: AbortSignal,
@@ -154,6 +163,7 @@ export default function GoodsReceiptItemForm({
       }
 
       if (error instanceof ApiError) {
+        // Sesja wygasła albo trzeba zmienić hasło, więc oddaję sterowanie wyżej.
         if (
           error.status === 401 ||
           (
@@ -221,6 +231,7 @@ export default function GoodsReceiptItemForm({
     }
   }
 
+  // Czyszczę wybrany produkt razem z partią i ilością.
   function resetProduct() {
     setSelectedProduct(null)
     setBatches([])
@@ -229,6 +240,7 @@ export default function GoodsReceiptItemForm({
     setQuantity('')
   }
 
+  // Pobieram aktywne partie produktu; bez partii od razu zaznaczam "Bez partii".
   async function loadSelectedProduct(
     product: Product,
     signal: AbortSignal,
@@ -255,6 +267,7 @@ export default function GoodsReceiptItemForm({
     setQuantity('')
   }
 
+  // Szukam aktywnych produktów po kodzie, nazwie lub EAN, ze stronicowaniem.
   function searchProducts(
     value: string,
     page = 1,
@@ -302,6 +315,7 @@ export default function GoodsReceiptItemForm({
 
       setProducts(response)
 
+      // Po skanie z jednym dokładnym trafieniem od razu wybieram ten produkt.
       if (
         scanned &&
         response.totalCount === 1 &&
@@ -326,6 +340,7 @@ export default function GoodsReceiptItemForm({
     })
   }
 
+  // Nieaktywnego produktu nie wybieram, dla aktywnego dociągam partie.
   function selectProduct(product: Product) {
     if (!product.isActive) {
       setErrorMessage(
@@ -339,6 +354,7 @@ export default function GoodsReceiptItemForm({
     )
   }
 
+  // Szukam partii po dokładnym numerze; wybieram ją tylko przy jednym trafieniu.
   function findBatch(value: string) {
     const code = normalizeBarcode(value)
 
@@ -372,6 +388,7 @@ export default function GoodsReceiptItemForm({
     )
   }
 
+  // Zamykam aparat i kieruję kod do wyszukiwania produktu albo partii.
   function handleScan(scan: ScanResult) {
     const mode = cameraMode
 
@@ -384,6 +401,7 @@ export default function GoodsReceiptItemForm({
     }
   }
 
+  // Sprawdzam status dokumentu, produkt, partię i ilość, a dopiero potem zapisuję pozycję.
   function submit() {
     if (
       requestRef.current ||
@@ -412,6 +430,7 @@ export default function GoodsReceiptItemForm({
       return
     }
 
+    // Upewniam się, że wybrana partia należy do produktu i jest aktywna.
     if (
       batchId !== null &&
       !batches.some(batch =>
@@ -436,6 +455,7 @@ export default function GoodsReceiptItemForm({
       return
     }
 
+    // Nie dopuszczam drugiej pozycji z tym samym produktem i partią.
     const duplicate = items.some(item =>
       item.productId === selectedProduct.id &&
       item.productBatchId === batchId,
@@ -472,6 +492,7 @@ export default function GoodsReceiptItemForm({
   const locked = busy || saveUncertain
   const batchSearchDisabled = locked || !batchSearch.trim()
 
+  // Zapis odblokowuję dopiero przy wybranym produkcie, partii i poprawnej ilości.
   const canSubmit =
     !locked &&
     cameraMode === null &&
@@ -480,6 +501,7 @@ export default function GoodsReceiptItemForm({
     parseQuantity(quantity) !== null &&
     receipt.status === 'Draft'
 
+  // Wyliczam podpowiedź, czego jeszcze brakuje do dodania pozycji.
   let submitHint = ''
 
   if (
@@ -514,6 +536,7 @@ export default function GoodsReceiptItemForm({
 
   const currentPage = products?.page ?? 1
 
+  // Zawężam listę partii do tych, które zawierają wpisany fragment numeru.
   const visibleBatches = batches.filter(
     batch =>
       batch.batchNumber.toUpperCase().includes(

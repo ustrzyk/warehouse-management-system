@@ -26,6 +26,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Ekran kompletacji zamówienia: pobieram dokument z pozycjami i osadzam panel pobrań.
 export default function OrderPickingRoute({
   token,
   canPick,
@@ -35,6 +36,7 @@ export default function OrderPickingRoute({
   const [view] = useScreenView('progress')
   const orderId = Number(id)
 
+  // Sprawdzam, czy id z adresu to dodatnia liczba całkowita.
   const validId =
     typeof id === 'string' &&
     /^\d+$/.test(id) &&
@@ -48,6 +50,7 @@ export default function OrderPickingRoute({
   const [refreshKey, setRefreshKey] = useState(0)
   const [picking, setPicking] = useState(false)
 
+  // Zwiększam licznik, żeby wymusić ponowne pobranie zamówienia i historii.
   function refresh() {
     setRefreshKey(value => value + 1)
   }
@@ -69,6 +72,7 @@ export default function OrderPickingRoute({
           signal: controller.signal,
         }
 
+        // Nagłówek i pozycje pobieram równolegle, żeby skrócić czas ładowania.
         const [orderResponse, itemsResponse] =
           await Promise.all([
             fetch(`/api/warehouse-orders/${orderId}`, options),
@@ -148,6 +152,7 @@ export default function OrderPickingRoute({
       }
     }, 30_000)
 
+    // Po powrocie na kartę od razu odświeżam dane, bez czekania na interwał.
     function handleVisibility() {
       if (!document.hidden) {
         setRefreshKey(value => value + 1)

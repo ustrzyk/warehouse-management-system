@@ -9,6 +9,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Authentication;
 
+// Wystawiam tokeny JWT dla zalogowanych użytkowników.
 public sealed class JwtTokenService
 {
     private readonly IConfiguration _configuration;
@@ -22,6 +23,7 @@ public sealed class JwtTokenService
         _userManager = userManager;
     }
 
+    // Tworzę podpisany token z rolami i zwracam go razem z danymi użytkownika.
     public async Task<LoginResponse> CreateAsync(
         ApplicationUser user)
     {

@@ -22,12 +22,14 @@ import { apiConfig } from '../config/apiConfig'
 import { styles } from '../styles/ApiConnectionPanel.styles'
 import { colors } from '../theme/colors'
 
+// Etapy sprawdzania połączenia, od których zależy, co pokazuję w panelu.
 type ConnectionState =
   | 'idle'
   | 'loading'
   | 'success'
   | 'error'
 
+// Panel do ręcznego sprawdzenia, czy aplikacja dogaduje się z backendem.
 export default function ApiConnectionPanel() {
   const [state, setState] =
     useState<ConnectionState>('idle')
@@ -38,15 +40,18 @@ export default function ApiConnectionPanel() {
   const [errorMessage, setErrorMessage] =
     useState('')
 
+  // Trzymam bieżące żądanie, żeby móc je przerwać i nie odpalać drugiego.
   const requestRef =
     useRef<AbortController | null>(null)
 
+  // Przy odmontowaniu panelu anuluję żądanie, które jeszcze trwa.
   useEffect(() => {
     return () => {
       requestRef.current?.abort()
     }
   }, [])
 
+  // Pytam serwer o stan i pokazuję wynik albo czytelny komunikat błędu.
   async function handleCheckConnection() {
     if (requestRef.current) {
       return
@@ -65,6 +70,7 @@ export default function ApiConnectionPanel() {
         controller.signal,
       )
 
+      // Po anulowaniu nie ruszam już stanu komponentu.
       if (controller.signal.aborted) {
         return
       }
@@ -84,6 +90,7 @@ export default function ApiConnectionPanel() {
 
       setState('error')
     } finally {
+      // Zwalniam blokadę tylko wtedy, gdy to wciąż moje żądanie.
       if (requestRef.current === controller) {
         requestRef.current = null
       }

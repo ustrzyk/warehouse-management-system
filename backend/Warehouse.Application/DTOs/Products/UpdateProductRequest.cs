@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.Products;
 
+// Dane do edycji produktu.
 public class UpdateProductRequest
 {
     [Required]

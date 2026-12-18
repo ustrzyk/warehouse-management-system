@@ -39,6 +39,7 @@ type PalletItem = {
   quantity: number
 }
 
+// Pojedyncze pobranie z palety zapisane w historii kompletacji zamówienia.
 type Pick = {
   id: number
   requestId: string
@@ -66,12 +67,14 @@ type Props = {
   onBusyChange: (busy: boolean) => void
 }
 
+// Formatuję ilość po polsku, z maksymalnie trzema miejscami po przecinku.
 function formatQty(value: number) {
   return value.toLocaleString('pl-PL', {
     maximumFractionDigits: 3,
   })
 }
 
+// Panel kompletacji: postęp pozycji, pobieranie towaru z palet i historia pobrań.
 export default function OrderPickingPanel({
   orderId,
   status,
@@ -90,6 +93,7 @@ export default function OrderPickingPanel({
   const [historyReady, setHistoryReady] = useState(false)
   const [reload, setReload] = useState(0)
 
+  // Stan formularza pobrania: wybrana pozycja, zeskanowana paleta i ilość.
   const [lineId, setLineId] = useState(0)
   const [palletCode, setPalletCode] = useState('')
   const [pallet, setPallet] = useState<Pallet | null>(null)
@@ -149,12 +153,14 @@ export default function OrderPickingPanel({
     return () => controller.abort()
   }, [orderId, token, reload, refreshKey, onUnauthorized])
 
+  // Sumuję wszystkie pobrania przypisane do danej pozycji zamówienia.
   function pickedQuantity(itemId: number) {
     return picks
       .filter(pick => pick.warehouseOrderItemId === itemId)
       .reduce((sum, pick) => sum + pick.quantity, 0)
   }
 
+  // Liczę, ile jeszcze zostało do pobrania (nigdy poniżej zera).
   function remainingQuantity(line: OrderLine) {
     return Math.max(
       0,
@@ -167,6 +173,7 @@ export default function OrderPickingPanel({
     ? remainingQuantity(selectedLine)
     : 0
 
+  // Z palety zostawiam tylko pozycje z tym samym produktem, pasującą partią i dodatnią ilością.
   const matchingPalletItems = selectedLine
     ? palletItems.filter(item =>
         item.productId === selectedLine.productId &&
@@ -182,11 +189,13 @@ export default function OrderPickingPanel({
     item => item.id === palletItemId,
   )
 
+  // Historię pokazuję od najnowszego pobrania.
   const sortedHistory = [...picks].sort((a, b) =>
     b.pickedAtUtc.localeCompare(a.pickedAtUtc),
   )
   const historyPage = usePagination(sortedHistory)
 
+  // Szukam palety po pełnym kodzie LE i pobieram jej zawartość, jeśli jest odłożona.
   async function searchPallet(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -216,6 +225,7 @@ export default function OrderPickingPanel({
         new AbortController().signal,
       )
 
+      // Wyszukiwanie jest częściowe, więc wybieram dokładne dopasowanie kodu.
       const found = results.find(
         item => item.code.toUpperCase() === code,
       )
@@ -267,6 +277,7 @@ export default function OrderPickingPanel({
     }
   }
 
+  // Waliduję ilość, pytam o potwierdzenie i zapisuję pobranie z palety.
   async function confirmPick(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -276,6 +287,7 @@ export default function OrderPickingPanel({
       return
     }
 
+    // Akceptuję przecinek jako separator i maksymalnie trzy miejsca po przecinku.
     const raw = quantity.trim().replace(',', '.')
     const amount = Number(raw)
 
@@ -314,6 +326,7 @@ export default function OrderPickingPanel({
 
     if (!confirmed) return
 
+    // Klucz opisuje to samo pobranie, więc przy ponowieniu używam tego samego RequestId.
     const key = [
       orderId,
       selectedLine.id,
@@ -372,6 +385,7 @@ export default function OrderPickingPanel({
 
       const saved = await response.json() as Pick
 
+      // Po zapisie czyszczę formularz i przełączam widok na historię pobrań.
       pendingRequest.current = null
       setView('history')
       setSuccess(
@@ -386,6 +400,7 @@ export default function OrderPickingPanel({
       setPalletCode('')
       setPalletItemId(0)
 
+      // Jeśli pozycja jest już w całości pobrana, odznaczam ją.
       if (amount >= remaining) {
         setLineId(0)
       }

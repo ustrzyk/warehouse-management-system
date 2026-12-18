@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.Products;
 
+// Dane nowego produktu wraz z kategorią i jednostką miary.
 public class CreateProductRequest
 {
     [Required]

@@ -19,10 +19,12 @@ type Props = {
   onPress: () => void
 }
 
+// Karta palety na liście: kod, status, lokalizacja i sposób utworzenia.
 export default function LogisticUnitCard({
   unit,
   onPress,
 }: Props) {
+  // Zamieniam status palety na etykietę i kolory plakietki.
   const status =
     getLogisticUnitStatus(unit.status)
 

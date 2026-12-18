@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.Users;
 
+// Dane konta zakładanego przez administratora.
 public class CreateUserRequest
 {
     [Required]

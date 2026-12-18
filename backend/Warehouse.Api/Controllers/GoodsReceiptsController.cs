@@ -9,6 +9,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Udostępniam API przyjęć towaru: lista, tworzenie, pozycje i zatwierdzanie.
 [ApiController]
 [Route("api/goods-receipts")]
 public class GoodsReceiptsController : ControllerBase
@@ -21,6 +22,7 @@ public class GoodsReceiptsController : ControllerBase
         _service = service;
     }
 
+    // Zwracam stronę przyjęć według filtrów z query.
     [HttpGet]
     public async Task<ActionResult<PagedResult<GoodsReceiptDto>>>
         GetPage(
@@ -36,6 +38,7 @@ public class GoodsReceiptsController : ControllerBase
         }
         catch (OperationCanceledException)
         {
+            // Rozróżniam przerwanie przez klienta (499) od anulowania po stronie serwera (503).
             if (HttpContext.RequestAborted.IsCancellationRequested
                 || cancellationToken.IsCancellationRequested)
             {
@@ -46,6 +49,7 @@ public class GoodsReceiptsController : ControllerBase
         }
     }
 
+    // Pobieram jedno przyjęcie po ID.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<GoodsReceiptDto>> GetById(
         int id,
@@ -62,6 +66,7 @@ public class GoodsReceiptsController : ControllerBase
             : Ok(receipt);
     }
 
+    // Zakładam nowe przyjęcie; dostęp mają tylko operatorzy logistyki.
     [Authorize(Roles = WarehouseRoles.LogisticsOperators)]
     [HttpPost]
     public async Task<ActionResult<GoodsReceiptDto>> Create(
@@ -77,6 +82,7 @@ public class GoodsReceiptsController : ControllerBase
             receipt);
     }
 
+    // Zwracam pozycje wskazanego przyjęcia.
     [HttpGet("{id:int}/items")]
     public async Task<ActionResult<
         IReadOnlyList<GoodsReceiptItemDto>>> GetItems(
@@ -94,6 +100,7 @@ public class GoodsReceiptsController : ControllerBase
             : Ok(items);
     }
 
+    // Dodaję pozycję do przyjęcia.
     [Authorize(Roles = WarehouseRoles.LogisticsOperators)]
     [HttpPost("{id:int}/items")]
     public async Task<ActionResult<GoodsReceiptItemDto>> AddItem(
@@ -112,6 +119,7 @@ public class GoodsReceiptsController : ControllerBase
             : StatusCode(StatusCodes.Status201Created, item);
     }
 
+    // Zatwierdzam przyjęcie w imieniu zalogowanego użytkownika.
     [Authorize(Roles = WarehouseRoles.LogisticsOperators)]
     [HttpPost("{id:int}/confirm")]
     public async Task<ActionResult<GoodsReceiptDto>> Confirm(

@@ -15,6 +15,7 @@ using Xunit;
 
 namespace Warehouse.Tests.Integration;
 
+// Testuję przyjęcia towaru (PZ) i powiązane palety na prawdziwym SQL Serverze.
 [Trait("Category", "SqlServer")]
 public class SqlServerGoodsReceiptIntegrationTests
 {
@@ -23,6 +24,7 @@ public class SqlServerGoodsReceiptIntegrationTests
     private static readonly CancellationToken Cancellation =
         CancellationToken.None;
 
+    // Sprawdzam, że przyjęcie, odłożenie i przesunięcie palety zostawiają komplet zdarzeń audytu.
     [Fact]
     public async Task AuditTrail_ReceiptStoreAndMove_PersistsEvents()
     {
@@ -60,6 +62,7 @@ public class SqlServerGoodsReceiptIntegrationTests
 
                 palletId = receipt.LogisticUnitId.Value;
 
+                // Dokładam strefę i dwie lokacje, żeby było gdzie odłożyć i przesunąć paletę.
                 var zone = new WarehouseZone
                 {
                     WarehouseId = seed.WarehouseId,
@@ -116,6 +119,7 @@ public class SqlServerGoodsReceiptIntegrationTests
                 Assert.NotNull(moved);
             }
 
+            // Weryfikuję w nowym kontekście: Created, Received, Stored i Moved od tego samego usera.
             await using var verification =
                 new WarehouseDbContext(options);
 
@@ -163,6 +167,7 @@ public class SqlServerGoodsReceiptIntegrationTests
 
     // ---------- Creating goods receipts ----------
 
+    // Sprawdzam, że nowe przyjęcie zapisuje się jako Draft z przyciętym i znormalizowanym numerem.
     [Fact]
     public async Task Create_ValidReceipt_PersistsDraftInSqlServer()
     {
@@ -221,6 +226,7 @@ public class SqlServerGoodsReceiptIntegrationTests
 
     // ---------- Adding products to a receipt ----------
 
+    // Upewniam się, że pozycja z partią zapisuje dokładną ilość i podbija rewizję przyjęcia.
     [Fact]
     public async Task AddItem_WithBatch_PersistsQuantityAndBatch()
     {
@@ -283,6 +289,7 @@ public class SqlServerGoodsReceiptIntegrationTests
 
     // ---------- Confirming a receipt ----------
 
+    // Sprawdzam, że zatwierdzenie tworzy paletę z pozycjami i zmienia status przyjęcia w jednym kroku.
     [Fact]
     public async Task Confirm_ValidReceipt_CreatesPalletAndItemsAtomically()
     {
@@ -370,6 +377,7 @@ public class SqlServerGoodsReceiptIntegrationTests
 
     // ---------- Unique receipt number ----------
 
+    // Weryfikuję, że unikalny indeks w bazie blokuje drugi taki sam numer przyjęcia.
     [Fact]
     public async Task Add_DuplicateReceiptNumber_ThrowsConflict()
     {
@@ -408,6 +416,7 @@ public class SqlServerGoodsReceiptIntegrationTests
 
     // ---------- Duplicate receipt item ----------
 
+    // Sprawdzam, że ten sam produkt z tą samą partią nie może trafić do przyjęcia dwa razy.
     [Fact]
     public async Task AddItem_DuplicateProductAndBatch_ThrowsConflict()
     {
@@ -457,6 +466,7 @@ public class SqlServerGoodsReceiptIntegrationTests
 
     // ---------- SQL Server RowVersion ----------
 
+    // Upewniam się, że zapis z nieaktualnym RowVersion kończy się konfliktem, a nie nadpisaniem.
     [Fact]
     public async Task Update_StaleRowVersion_ThrowsConcurrencyException()
     {
@@ -525,6 +535,7 @@ public class SqlServerGoodsReceiptIntegrationTests
 
     // ---------- Transaction rollback ----------
 
+    // Sprawdzam, że konflikt kodu palety wycofuje całe zatwierdzenie i przyjęcie zostaje w Draft.
     [Fact]
     public async Task Confirm_PalletCodeConflict_DoesNotPartiallyConfirmReceipt()
     {
@@ -603,6 +614,7 @@ public class SqlServerGoodsReceiptIntegrationTests
 
     // ---------- SQL filtering and pagination ----------
 
+    // Sprawdzam filtr po dostawcy i statusie oraz stronicowanie od najnowszych przyjęć.
     [Fact]
     public async Task GetPage_FiltersBySupplierAndPaginates()
     {
@@ -677,11 +689,13 @@ public class SqlServerGoodsReceiptIntegrationTests
 
     // ---------- Test helpers ----------
 
+    // Identyfikatory danych bazowych z seeda.
     private sealed record SeedData(
         int WarehouseId,
         int ProductId,
         int BatchId);
 
+    // Przygotowuję magazyn, produkt i partię potrzebne do przyjęć.
     private static async Task<SeedData> SeedAsync(
         WarehouseDbContext context)
     {
@@ -735,6 +749,7 @@ public class SqlServerGoodsReceiptIntegrationTests
             batch.Id);
     }
 
+    // Zakładam przyjęcie w statusie Draft przez serwis i zwracam jego Id.
     private static async Task<int> CreateReceiptAsync(
         WarehouseDbContext context,
         int warehouseId,
@@ -755,6 +770,7 @@ public class SqlServerGoodsReceiptIntegrationTests
         return result.Id;
     }
 
+    // Dodaję pozycję do przyjęcia przez serwis i od razu sprawdzam ilość.
     private static async Task AddItemAsync(
         WarehouseDbContext context,
         int receiptId,
@@ -779,6 +795,7 @@ public class SqlServerGoodsReceiptIntegrationTests
         Assert.Equal(quantity, result!.Quantity);
     }
 
+    // Buduję szkic przyjęcia z konkretną datą utworzenia, żeby kontrolować sortowanie.
     private static GoodsReceipt NewReceipt(
         int warehouseId,
         string number,
@@ -795,6 +812,7 @@ public class SqlServerGoodsReceiptIntegrationTests
         };
     }
 
+    // Tworzę tymczasową bazę LocalDB z migracjami, uruchamiam test i ją usuwam.
     private static async Task RunWithTemporaryDatabaseAsync(
         Func<DbContextOptions<WarehouseDbContext>, Task> test)
     {

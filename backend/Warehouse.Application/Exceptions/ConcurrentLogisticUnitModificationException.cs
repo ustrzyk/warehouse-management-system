@@ -1,6 +1,7 @@
 ﻿
 namespace Warehouse.Application.Exceptions;
 
+// Zgłaszam konflikt współbieżności przy zapisie zmian palety.
 public sealed class ConcurrentLogisticUnitModificationException
     : Exception
 {

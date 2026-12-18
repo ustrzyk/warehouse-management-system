@@ -18,15 +18,18 @@ import type {
   AddGoodsReceiptItemRequest,
 } from '../types/goodsReceipts'
 
+// Backend przyjmuje status jako liczbę z enuma, więc mapuję nazwy na wartości.
 const statusValues: Record<GoodsReceiptStatus, number> = {
   Draft: 0,
   Received: 1,
 }
 
+// Sprawdzam, czy id jest dodatnią liczbą całkowitą mieszczącą się w int32.
 function isValidId(id: number): boolean {
   return Number.isInteger(id) && id > 0 && id <= 2147483647
 }
 
+// Buduję ścieżkę do przyjęcia, odrzucając wcześniej błędne id.
 function receiptPath(id: number): string {
   if (!isValidId(id)) {
     throw new ApiError(
@@ -38,6 +41,7 @@ function receiptPath(id: number): string {
   return `/api/goods-receipts/${id}`
 }
 
+// Pobieram stronę przyjęć z filtrem po tekście, statusie i magazynie.
 export async function getGoodsReceipts(
   token: string,
   query: GoodsReceiptListQuery = {},
@@ -100,6 +104,7 @@ export async function getGoodsReceipts(
     { token, signal },
   )
 
+  // Sprawdzam, czy serwer oddał poprawną listę i dokładnie stronę, o którą prosiłem.
   if (
     !Array.isArray(result?.items) ||
     !Number.isInteger(result.totalCount) ||
@@ -116,6 +121,7 @@ export async function getGoodsReceipts(
   return result
 }
 
+// Pobieram nagłówek przyjęcia i upewniam się, że to ten dokument, o który pytałem.
 export async function getGoodsReceipt(
   token: string,
   id: number,
@@ -136,6 +142,7 @@ export async function getGoodsReceipt(
   return receipt
 }
 
+// Pobieram pozycje przyjęcia; gdy któraś nie należy do dokumentu, zgłaszam błąd.
 export async function getGoodsReceiptItems(
   token: string,
   id: number,
@@ -162,6 +169,7 @@ export async function getGoodsReceiptItems(
   return items
 }
 
+// Równolegle pobieram nagłówek i pozycje, a potem paletę, jeśli już powstała.
 export async function getGoodsReceiptDetails(
   token: string,
   id: number,
@@ -179,6 +187,7 @@ export async function getGoodsReceiptDetails(
   return { receipt, items, logisticUnit }
 }
 
+// Zakładam nowe przyjęcie w statusie Draft, numer zapisuję wielkimi literami.
 export async function createGoodsReceipt(
   token: string,
   request: CreateGoodsReceiptRequest,
@@ -190,6 +199,7 @@ export async function createGoodsReceipt(
   const supplierName =
     request.supplierName?.trim() || null
 
+  // Numer dokumentu sprawdzam tymi samymi regułami co kody kreskowe.
   if (number.length > 50 || validateBarcode(number) !== null) {
     throw new ApiError(
       'configuration',
@@ -228,6 +238,7 @@ export async function createGoodsReceipt(
     },
   )
 
+  // Potwierdzam, że serwer zapisał dokładnie ten dokument, który wysłałem.
   if (
     !receipt ||
     !isValidId(receipt.id) ||
@@ -244,6 +255,7 @@ export async function createGoodsReceipt(
   return receipt
 }
 
+// Dodaję pozycję do przyjęcia po lokalnej walidacji produktu, partii i ilości.
 export async function addGoodsReceiptItem(
   token: string,
   receiptId: number,
@@ -290,6 +302,7 @@ export async function addGoodsReceiptItem(
     },
   )
 
+  // Porównuję zapisaną pozycję z żądaniem, żeby wyłapać każdy rozjazd.
   if (
     !item ||
     !isValidId(item.id) ||
@@ -307,6 +320,7 @@ export async function addGoodsReceiptItem(
   return item
 }
 
+// Zatwierdzam przyjęcie; w odpowiedzi oczekuję statusu Received i utworzonej palety.
 export async function confirmGoodsReceipt(
   token: string,
   receiptId: number,

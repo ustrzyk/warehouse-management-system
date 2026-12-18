@@ -3,6 +3,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Application.DTOs.Shipments;
 
+// Filtry i stronicowanie listy wysyłek.
 public sealed class ShipmentListQuery
 {
     [Range(1, int.MaxValue)]

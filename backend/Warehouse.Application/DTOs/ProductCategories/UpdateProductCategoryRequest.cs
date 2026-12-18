@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.ProductCategories;
 
+// Dane do edycji kategorii, łącznie z jej aktywnością.
 public class UpdateProductCategoryRequest
 {
     [Required]

@@ -59,8 +59,10 @@ type Props = {
   initialCode?: string
 }
 
+// Rozmiar strony przy pobieraniu katalogu produktów.
 const PAGE_SIZE = 20
 
+// Przeglądam katalog produktów: wyszukiwanie, skanowanie EAN, filtr aktywnych i szczegóły.
 export default function ProductsScreen({
   token,
   onSessionInvalid,
@@ -73,6 +75,7 @@ export default function ProductsScreen({
   const [activeSearch, setActiveSearch] =
     useState(initialCode)
 
+  // Przy wejściu na konkretny produkt nie filtruję po aktywności, żeby go nie ukryć.
   const [onlyActive, setOnlyActive] =
     useState(initialId === undefined)
 
@@ -93,9 +96,11 @@ export default function ProductsScreen({
   const [errorMessage, setErrorMessage] =
     useState('')
 
+  // Jedno aktywne żądanie naraz – każde nowe anuluje poprzednie.
   const requestRef =
     useRef<AbortController | null>(null)
 
+  // Odwołuję się do najnowszego callbacku sesji bez dokładania go do zależności.
   const invalidSessionRef =
     useRef(onSessionInvalid)
 
@@ -104,6 +109,7 @@ export default function ProductsScreen({
       onSessionInvalid
   }, [onSessionInvalid])
 
+  // Startuję nowe żądanie: anuluję stare, czyszczę błąd i pokazuję ładowanie.
   const beginRequest = useCallback(() => {
     requestRef.current?.abort()
 
@@ -117,6 +123,7 @@ export default function ProductsScreen({
     return controller
   }, [])
 
+  // Kończę ładowanie, o ile w międzyczasie nie ruszyło nowsze żądanie.
   const finishRequest = useCallback(
     (controller: AbortController) => {
       if (
@@ -129,6 +136,7 @@ export default function ProductsScreen({
     [],
   )
 
+  // Mapuję błędy API na komunikaty, a przy 401 zgłaszam nieważną sesję.
   const handleError = useCallback(
     (
       error: unknown,
@@ -172,6 +180,7 @@ export default function ProductsScreen({
     [],
   )
 
+  // Pobieram stronę produktów posortowaną po nazwie, opcjonalnie tylko aktywne.
   const loadPage = useCallback(
     async (
       query: string,
@@ -206,6 +215,7 @@ export default function ProductsScreen({
 
         setResult(response)
 
+        // Gdy jest jeden wynik zgodny co do kodu lub EAN, od razu otwieram jego szczegóły.
         if (
           openExactMatch &&
           response.totalCount === 1 &&
@@ -247,6 +257,7 @@ export default function ProductsScreen({
     ],
   )
 
+  // Pobieram pełne dane jednego produktu.
   const loadDetails = useCallback(
     async (id: number) => {
       const controller = beginRequest()
@@ -277,6 +288,7 @@ export default function ProductsScreen({
     ],
   )
 
+  // Po wejściu ładuję wskazany produkt albo pierwszą stronę katalogu; przy wyjściu anuluję.
   useEffect(() => {
     setSearch(initialCode)
     setOnlyActive(initialId === undefined)
@@ -304,6 +316,7 @@ export default function ProductsScreen({
     loadDetails,
   ])
 
+  // Sprawdzam wpisany tekst lub kod i wyszukuję produkty od pierwszej strony.
   function submitSearch(value: string) {
     const code = normalizeBarcode(value)
 
@@ -337,11 +350,13 @@ export default function ProductsScreen({
     )
   }
 
+  // Po zeskanowaniu zamykam kamerę i szukam produktu po odczytanym kodzie.
   function handleScan(scan: ScanResult) {
     setCameraOpen(false)
     submitSearch(scan.code)
   }
 
+  // Zmiana filtra aktywnych odświeża listę dla bieżącej frazy.
   function handleActiveFilter(
     enabled: boolean,
   ) {
@@ -358,6 +373,7 @@ export default function ProductsScreen({
     )
   }
 
+  // Czyszczę wyszukiwanie, zachowując ustawiony filtr aktywnych.
   function clearSearch() {
     Keyboard.dismiss()
 
@@ -371,6 +387,7 @@ export default function ProductsScreen({
     )
   }
 
+  // Wracam ze szczegółów do listy i doładowuję ją, gdy jej jeszcze nie mam.
   function returnToList() {
     setDetails(null)
     setErrorMessage('')
@@ -384,11 +401,13 @@ export default function ProductsScreen({
     }
   }
 
+  // Wstecz na szczegółach produktu cofa mnie do listy wyników.
   useBackInterceptor(
     details !== null && result !== null,
     returnToList,
   )
 
+  // Wyliczam liczbę stron na podstawie łącznej liczby wyników.
   const totalPages = result
     ? Math.max(
         1,

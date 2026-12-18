@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.Warehouses;
 
+// Dane nowego magazynu.
 public class CreateWarehouseRequest
 {
     [Required]

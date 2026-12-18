@@ -13,6 +13,7 @@ using Xunit;
 
 namespace Warehouse.Tests.Integration;
 
+// Testuję tworzenie i wysyłkę przesyłek do zleceń na prawdziwym SQL Serverze.
 [Trait("Category", "SqlServer")]
 public class SqlServerShipmentIntegrationTests
 {
@@ -24,6 +25,7 @@ public class SqlServerShipmentIntegrationTests
 
     // ---------- Creating shipments ----------
 
+    // Sprawdzam, że dla zakończonego zlecenia zapisuje się przesyłka Prepared z przyciętymi danymi.
     [Fact]
     public async Task Create_CompletedOrder_PersistsPreparedShipment()
     {
@@ -89,6 +91,7 @@ public class SqlServerShipmentIntegrationTests
         });
     }
 
+    // Upewniam się, że numer śledzenia z samych spacji zapisuje się jako null.
     [Fact]
     public async Task Create_BlankTrackingNumber_SavesNull()
     {
@@ -123,6 +126,7 @@ public class SqlServerShipmentIntegrationTests
         });
     }
 
+    // Sprawdzam, że pusty przewoźnik jest odrzucany i nic nie trafia do bazy.
     [Fact]
     public async Task Create_BlankCarrier_RejectsWithoutSaving()
     {
@@ -153,6 +157,7 @@ public class SqlServerShipmentIntegrationTests
         });
     }
 
+    // Sprawdzam, że przesyłki nie da się założyć dla zlecenia, które nie jest Completed.
     [Theory]
     [InlineData(WarehouseOrderStatus.Draft)]
     [InlineData(WarehouseOrderStatus.Released)]
@@ -196,6 +201,7 @@ public class SqlServerShipmentIntegrationTests
 
     // ---------- Duplicate shipment protection ----------
 
+    // Weryfikuję, że serwis nie pozwoli na drugą przesyłkę do tego samego zlecenia.
     [Fact]
     public async Task Create_SecondShipmentForOrder_ThrowsConflict()
     {
@@ -234,6 +240,7 @@ public class SqlServerShipmentIntegrationTests
         });
     }
 
+    // Sprawdzam, że nawet z pominięciem serwisu unikalny indeks w bazie blokuje duplikat.
     [Fact]
     public async Task Add_DuplicateShipmentInSqlServer_ThrowsConflict()
     {
@@ -278,6 +285,7 @@ public class SqlServerShipmentIntegrationTests
 
     // ---------- Dispatching shipments ----------
 
+    // Sprawdzam, że wysyłka zmienia status przesyłki i zlecenia razem, bez ruszania stanów.
     [Fact]
     public async Task Dispatch_PreparedShipment_ShipsOrderAtomically()
     {
@@ -348,6 +356,7 @@ public class SqlServerShipmentIntegrationTests
         });
     }
 
+    // Upewniam się, że ponowna wysyłka tej samej przesyłki kończy się konfliktem.
     [Fact]
     public async Task Dispatch_AlreadyShipped_ThrowsConflict()
     {
@@ -400,6 +409,7 @@ public class SqlServerShipmentIntegrationTests
         });
     }
 
+    // Sprawdzam, że gdy zlecenie cofnięto z Completed, wysyłka się nie uda i nic się nie zmieni.
     [Fact]
     public async Task Dispatch_OrderNotCompleted_ThrowsConflict()
     {
@@ -461,6 +471,7 @@ public class SqlServerShipmentIntegrationTests
 
     // ---------- SQL Server concurrency ----------
 
+    // Symuluję dwóch użytkowników wysyłających tę samą przesyłkę: drugi dostaje błąd współbieżności.
     [Fact]
     public async Task Dispatch_StaleShipmentRowVersion_ThrowsConcurrency()
     {
@@ -549,6 +560,7 @@ public class SqlServerShipmentIntegrationTests
 
     // ---------- Atomic rollback on order concurrency ----------
 
+    // Sprawdzam, że nieaktualne zlecenie wycofuje całą wysyłkę, a przesyłka zostaje Prepared.
     [Fact]
     public async Task Dispatch_StaleOrder_RollsBackShipmentChanges()
     {
@@ -623,6 +635,7 @@ public class SqlServerShipmentIntegrationTests
 
     // ---------- Helpers ----------
 
+    // Składam serwis przesyłek na repozytorium z podanym kontekstem.
     private static ShipmentService CreateService(
         WarehouseDbContext context)
     {
@@ -630,6 +643,7 @@ public class SqlServerShipmentIntegrationTests
             new ShipmentRepository(context));
     }
 
+    // Buduję żądanie utworzenia przesyłki.
     private static CreateShipmentRequest Request(
         int orderId,
         string carrier,
@@ -643,6 +657,7 @@ public class SqlServerShipmentIntegrationTests
         };
     }
 
+    // Przygotowuję magazyn i jedno zlecenie w zadanym statusie (domyślnie Completed).
     private static async Task<int> SeedOrderAsync(
         WarehouseDbContext context,
         WarehouseOrderStatus status = WarehouseOrderStatus.Completed)
@@ -675,6 +690,7 @@ public class SqlServerShipmentIntegrationTests
         return order.Id;
     }
 
+    // Odkładam paletę z 20 sztukami, żeby sprawdzić, że wysyłka nie zmienia stanu.
     private static async Task<int> SeedStockAsync(
         WarehouseDbContext context)
     {
@@ -741,6 +757,7 @@ public class SqlServerShipmentIntegrationTests
         return item.Id;
     }
 
+    // Zakładam przesyłkę DHL w osobnym kontekście i zwracam jej Id.
     private static async Task<int> CreateShipmentAsync(
         DbContextOptions<WarehouseDbContext> options,
         int orderId)
@@ -755,6 +772,7 @@ public class SqlServerShipmentIntegrationTests
         return result.Id;
     }
 
+    // Tworzę tymczasową bazę z migracjami na czas jednego testu i potem ją kasuję.
     private static async Task RunWithTemporaryDatabaseAsync(
         Func<DbContextOptions<WarehouseDbContext>, Task> test)
     {

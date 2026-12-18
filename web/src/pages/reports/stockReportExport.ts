@@ -1,6 +1,7 @@
 // Raport dostępności magazynowej: eksport XLSX, CSV oraz wydruk / Zapisz jako PDF.
 // Bez nowych zależności npm. XLSX to standardowy pakiet Open XML (ZIP, bez kompresji).
 
+// Jeden wiersz dostępności: stan fizyczny, zapotrzebowanie i wolny zapas produktu.
 export type AvailabilityRow = {
   warehouseId: number
   warehouseCode: string
@@ -13,17 +14,20 @@ export type AvailabilityRow = {
   freeQuantity: number
 }
 
+// Kontekst raportu, który wypisuję w nagłówku każdego eksportu.
 export type ReportInfo = {
   generatedAt: string
   warehouseLabel: string
   search: string
 }
 
+// Kolejność nagłówków musi się zgadzać z kolumnami w XLSX, CSV i wydruku.
 const headings = [
   'Magazyn', 'Kod produktu', 'Nazwa produktu', 'J.m.',
   'Stan fizyczny', 'Zapotrzebowanie', 'Wolny zapas',
 ] as const
 
+// Formatuję ilość po polsku, maksymalnie z trzema miejscami po przecinku.
 export function formatReportQuantity(value: number): string {
   return value.toLocaleString('pl-PL', {
     minimumFractionDigits: 0,
@@ -31,6 +35,7 @@ export function formatReportQuantity(value: number): string {
   })
 }
 
+// Escapuję tekst do XML/HTML i usuwam znaki sterujące.
 function xmlEscape(value: string): string {
   return value
     // eslint-disable-next-line no-control-regex -- Usuwanie znakow niedozwolonych w XML 1.0.
@@ -42,6 +47,7 @@ function xmlEscape(value: string): string {
     .replace(/'/g, '&apos;')
 }
 
+// Przed eksportem sprawdzam, czy żadna ilość nie jest NaN ani Infinity.
 function checkNumbers(rows: AvailabilityRow[]): void {
   for (const row of rows) {
     for (const value of [
@@ -62,6 +68,7 @@ function checkNumbers(rows: AvailabilityRow[]): void {
 // Komórki ilościowe są liczbami, co umożliwia obliczenia w Excelu.
 // ---------------------------------------------------------------------------
 
+// Zamieniam indeks kolumny na literę Excela (0 → A, 26 → AA).
 function columnName(index: number): string {
   let result = ''
   let number = index + 1
@@ -73,16 +80,19 @@ function columnName(index: number): string {
   return result
 }
 
+// Komórka tekstowa jako inlineStr – tekst z bazy nigdy nie stanie się formułą.
 function textCell(column: number, row: number, value: string, style = 0): string {
   const reference = `${columnName(column)}${row}`
   return `<c r="${reference}" t="inlineStr" s="${style}"><is><t xml:space="preserve">${xmlEscape(value)}</t></is></c>`
 }
 
+// Komórka liczbowa ze stylem 2, czyli formatem #,##0.000.
 function numberCell(column: number, row: number, value: number): string {
   const reference = `${columnName(column)}${row}`
   return `<c r="${reference}" s="2"><v>${value}</v></c>`
 }
 
+// Buduję arkusz: opis raportu w wierszach 1–5, nagłówki kolumn w 7, dane od wiersza 8.
 function spreadsheetXml(rows: AvailabilityRow[], info: ReportInfo): string {
   const line = (number: number, cells: string[]): string =>
     `<row r="${number}">${cells.join('')}</row>`
@@ -110,6 +120,7 @@ function spreadsheetXml(rows: AvailabilityRow[], info: ReportInfo): string {
     ]))
   }
 
+  // Przy pustym raporcie zakres i tak kończy się na wierszu nagłówków.
   const lastRow = Math.max(7, rows.length + 7)
 
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
@@ -130,6 +141,7 @@ function spreadsheetXml(rows: AvailabilityRow[], info: ReportInfo): string {
     `</worksheet>`
 }
 
+// Style: 0 – tekst, 1 – nagłówek (biały na niebieskim), 2 – liczba z trzema miejscami.
 function stylesXml(): string {
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
     `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
@@ -162,6 +174,7 @@ function crc32(bytes: Uint8Array): number {
   return (crc ^ 0xffffffff) >>> 0
 }
 
+// Sklejam fragmenty ZIP-a w jedną tablicę bajtów.
 function concatBytes(parts: Uint8Array[]): Uint8Array {
   const size = parts.reduce((sum, item) => sum + item.byteLength, 0)
   const output = new Uint8Array(size)
@@ -173,6 +186,7 @@ function concatBytes(parts: Uint8Array[]): Uint8Array {
   return output
 }
 
+// Zapisuję liczby w little-endian, jak wymaga format ZIP.
 function write16(view: DataView, offset: number, number: number): void {
   view.setUint16(offset, number, true)
 }
@@ -181,6 +195,7 @@ function write32(view: DataView, offset: number, number: number): void {
   view.setUint32(offset, number, true)
 }
 
+// Pakuję pliki do ZIP-a metodą stored, czyli bez kompresji.
 function zipStored(files: Record<string, string>): Uint8Array {
   const encoder = new TextEncoder()
   const localParts: Uint8Array[] = []
@@ -191,6 +206,7 @@ function zipStored(files: Record<string, string>): Uint8Array {
     const name = encoder.encode(filename)
     const content = encoder.encode(body)
     const checksum = crc32(content)
+    // Najpierw nagłówek lokalny, a zaraz za nim nazwa i treść pliku.
     const localHeader = new Uint8Array(30)
     const lv = new DataView(localHeader.buffer)
     write32(lv, 0, 0x04034b50)
@@ -206,6 +222,7 @@ function zipStored(files: Record<string, string>): Uint8Array {
     write16(lv, 28, 0)
     localParts.push(localHeader, name, content)
 
+    // Potem wpis katalogu centralnego z offsetem nagłówka lokalnego.
     const centralHeader = new Uint8Array(46)
     const cv = new DataView(centralHeader.buffer)
     write32(cv, 0, 0x02014b50)
@@ -229,6 +246,7 @@ function zipStored(files: Record<string, string>): Uint8Array {
     offset += 30 + name.byteLength + content.byteLength
   }
 
+  // Zamykam archiwum katalogiem centralnym i rekordem końcowym.
   const central = concatBytes(centralParts)
   const end = new Uint8Array(22)
   const view = new DataView(end.buffer)
@@ -244,6 +262,7 @@ function zipStored(files: Record<string, string>): Uint8Array {
   return concatBytes([...localParts, central, end])
 }
 
+// Składam minimalny pakiet XLSX: typy, relacje, skoroszyt, style i jeden arkusz.
 export function buildStockXlsxBytes(rows: AvailabilityRow[], info: ReportInfo): Uint8Array {
   checkNumbers(rows)
   const files: Record<string, string> = {
@@ -278,6 +297,7 @@ export function buildStockXlsxBytes(rows: AvailabilityRow[], info: ReportInfo): 
   return zipStored(files)
 }
 
+// Pobieram plik przez tymczasowy link i po chwili zwalniam URL.
 function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
@@ -289,6 +309,7 @@ function downloadBlob(blob: Blob, filename: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 5000)
 }
 
+// Do nazwy pliku biorę datę raportu; gdy nie da się jej odczytać, wstawiam "raport".
 function fileSuffix(info: ReportInfo): string {
   const normalizedDate = new Date(info.generatedAt)
   return Number.isNaN(normalizedDate.getTime())
@@ -296,6 +317,7 @@ function fileSuffix(info: ReportInfo): string {
     : normalizedDate.toISOString().slice(0, 10)
 }
 
+// Eksportuję XLSX; kopia bajtów daje Blobowi czysty ArrayBuffer.
 export function downloadStockXlsx(rows: AvailabilityRow[], info: ReportInfo): void {
   const bytes = buildStockXlsxBytes(rows, info)
   const copy = new Uint8Array(bytes.byteLength)
@@ -308,16 +330,19 @@ export function downloadStockXlsx(rows: AvailabilityRow[], info: ReportInfo): vo
   )
 }
 
+// Escapuję pole CSV: podwajam cudzysłowy i całość biorę w cudzysłów.
 function csvEscape(value: string): string {
   // Neutralizujemy CSV formula injection dla tekstów z katalogu.
   const safe = /^[\s]*[=+@\-\t\r]/.test(value) ? `'${value}` : value
   return `"${safe.replace(/"/g, '""')}"`
 }
 
+// W CSV daję przecinek dziesiętny, żeby polski Excel odczytał liczby.
 function csvNumber(value: number): string {
   return String(value).replace('.', ',')
 }
 
+// Eksportuję CSV ze średnikiem jako separatorem i BOM-em dla polskich znaków.
 export function downloadStockCsv(rows: AvailabilityRow[], info: ReportInfo): void {
   checkNumbers(rows)
   // Bez linii "sep=;": Excel ignoruje wtedy BOM i psuje polskie znaki.
@@ -341,6 +366,7 @@ export function downloadStockCsv(rows: AvailabilityRow[], info: ReportInfo): voi
   )
 }
 
+// Otwieram okno podglądu z tabelą i od razu wołam wydruk (stąd też Zapisz jako PDF).
 export function printStockReport(rows: AvailabilityRow[], info: ReportInfo): void {
   checkNumbers(rows)
   // Wywołanie bezpośrednio z click; przeglądarka może zablokować popup.
@@ -348,8 +374,10 @@ export function printStockReport(rows: AvailabilityRow[], info: ReportInfo): voi
   if (!preview) {
     throw new Error('Przeglądarka zablokowała okno wydruku. Zezwól na wyskakujące okna dla tej strony.')
   }
+  // Odcinam podgląd od okna aplikacji.
   preview.opener = null
 
+  // Buduję wiersze tabeli z ilościami sformatowanymi tak jak na ekranie.
   const body = rows.map(item => `<tr>${[
     item.warehouseCode,
     item.productCode,
@@ -360,6 +388,7 @@ export function printStockReport(rows: AvailabilityRow[], info: ReportInfo): voi
     formatReportQuantity(item.freeQuantity),
   ].map(text => `<td>${xmlEscape(text)}</td>`).join('')}</tr>`).join('')
 
+  // Składam stronę do druku: A4 poziomo, ilości wyrównane do prawej.
   const html = `<!doctype html><html lang="pl"><head><meta charset="utf-8"/>` +
     `<title>Raport dostępności magazynowej</title>` +
     `<style>` +
@@ -382,6 +411,7 @@ export function printStockReport(rows: AvailabilityRow[], info: ReportInfo): voi
     `<p class="actions">Aby uzyskać PDF, wybierz Drukuj → Zapisz jako PDF.</p>` +
     `</body></html>`
 
+  // Wpisuję gotowy HTML do okna podglądu.
   preview.document.open()
   preview.document.write(html)
   preview.document.close()

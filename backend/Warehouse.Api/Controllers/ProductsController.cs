@@ -8,6 +8,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Udostępniam CRUD kartoteki produktów.
 [ApiController]
 [Route("api/products")]
 public class ProductsController : ControllerBase
@@ -19,6 +20,7 @@ public class ProductsController : ControllerBase
         _service = service;
     }
 
+    // Zwracam stronę produktów według filtrów z query.
     [HttpGet]
     public async Task<ActionResult<PagedResult<ProductDto>>> GetPage(
         [FromQuery] ProductListQuery query,
@@ -33,6 +35,7 @@ public class ProductsController : ControllerBase
         }
         catch (OperationCanceledException)
         {
+            // Zwracam 499, gdy klient przerwał żądanie, a 503 przy innym anulowaniu.
             if (HttpContext.RequestAborted.IsCancellationRequested
                 || cancellationToken.IsCancellationRequested)
             {
@@ -43,6 +46,7 @@ public class ProductsController : ControllerBase
         }
     }
 
+    // Pobieram produkt po ID.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ProductDto>> GetById(
         int id,
@@ -59,6 +63,7 @@ public class ProductsController : ControllerBase
             : Ok(product);
     }
 
+    // Dodaję produkt do kartoteki.
     [Authorize(Roles = WarehouseRoles.CatalogEditors)]
     [HttpPost]
     public async Task<ActionResult<ProductDto>> Create(
@@ -74,6 +79,7 @@ public class ProductsController : ControllerBase
             product);
     }
 
+    // Aktualizuję dane produktu.
     [Authorize(Roles = WarehouseRoles.CatalogEditors)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<ProductDto>> Update(
@@ -92,6 +98,7 @@ public class ProductsController : ControllerBase
             : Ok(product);
     }
 
+    // Wyłączam produkt (soft delete), żeby nie gubić historii.
     [Authorize(Roles = WarehouseRoles.CatalogEditors)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(

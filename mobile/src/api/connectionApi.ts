@@ -15,6 +15,7 @@ export type ConnectionResult = {
   durationMs: number
 }
 
+// Sprawdzam połączenie z API, pobierając dokument OpenAPI i mierząc czas odpowiedzi.
 export async function checkApiConnection(
   signal?: AbortSignal,
 ): Promise<ConnectionResult> {

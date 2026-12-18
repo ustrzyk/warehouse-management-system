@@ -56,6 +56,7 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Formularz zakładania nowego przyjęcia: numer dokumentu, magazyn i opcjonalny dostawca.
 export default function GoodsReceiptCreateForm({
   token,
   onCreated,
@@ -80,12 +81,14 @@ export default function GoodsReceiptCreateForm({
   const [warehouseError, setWarehouseError] =
     useState('')
 
+  // Zmieniam ten licznik, żeby ponownie pobrać listę magazynów.
   const [loadAttempt, setLoadAttempt] =
     useState(0)
 
   const [isSaving, setIsSaving] =
     useState(false)
 
+  // Blokuję formularz, gdy nie wiem, czy zapis doszedł do serwera.
   const [saveUncertain, setSaveUncertain] =
     useState(false)
 
@@ -95,12 +98,14 @@ export default function GoodsReceiptCreateForm({
   const saveRef =
     useRef<AbortController | null>(null)
 
+  // Podczas zapisu ignoruję przycisk wstecz, żeby nie zgubić wyniku.
   useBackInterceptor(true, () => {
     if (!isSaving) {
       onCancel()
     }
   })
 
+  // Trzymam najnowszy callback w refie, żeby nie restartować pobierania magazynów.
   const invalidSessionRef =
     useRef(onSessionInvalid)
 
@@ -109,6 +114,7 @@ export default function GoodsReceiptCreateForm({
       onSessionInvalid
   }, [onSessionInvalid])
 
+  // Pobieram aktywne magazyny i anuluję żądanie przy zmianie tokenu lub odmontowaniu.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -126,6 +132,7 @@ export default function GoodsReceiptCreateForm({
 
         setWarehouses(result)
 
+        // Zostawiam wybór tylko wtedy, gdy ten magazyn nadal jest na liście.
         setWarehouseId(previous =>
           result.some(item => item.id === previous)
             ? previous
@@ -173,12 +180,14 @@ export default function GoodsReceiptCreateForm({
     }
   }, [token, loadAttempt])
 
+  // Przerywam niedokończony zapis, gdy formularz znika.
   useEffect(() => {
     return () => {
       saveRef.current?.abort()
     }
   }, [])
 
+  // Zeskanowany kod sprawdzam i wpisuję jako numer dokumentu wielkimi literami.
   function handleScan(scan: ScanResult) {
     setCameraOpen(false)
 
@@ -198,6 +207,7 @@ export default function GoodsReceiptCreateForm({
     setErrorMessage('')
   }
 
+  // Waliduję dane lokalnie, a potem jeden raz tworzę dokument na serwerze.
   async function handleSubmit() {
     if (
       saveRef.current ||
@@ -223,6 +233,7 @@ export default function GoodsReceiptCreateForm({
       return
     }
 
+    // Sprawdzam, czy wybrany magazyn wciąż jest na liście aktywnych.
     if (
       warehouseId === null ||
       !warehouses.some(warehouse =>
@@ -339,6 +350,7 @@ export default function GoodsReceiptCreateForm({
     }
   }
 
+  // Przycisk zapisu odblokowuję dopiero przy komplecie danych i bez trwających akcji.
   const canSubmit =
     !isSaving &&
     !saveUncertain &&
@@ -348,6 +360,7 @@ export default function GoodsReceiptCreateForm({
     warehouseId !== null &&
     Boolean(number.trim())
 
+  // Podpowiadam magazynierowi, którego kroku jeszcze brakuje.
   let submitHint = ''
 
   if (

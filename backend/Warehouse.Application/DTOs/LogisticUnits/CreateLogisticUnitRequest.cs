@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.LogisticUnits;
 
+// Dane, które przesyłam przy tworzeniu nowej palety.
 public class CreateLogisticUnitRequest
 {
     [Required]

@@ -4,6 +4,7 @@ using System.Text;
 
 namespace Warehouse.Application.Exceptions;
 
+// Rzucam, gdy kod jednostki miary już istnieje.
 public sealed class DuplicateUnitOfMeasureCodeException
     : Exception
 {

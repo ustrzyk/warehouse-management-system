@@ -3,6 +3,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Domain.Entities;
 
+// Wysyłka skompletowanego zamówienia: przewoźnik, numer śledzenia i status.
 public class Shipment
 {
     public int Id { get; set; }
@@ -29,6 +30,7 @@ public class Shipment
 
     public string? ShippedByUserId { get; set; }
 
+    // Rewizja i RowVersion służą mi do wykrywania równoległych zmian wysyłki.
     public int Revision { get; set; }
 
     public byte[] RowVersion { get; set; }

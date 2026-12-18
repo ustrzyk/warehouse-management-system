@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.DTOs.Picking;
 
+// Wykonane pobranie wraz z migawką kodów palety, produktu i lokalizacji.
 public record PickingOperationDto(
     int Id,
     Guid RequestId,

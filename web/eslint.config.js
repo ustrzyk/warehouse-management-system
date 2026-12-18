@@ -5,6 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
+// Lintuję tylko pliki TS/TSX, z regułami dla hooków Reacta i odświeżania Vite.
 export default defineConfig([
   globalIgnores(['dist']),
   {

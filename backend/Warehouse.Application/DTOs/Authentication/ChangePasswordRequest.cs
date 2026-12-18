@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.Authentication;
 
+// Dane, które przesyłam przy zmianie własnego hasła.
 public sealed class ChangePasswordRequest
 {
     [Required]

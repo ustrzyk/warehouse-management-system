@@ -12,12 +12,14 @@ using Xunit;
 
 namespace Warehouse.Tests.Integration;
 
+// Testuję repozytorium palet (zapis, unikalność, RowVersion, raport ruchów) na SQL Serverze.
 [Trait("Category", "SqlServer")]
 public class SqlServerLogisticUnitRepositoryTests
 {
     private static readonly CancellationToken Cancellation =
         CancellationToken.None;
 
+    // Sprawdzam raport przemieszczeń palety: filtry, sortowanie i stronicowanie.
     [Fact]
     public async Task MovementReport_FiltersAndReturnsHistory()
     {
@@ -73,6 +75,7 @@ public class SqlServerLogisticUnitRepositoryTests
 
             await context.SaveChangesAsync(Cancellation);
 
+            // Przygotowuję trzy ruchy co godzinę, żeby sprawdzić zakres dat i sortowanie.
             var now = new DateTime(
                 2026, 12, 3,
                 12, 0, 0,
@@ -121,6 +124,7 @@ public class SqlServerLogisticUnitRepositoryTests
             var repository =
                 new LogisticUnitRepository(context);
 
+            // Granica „do” jest wyłączna, więc trzeci ruch odpada i zostają dwa.
             var query =
                 new LogisticUnitMovementReportQuery
                 {
@@ -164,6 +168,7 @@ public class SqlServerLogisticUnitRepositoryTests
                 first.Id,
                 Assert.Single(secondPage.Items).Id);
 
+            // Na koniec filtruję po nieistniejącej palecie i oczekuję pustego wyniku.
             query.LogisticUnitId = unit.Id + 1;
             query.Page = 1;
 
@@ -408,6 +413,7 @@ public class SqlServerLogisticUnitRepositoryTests
 
     // ---------- Helpers ----------
 
+    // Buduję nową paletę w statusie Created, bez lokalizacji.
     private static LogisticUnit NewUnit(string code)
     {
         return new LogisticUnit
@@ -419,11 +425,13 @@ public class SqlServerLogisticUnitRepositoryTests
         };
     }
 
+    // Generuję unikalny kod palety, żeby testy nie kolidowały ze sobą.
     private static string NewCode()
     {
         return "LE-IT-" + Guid.NewGuid().ToString("N");
     }
 
+    // Odpalam test na świeżej bazie LocalDB z migracjami i sprzątam ją w finally.
     private static async Task RunWithTemporaryDatabaseAsync(
         Func<DbContextOptions<WarehouseDbContext>, Task> test)
     {

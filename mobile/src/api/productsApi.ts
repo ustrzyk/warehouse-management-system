@@ -10,6 +10,7 @@ import type {
   ProductListQuery,
 } from '../types/products'
 
+// Pobieram stronę produktów z wyszukiwaniem, sortowaniem i filtrami.
 export async function getProducts(
   token: string,
   query: ProductListQuery = {},
@@ -35,6 +36,7 @@ export async function getProducts(
     )
   }
 
+  // Filtry po kategorii i jednostce przepuszczam tylko jako poprawne id.
   if (
     query.productCategoryId !== undefined &&
     (
@@ -107,6 +109,7 @@ export async function getProducts(
   )
 }
 
+// Pobieram jeden produkt po id.
 export async function getProduct(
   token: string,
   id: number,

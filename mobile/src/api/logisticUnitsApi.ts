@@ -25,6 +25,7 @@ import type {
   LogisticUnitMovement,
 } from '../types/logisticUnitMovements'
 
+// Pobieram stronę palet, opcjonalnie filtrując po wpisanym tekście.
 export async function getLogisticUnits(
   token: string,
   query: LogisticUnitListQuery = {},
@@ -69,6 +70,7 @@ export async function getLogisticUnits(
   )
 }
 
+// Pobieram jedną paletę po id.
 export async function getLogisticUnit(
   token: string,
   id: number,
@@ -90,6 +92,7 @@ export async function getLogisticUnit(
   )
 }
 
+// Pobieram zawartość palety, czyli produkty i ilości na niej.
 export async function getLogisticUnitItems(
   token: string,
   id: number,
@@ -111,6 +114,7 @@ export async function getLogisticUnitItems(
   )
 }
 
+// Równolegle pobieram dane palety i jej pozycje do ekranu szczegółów.
 export async function getLogisticUnitDetails(
   token: string,
   id: number,
@@ -127,6 +131,7 @@ export async function getLogisticUnitDetails(
   }
 }
 
+// Szukam palet po zeskanowanym kodzie; zostawiam tylko dokładne dopasowania.
 export async function findLogisticUnitsByCode(
   token: string,
   value: string,
@@ -142,6 +147,7 @@ export async function findLogisticUnitsByCode(
     )
   }
 
+  // Przeglądam wszystkie strony, bo wyszukiwarka zwraca też trafienia częściowe.
   return collectPagedResults(
     (page, pageSize) =>
       getLogisticUnits(
@@ -163,6 +169,7 @@ export async function findLogisticUnitsByCode(
   )
 }
 
+// Odkładam paletę na lokalizację i sprawdzam, czy dostała status Stored.
 export async function storeLogisticUnit(
   token: string,
   unitId: number,
@@ -221,6 +228,7 @@ export async function storeLogisticUnit(
   return unit
 }
 
+// Przenoszę paletę na inną lokalizację, opcjonalnie z krótką notatką.
 export async function moveLogisticUnit(
   token: string,
   unitId: number,
@@ -275,6 +283,7 @@ export async function moveLogisticUnit(
       },
     )
 
+  // Sprawdzam, czy ruch dotyczy tej palety i celu, a źródło różni się od celu.
   if (
     !movement ||
     !Number.isInteger(movement.id) ||

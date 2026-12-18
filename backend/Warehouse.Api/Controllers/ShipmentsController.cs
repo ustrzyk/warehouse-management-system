@@ -9,6 +9,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Obsługuję wysyłki: podgląd, tworzenie i wydanie z magazynu.
 [ApiController]
 [Route("api/shipments")]
 public class ShipmentsController : ControllerBase
@@ -20,6 +21,7 @@ public class ShipmentsController : ControllerBase
         _service = service;
     }
 
+    // Zwracam stronicowaną listę wysyłek.
     [HttpGet]
     public async Task<ActionResult<PagedResult<ShipmentDto>>>
         GetPage(
@@ -32,6 +34,7 @@ public class ShipmentsController : ControllerBase
         return Ok(result);
     }
 
+    // Pobieram wysyłkę po ID.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ShipmentDto>> GetById(
         int id,
@@ -48,6 +51,7 @@ public class ShipmentsController : ControllerBase
             : Ok(shipment);
     }
 
+    // Szukam wysyłki powiązanej ze zleceniem magazynowym.
     [HttpGet("by-order/{orderId:int}")]
     public async Task<ActionResult<ShipmentDto>> GetByOrderId(
         int orderId,
@@ -64,6 +68,7 @@ public class ShipmentsController : ControllerBase
             : Ok(shipment);
     }
 
+    // Tworzę wysyłkę; uprawnienia mają tylko admin i kierownik.
     [Authorize(
         Roles = WarehouseRoles.Administrator + "," +
                 WarehouseRoles.Manager)]
@@ -89,6 +94,7 @@ public class ShipmentsController : ControllerBase
             shipment);
     }
 
+    // Oznaczam wysyłkę jako wydaną i zapisuję, kto to zrobił.
     [Authorize(
         Roles = WarehouseRoles.Administrator + "," +
                 WarehouseRoles.Manager)]

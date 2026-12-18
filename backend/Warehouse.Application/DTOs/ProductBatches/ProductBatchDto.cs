@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.DTOs.ProductBatches;
 
+// Partia w postaci zwracanej do klienta, z kodem i nazwą produktu.
 public record ProductBatchDto(
     int Id,
     int ProductId,

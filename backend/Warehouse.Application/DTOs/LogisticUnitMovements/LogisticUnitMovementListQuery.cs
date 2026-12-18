@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.LogisticUnitMovements;
 
+// Stronicowanie listy przesunięć jednej palety.
 public class LogisticUnitMovementListQuery
 {
     [Range(1, 100000)]

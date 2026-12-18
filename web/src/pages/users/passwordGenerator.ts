@@ -1,3 +1,4 @@
+// Pomijam znaki łatwe do pomylenia (I, l, O, 0, 1), żeby hasło dało się przepisać.
 const uppercase = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 const lowercase = 'abcdefghijkmnopqrstuvwxyz'
 const digits = '23456789'
@@ -6,6 +7,8 @@ const special = '!@#$%&*+-_?'
 const allCharacters =
   uppercase + lowercase + digits + special
 
+// Losuję indeks przez crypto.getRandomValues i odrzucam końcówkę zakresu,
+// żeby modulo nie faworyzowało części znaków.
 function randomIndex(max: number): number {
   const values = new Uint32Array(1)
 
@@ -25,6 +28,7 @@ function randomCharacter(
   return characters[randomIndex(characters.length)]
 }
 
+// Generuję hasło tymczasowe po stronie przeglądarki (domyślnie 20 znaków, zakres 12–128).
 export function generateTemporaryPassword(
   length = 20,
 ): string {
@@ -38,6 +42,7 @@ export function generateTemporaryPassword(
     )
   }
 
+  // Gwarantuję co najmniej jedną wielką literę, małą literę, cyfrę i znak specjalny.
   const characters = [
     randomCharacter(uppercase),
     randomCharacter(lowercase),
@@ -51,6 +56,7 @@ export function generateTemporaryPassword(
     )
   }
 
+  // Tasuję znaki (Fisher–Yates), żeby wymagane klasy nie stały zawsze na początku.
   for (
     let index = characters.length - 1;
     index > 0;

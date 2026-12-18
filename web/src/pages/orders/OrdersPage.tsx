@@ -12,6 +12,7 @@ import { getUserFacingErrorMessage,
 } from '../shared/goodsReceiptsApi'
 import '../receipts/GoodsReceiptsPage.css'
 
+// Nagłówek zamówienia magazynowego w postaci zwracanej przez API.
 export type Order = {
   id: number
   number: string
@@ -35,6 +36,7 @@ type Props = {
 
 const PAGE_SIZE = 8
 
+// Lista zamówień z wyszukiwaniem, filtrami magazynu i statusu oraz paginacją po stronie API.
 export default function OrdersPage({
   token,
   canManageOrders,
@@ -50,6 +52,7 @@ export default function OrdersPage({
   const [warehouseError, setWarehouseError] =
     useState<string | null>(null)
 
+  // Trzymam osobno wpisywany tekst i zatwierdzoną frazę, żeby nie pytać API przy każdym znaku.
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [filterStatus, setFilterStatus] = useState('all')
@@ -102,6 +105,7 @@ export default function OrdersPage({
       setError(null)
       setData(null)
 
+      // Składam query string tylko z aktywnych filtrów.
       const params = new URLSearchParams({
         Page: String(page),
         PageSize: String(PAGE_SIZE),
@@ -154,6 +158,7 @@ export default function OrdersPage({
 
         if (controller.signal.aborted) return
 
+        // Gdy strona wyszła poza zakres (np. po zmianie filtrów), cofam się na ostatnią.
         const lastPage = Math.max(
           1,
           Math.ceil(result.totalCount / PAGE_SIZE),
@@ -194,6 +199,7 @@ export default function OrdersPage({
     setReload(current => current + 1)
   }
 
+  // Czyszczę wszystkie filtry i wracam na pierwszą stronę.
   function resetFilters() {
     setSearchInput('')
     setSearch('')
@@ -202,6 +208,7 @@ export default function OrdersPage({
     setPage(1)
   }
 
+  // Zatwierdzam frazę wyszukiwania i zaczynam od pierwszej strony.
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearch(searchInput.trim())

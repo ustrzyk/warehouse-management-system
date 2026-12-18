@@ -2,6 +2,7 @@
 
 namespace Warehouse.Domain.Entities;
 
+// Wpis historii palety; kody lokalizacji i dokumentów zapisuję jako migawkę z chwili zdarzenia.
 public class LogisticUnitEvent
 {
     public int Id { get; set; }

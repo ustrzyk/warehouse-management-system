@@ -6,8 +6,10 @@ using Warehouse.Application.Services;
 
 namespace Warehouse.Tests.Services;
 
+// Testy raportu wydajności pracowników kompletacji.
 public sealed class PickingWorkerReportTests
 {
+    // Sprawdzam, że serwis przekazuje stronicowane statystyki pracownika bez zapisu do bazy.
     [Fact]
     public async Task GetWorkerReport_ReturnsPagedStatistics()
     {
@@ -24,6 +26,7 @@ public sealed class PickingWorkerReportTests
 
         var timestamp = DateTime.UtcNow;
 
+        // Przygotowuję jednego pracownika: 15 operacji, 3 zamówienia, 7 produktów.
         IReadOnlyList<PickingWorkerReportItemDto> items =
             new List<PickingWorkerReportItemDto>
             {
@@ -65,12 +68,14 @@ public sealed class PickingWorkerReportTests
                 It.IsAny<CancellationToken>()),
             Times.Once);
 
+        // Raport tylko czyta dane, więc nic nie powinno być zapisywane.
         repository.Verify(
             x => x.SaveChangesAsync(
                 It.IsAny<CancellationToken>()),
             Times.Never);
     }
 
+    // Upewniam się, że przy braku danych dostaję pusty raport z zerową liczbą wyników.
     [Fact]
     public async Task GetWorkerReport_NoData_ReturnsEmptyResult()
     {

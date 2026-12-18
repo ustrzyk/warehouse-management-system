@@ -7,10 +7,12 @@ export default defineConfig({
     server: {
         port: 5173,
         strictPort: true,
+        // Przekierowuję wywołania /api na lokalne API, żeby ominąć CORS w trybie dev.
         proxy: {
             '/api': {
                 target: 'https://localhost:7163',
                 changeOrigin: true,
+                // Akceptuję lokalny certyfikat deweloperski HTTPS bez weryfikacji.
                 secure: false,
             },
         },

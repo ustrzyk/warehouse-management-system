@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.LogisticUnits;
 
+// Wyszukiwanie i stronicowanie listy palet.
 public class LogisticUnitListQuery
 {
     [StringLength(100)]

@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Domain.Entities;
 
+// Magazyn fizyczny, podzielony na strefy.
 public class Warehouse
 {
     public int Id { get; set; }

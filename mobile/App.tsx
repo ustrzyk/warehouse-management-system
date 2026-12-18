@@ -34,6 +34,7 @@ type AuthenticatedScreenProps = {
   onSessionInvalid: () => Promise<void>
 }
 
+// Ekran po zalogowaniu: nawigator magazynu i ewentualna zmiana hasła.
 function AuthenticatedScreen({
   session,
   onLogout,
@@ -45,9 +46,11 @@ function AuthenticatedScreen({
     setShowChangePassword,
   ] = useState(false)
 
+  // Gdy backend wymusza zmianę hasła, nie puszczam użytkownika dalej.
   const passwordChangeRequired =
     session.user.mustChangePassword
 
+  // Zamykam ekran zmiany hasła tylko wtedy, gdy zmiana nie jest obowiązkowa.
   const closeChangePassword = useCallback(() => {
     if (!passwordChangeRequired) {
       setShowChangePassword(false)
@@ -100,6 +103,7 @@ function AuthenticatedScreen({
   )
 }
 
+// Główny komponent: na podstawie stanu sesji wybieram, który ekran pokazać.
 export default function App() {
   const {
     state,
@@ -117,6 +121,7 @@ export default function App() {
       case 'loading':
         return <SessionLoadingScreen />
 
+      // Przy błędzie ponawiam akcję, która padła: wylogowanie albo odtworzenie sesji.
       case 'error':
         return (
           <SessionLoadingScreen

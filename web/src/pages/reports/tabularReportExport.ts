@@ -3,6 +3,7 @@
 
 export type ReportCell = string | number | null
 
+// Komplet danych jednego zestawienia, wspólny dla XLSX, CSV i wydruku.
 export type TabularReport = {
   title: string
   filenamePrefix: string
@@ -12,6 +13,7 @@ export type TabularReport = {
   rows: ReportCell[][]
 }
 
+// Escapuję tekst do XML/HTML i wycinam znaki sterujące, których XML 1.0 nie przyjmuje.
 function xmlEscape(text: string): string {
   return text
     // eslint-disable-next-line no-control-regex -- Znaki niepoprawne w XML 1.0.
@@ -27,6 +29,7 @@ function safeText(value: ReportCell): string {
   return value == null ? '' : String(value)
 }
 
+// Zamieniam indeks kolumny (od zera) na literę jak w Excelu: A, B, ..., Z, AA, AB...
 function columnName(index: number): string {
   let value = index + 1
   let result = ''
@@ -38,6 +41,7 @@ function columnName(index: number): string {
   return result
 }
 
+// Liczby zapisuję jako wartości, a tekst jako inlineStr, żeby Excel niczego nie przeliczał.
 function cellXml(col: number, row: number, value: ReportCell, style = 0): string {
   const ref = `${columnName(col)}${row}`
   if (typeof value === 'number') {
@@ -49,15 +53,18 @@ function cellXml(col: number, row: number, value: ReportCell, style = 0): string
   return `<c r="${ref}" t="inlineStr" s="${style}"><is><t xml:space="preserve">${xmlEscape(safeText(value))}</t></is></c>`
 }
 
+// Składam jeden wiersz arkusza; nagłówek dostaje styl z pogrubieniem i tłem.
 function rowXml(index: number, cells: ReportCell[], header = false): string {
   return `<row r="${index}">${cells.map((value, i) =>
     cellXml(i, index, value, header ? 1 : 0),
   ).join('')}</row>`
 }
 
+// Buduję arkusz: metadane na górze, pod nimi zamrożony nagłówek z autofiltrem i dane.
 function sheetXml(report: TabularReport): string {
   const meta = [report.title, `Wygenerowano: ${report.generatedAt}`,
     ...report.subtitle, `Liczba pozycji: ${report.rows.length}`]
+  // Zostawiam jeden pusty wiersz między metadanymi a nagłówkiem tabeli.
   const headerRow = meta.length + 2
   const lines = meta.map((text, i) => rowXml(i + 1, [text]))
   lines.push(rowXml(headerRow, report.columns, true))
@@ -78,6 +85,7 @@ function sheetXml(report: TabularReport): string {
     `</worksheet>`
 }
 
+// Minimalne style: 0 – zwykły tekst, 1 – nagłówek (biały na niebieskim), 2 – liczba.
 function stylesXml(): string {
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
     `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
@@ -96,6 +104,7 @@ function stylesXml(): string {
     `</styleSheet>`
 }
 
+// Liczę CRC32 wymagane w nagłówkach ZIP-a; wersja bitowa, bez tablicy.
 function crc32(bytes: Uint8Array): number {
   let value = 0xffffffff
   for (const byte of bytes) {
@@ -107,6 +116,7 @@ function crc32(bytes: Uint8Array): number {
   return (value ^ 0xffffffff) >>> 0
 }
 
+// Sklejam kilka tablic bajtów w jedną.
 function concatBytes(parts: Uint8Array[]): Uint8Array {
   const result = new Uint8Array(parts.reduce((sum, item) => sum + item.byteLength, 0))
   let offset = 0
@@ -117,6 +127,7 @@ function concatBytes(parts: Uint8Array[]): Uint8Array {
   return result
 }
 
+// Zapisuję liczby w little-endian, tak jak wymaga format ZIP.
 function put16(view: DataView, index: number, value: number): void {
   view.setUint16(index, value, true)
 }
@@ -125,6 +136,7 @@ function put32(view: DataView, index: number, value: number): void {
   view.setUint32(index, value, true)
 }
 
+// Pakuję pliki do ZIP-a bez kompresji (stored) – XLSX to zwykły ZIP z plikami XML.
 function zipStored(files: Record<string, string>): Uint8Array {
   const encoder = new TextEncoder()
   const local: Uint8Array[] = []
@@ -134,6 +146,7 @@ function zipStored(files: Record<string, string>): Uint8Array {
     const name = encoder.encode(filename)
     const body = encoder.encode(source)
     const checksum = crc32(body)
+    // Nagłówek lokalny: nazwy w UTF-8 (0x0800), stała data 1980-01-01, bez kompresji.
     const localHead = new Uint8Array(30)
     const l = new DataView(localHead.buffer)
     put32(l, 0, 0x04034b50)
@@ -149,6 +162,7 @@ function zipStored(files: Record<string, string>): Uint8Array {
     put16(l, 28, 0)
     local.push(localHead, name, body)
 
+    // Wpis katalogu centralnego wskazuje offset nagłówka lokalnego tego pliku.
     const centralHead = new Uint8Array(46)
     const c = new DataView(centralHead.buffer)
     put32(c, 0, 0x02014b50)
@@ -171,6 +185,7 @@ function zipStored(files: Record<string, string>): Uint8Array {
     central.push(centralHead, name)
     offset += 30 + name.byteLength + body.byteLength
   }
+  // Na końcu dokładam katalog centralny i rekord zamykający archiwum.
   const directory = concatBytes(central)
   const ending = new Uint8Array(22)
   const e = new DataView(ending.buffer)
@@ -183,7 +198,9 @@ function zipStored(files: Record<string, string>): Uint8Array {
   return concatBytes([...local, directory, ending])
 }
 
+// Buduję XLSX ręcznie jako zestaw XML-i w ZIP-ie, bez zewnętrznej biblioteki.
 function buildXlsx(report: TabularReport): Uint8Array {
+  // Pilnuję, żeby każdy wiersz miał dokładnie tyle komórek, ile jest kolumn.
   if (!report.columns.length || report.rows.some(row => row.length !== report.columns.length)) {
     throw new Error('Kolumny raportu są niespójne.')
   }
@@ -218,6 +235,7 @@ function buildXlsx(report: TabularReport): Uint8Array {
   })
 }
 
+// Pobieram plik przez tymczasowy link; URL zwalniam z opóźnieniem, żeby pobieranie ruszyło.
 function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
@@ -229,11 +247,13 @@ function downloadBlob(blob: Blob, filename: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 5000)
 }
 
+// Nazwa pliku to prefiks raportu i data wygenerowania (RRRR-MM-DD).
 function filename(report: TabularReport, extension: string): string {
   const date = report.generatedAt.slice(0, 10)
   return `${report.filenamePrefix}_${date}.${extension}`
 }
 
+// Eksportuję XLSX; bajty kopiuję do nowej tablicy, żeby Blob dostał czysty ArrayBuffer.
 export function downloadTabularXlsx(report: TabularReport): void {
   const bytes = buildXlsx(report)
   const copy = new Uint8Array(bytes.byteLength)
@@ -243,6 +263,8 @@ export function downloadTabularXlsx(report: TabularReport): void {
   }), filename(report, 'xlsx'))
 }
 
+// Escapuję pole CSV. Tekst zaczynający się od =, +, @ lub - poprzedzam apostrofem,
+// żeby Excel nie potraktował go jako formuły.
 function csvEscape(value: ReportCell): string {
   const source = safeText(value)
   const safe = typeof value !== 'number' && /^[\s]*[=+@\-\t\r]/.test(source)
@@ -250,6 +272,7 @@ function csvEscape(value: ReportCell): string {
   return `"${safe.replace(/"/g, '""')}"`
 }
 
+// Eksportuję CSV ze średnikiem i BOM-em, żeby Excel poprawnie pokazał polskie znaki.
 export function downloadTabularCsv(report: TabularReport): void {
   // Bez linii "sep=;": Excel ignoruje wtedy BOM i psuje polskie znaki.
   const contents = [report.columns.map(csvEscape).join(';'),
@@ -259,15 +282,19 @@ export function downloadTabularCsv(report: TabularReport): void {
   }), filename(report, 'csv'))
 }
 
+// Otwieram osobne okno z prostą tabelą HTML i wołam wydruk – stamtąd można też zapisać PDF.
 export function printTabularReport(report: TabularReport): void {
   const preview = window.open('', '_blank', 'width=1100,height=740')
   if (!preview) {
     throw new Error('Przeglądarka zablokowała okno wydruku. Zezwól na wyskakujące okna.')
   }
+  // Odcinam okno podglądu od strony, z której je otworzyłem.
   preview.opener = null
+  // Escapuję każdą komórkę, bo dane z bazy trafiają wprost do HTML-a.
   const rows = report.rows.map(row =>
     `<tr>${row.map(cell => `<td>${xmlEscape(safeText(cell))}</td>`).join('')}</tr>`,
   ).join('')
+  // Składam dokument do druku: A4 poziomo, nagłówek tabeli powtarzany na każdej stronie.
   const html = `<!doctype html><html lang="pl"><head><meta charset="utf-8"/>` +
     `<title>${xmlEscape(report.title)}</title>` +
     `<style>@page{size:A4 landscape;margin:12mm}` +
@@ -286,6 +313,7 @@ export function printTabularReport(report: TabularReport): void {
     `<tbody>${rows}</tbody></table>` +
     `<p class="tip">Aby uzyskać PDF: Drukuj → Zapisz jako PDF.</p>` +
     `</body></html>`
+  // Wpisuję HTML do okna i drukuję z opóźnieniem, żeby tabela zdążyła się wyrenderować.
   preview.document.open()
   preview.document.write(html)
   preview.document.close()

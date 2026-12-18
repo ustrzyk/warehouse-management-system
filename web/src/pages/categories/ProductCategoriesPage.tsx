@@ -21,12 +21,14 @@ type Props = {
 
 const PAGE_SIZE = 8
 
+// Pokazuję listę kategorii z wyszukiwaniem, filtrem statusu i stronicowaniem.
 export default function ProductCategoriesPage({
   token,
   canEditCategories,
   onUnauthorized,
 }: Props) {
   const location = useLocation()
+  // Odbieram komunikat przekazany przez nawigację, np. po zapisaniu kategorii.
   const routeNotice = (
     location.state as { notice?: string } | null
   )?.notice
@@ -43,12 +45,14 @@ export default function ProductCategoriesPage({
   const [actionError, setActionError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
+  // Pilnuję, żeby naraz szła tylko jedna zmiana statusu.
   const mutationInProgress = useRef(false)
 
   function refresh() {
     setReload(value => value + 1)
   }
 
+  // Pobieram stronę kategorii przy zmianie frazy, statusu, strony lub odświeżeniu.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -99,6 +103,7 @@ export default function ProductCategoriesPage({
           Math.ceil(result.totalCount / PAGE_SIZE),
         )
 
+        // Jeśli bieżąca strona przestała istnieć, przechodzę na ostatnią dostępną.
         if (page > lastPage) {
           setPage(lastPage)
           return
@@ -120,6 +125,7 @@ export default function ProductCategoriesPage({
     return () => controller.abort()
   }, [token, page, search, status, reload, onUnauthorized])
 
+  // Zapisuję wpisaną frazę jako aktywny filtr i wracam na pierwszą stronę.
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearch(searchInput.trim())
@@ -133,6 +139,7 @@ export default function ProductCategoriesPage({
     setPage(1)
   }
 
+  // Przełączam status kategorii; o potwierdzenie pytam tylko przy dezaktywacji.
   async function toggleActive(category: Category) {
     if (!canEditCategories || mutationInProgress.current) return
 
@@ -162,6 +169,7 @@ export default function ProductCategoriesPage({
           },
         )
       } else {
+        // API nie ma osobnej aktywacji, więc pobieram kategorię i wysyłam ją z isActive.
         const detailResponse = await fetch(
           `/api/product-categories/${category.id}`,
           {
@@ -229,6 +237,7 @@ export default function ProductCategoriesPage({
           : getUserFacingErrorMessage(err, 'Nie udało się zmienić statusu kategorii.'),
       )
     } finally {
+      // Zawsze odświeżam listę, bo przy błędzie stan na serwerze mógł się zmienić.
       mutationInProgress.current = false
       setBusyId(null)
       refresh()

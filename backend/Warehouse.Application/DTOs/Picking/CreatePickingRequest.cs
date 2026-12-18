@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.Picking;
 
+// Pobranie z palety na pozycję zamówienia; RequestId chroni przed podwójnym wysłaniem.
 public class CreatePickingRequest
 {
     [Required]

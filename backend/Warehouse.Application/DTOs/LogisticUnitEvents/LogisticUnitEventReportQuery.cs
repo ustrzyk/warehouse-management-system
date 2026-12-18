@@ -2,6 +2,7 @@
 
 namespace Warehouse.Application.DTOs.LogisticUnitEvents;
 
+// Rozszerzam filtry historii o konkretną paletę i wyszukiwanie do raportu.
 public class LogisticUnitEventReportQuery
     : LogisticUnitEventListQuery
 {

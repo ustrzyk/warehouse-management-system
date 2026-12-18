@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.DTOs.WarehouseZones;
 
+// Strefa zwracana razem z kodem magazynu.
 public record WarehouseZoneDto(
     int Id,
     int WarehouseId,

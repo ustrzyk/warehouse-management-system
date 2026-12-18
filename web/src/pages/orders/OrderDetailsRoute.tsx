@@ -10,6 +10,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Trasa szczegółów zamówienia: sprawdzam id z URL i pokazuję komunikat przekazany w state.
 export default function OrderDetailsRoute({
   token,
   canManageOrders,
@@ -20,6 +21,7 @@ export default function OrderDetailsRoute({
   const navigate = useNavigate()
   const location = useLocation()
 
+  // Przyjmuję tylko dodatnie liczby całkowite zapisane samymi cyframi.
   const orderId = Number(id)
   const validId =
     typeof id === 'string' &&
@@ -27,6 +29,7 @@ export default function OrderDetailsRoute({
     Number.isSafeInteger(orderId) &&
     orderId > 0
 
+  // Odczytuję komunikat zostawiony przez poprzedni ekran (np. po utworzeniu zamówienia).
   const notice = (
     location.state as { notice?: string } | null
   )?.notice

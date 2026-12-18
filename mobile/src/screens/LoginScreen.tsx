@@ -34,6 +34,7 @@ type Props = {
   initialEmail?: string
 }
 
+// Logowanie e-mailem i hasłem; notice pokazuję np. po wygaśnięciu sesji.
 export default function LoginScreen({
   onLogin,
   notice,
@@ -56,15 +57,18 @@ export default function LoginScreen({
   const [showDiagnostics, setShowDiagnostics] =
     useState(false)
 
+  // Pamiętam trwające żądanie logowania, żeby zablokować podwójne wysłanie.
   const requestRef =
     useRef<AbortController | null>(null)
 
+  // Przerywam logowanie, jeśli użytkownik opuści ekran.
   useEffect(() => {
     return () => {
       requestRef.current?.abort()
     }
   }, [])
 
+  // Hasło dostaję w parametrze, bo przy Enter biorę je prosto z pola, nie ze stanu.
   async function handleLogin(
     passwordValue: string,
   ) {
@@ -75,6 +79,7 @@ export default function LoginScreen({
     setErrorMessage('')
     setNoticeMessage('')
 
+    // Sprawdzam podstawową poprawność e-maila i hasła przed wysłaniem.
     const normalizedEmail = email.trim()
 
     if (
@@ -111,6 +116,7 @@ export default function LoginScreen({
         return
       }
 
+      // Po udanym logowaniu czyszczę hasło i przekazuję sesję wyżej.
       setPassword('')
       setShowPassword(false)
 
@@ -120,6 +126,7 @@ export default function LoginScreen({
         return
       }
 
+      // Dobieram komunikat do statusu błędu, nie zdradzając szczegółów przy 401.
       if (error instanceof ApiError) {
         if (error.status === 401) {
           setErrorMessage(

@@ -2,6 +2,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Domain.Entities;
 
+// Wpis audytu bezpieczeństwa: kto, komu i co zmienił na koncie użytkownika.
 public sealed class UserAuditEvent
 {
     public long Id { get; set; }
@@ -24,6 +25,7 @@ public sealed class UserAuditEvent
     public string TargetUserFullName { get; set; }
         = string.Empty;
 
+    // Wartość przed i po zmianie, np. stara i nowa rola.
     public string? PreviousValue { get; set; }
 
     public string? NewValue { get; set; }

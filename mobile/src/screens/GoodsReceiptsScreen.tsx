@@ -70,10 +70,12 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Parametry listy plus flaga, czy przy dokładnym trafieniu od razu otworzyć dokument.
 type ListQuery = GoodsReceiptListQuery & {
   openExactMatch?: boolean
 }
 
+// Widoki ekranu przyjęć — przełączam się między nimi jak w prostej maszynie stanów.
 type ReceiptView =
   | { status: 'loading'; receiptId?: number }
   | { status: 'list' }
@@ -96,8 +98,10 @@ type ReceiptView =
       receiptId?: number
     }
 
+// Filtry statusu; undefined oznacza u mnie „wszystkie”.
 const statusFilters = [undefined, 'Draft', 'Received'] as const
 
+// Ekran przyjęć towaru: lista, wyszukiwanie, szczegóły, dodawanie pozycji i zatwierdzanie.
 export default function GoodsReceiptsScreen({
   token,
   onSessionInvalid,
@@ -114,12 +118,14 @@ export default function GoodsReceiptsScreen({
     status: 'loading',
   })
 
+  // Trzymam aktualny callback w refie, żeby nie restartować ładowania po jego zmianie.
   const invalidSessionRef = useRef(onSessionInvalid)
 
   useEffect(() => {
     invalidSessionRef.current = onSessionInvalid
   }, [onSessionInvalid])
 
+  // W stanie ładowania pobieram szczegóły przyjęcia albo stronę listy; przerywam przy zmianie.
   useEffect(() => {
     if (view.status !== 'loading') {
       return
@@ -157,6 +163,7 @@ export default function GoodsReceiptsScreen({
 
         setResult(page)
 
+        // Gdy szukany numer pasuje dokładnie do jednego przyjęcia, od razu je otwieram.
         if (
           openExactMatch &&
           page.totalCount === 1 &&

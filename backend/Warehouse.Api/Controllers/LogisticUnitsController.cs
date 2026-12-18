@@ -12,6 +12,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Zarządzam jednostkami logistycznymi: tworzenie, odkładanie, przesunięcia i historia.
 [ApiController]
 [Route("api/logistic-units")]
 public class LogisticUnitsController : ControllerBase
@@ -24,6 +25,7 @@ public class LogisticUnitsController : ControllerBase
         _service = service;
     }
 
+    // Zwracam stronicowaną listę jednostek.
     [HttpGet]
     public async Task<ActionResult<PagedResult<LogisticUnitDto>>> GetPage(
         [FromQuery] LogisticUnitListQuery query,
@@ -35,6 +37,7 @@ public class LogisticUnitsController : ControllerBase
         return Ok(result);
     }
 
+    // Pobieram jednostkę po ID.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<LogisticUnitDto>> GetById(
         int id,
@@ -51,6 +54,7 @@ public class LogisticUnitsController : ControllerBase
             : Ok(unit);
     }
 
+    // Tworzę nową jednostkę i zapisuję, kto ją założył.
     [Authorize(Roles = WarehouseRoles.LogisticsOperators)]
     [HttpPost]
     public async Task<ActionResult<LogisticUnitDto>> Create(
@@ -71,6 +75,7 @@ public class LogisticUnitsController : ControllerBase
             unit);
     }
 
+    // Odkładam jednostkę na lokalizację magazynową.
     [Authorize(Roles = WarehouseRoles.LogisticsOperators)]
     [HttpPost("{id:int}/store")]
     public async Task<ActionResult<LogisticUnitDto>> Store(
@@ -108,6 +113,7 @@ public class LogisticUnitsController : ControllerBase
         }
         catch (ConcurrentLogisticUnitModificationException exception)
         {
+            // Zwracam 409, gdy ktoś inny zmienił jednostkę w tym samym czasie.
             return Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 title: "Conflict",
@@ -116,6 +122,7 @@ public class LogisticUnitsController : ControllerBase
         }
     }
 
+    // Przenoszę jednostkę na inną lokalizację i zwracam utworzony ruch.
     [Authorize(Roles = WarehouseRoles.LogisticsOperators)]
     [HttpPost("{id:int}/move")]
     public async Task<ActionResult<LogisticUnitMovementDto>> Move(
@@ -147,6 +154,7 @@ public class LogisticUnitsController : ControllerBase
             movement);
     }
 
+    // Zwracam historię przesunięć jednostki.
     [HttpGet("{id:int}/movements")]
     public async Task<ActionResult<
         PagedResult<LogisticUnitMovementDto>>> GetMovements(
@@ -165,6 +173,7 @@ public class LogisticUnitsController : ControllerBase
             : Ok(result);
     }
 
+    // Pobieram konkretny ruch jednostki.
     [HttpGet("{id:int}/movements/{movementId:int}")]
     public async Task<ActionResult<LogisticUnitMovementDto>>
         GetMovementById(
@@ -183,6 +192,7 @@ public class LogisticUnitsController : ControllerBase
             : Ok(result);
     }
 
+    // Udostępniam dziennik zdarzeń jednostki tylko adminowi i kierownikowi.
     [Authorize(
         Roles = WarehouseRoles.Administrator + "," +
                 WarehouseRoles.Manager)]
@@ -196,6 +206,7 @@ public class LogisticUnitsController : ControllerBase
         if (id <= 0)
             return BadRequest("Invalid logistic unit ID.");
 
+        // Nie odpytuję bazy, jeśli klient już zerwał połączenie.
         if (cancellationToken.IsCancellationRequested)
             return StatusCode(StatusCodes.Status499ClientClosedRequest);
 

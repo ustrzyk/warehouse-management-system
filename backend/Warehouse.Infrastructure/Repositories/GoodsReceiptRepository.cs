@@ -9,6 +9,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Dostęp do bazy dla przyjęć towaru (PZ) i ich pozycji.
 public class GoodsReceiptRepository : IGoodsReceiptRepository
 {
     private readonly WarehouseDbContext _context;
@@ -18,6 +19,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
         _context = context;
     }
 
+    // Pobieram stronę przyjęć z filtrami po magazynie, frazie i statusie.
     public async Task<(
         IReadOnlyList<GoodsReceipt> Items,
         int TotalCount)> GetPageAsync(
@@ -41,6 +43,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
         {
             var search = query.Search.Trim();
 
+            // Szukam po numerze dokumentu albo nazwie dostawcy.
             receipts = receipts.Where(x =>
                 x.Number.Contains(search) ||
                 (x.SupplierName != null &&
@@ -58,6 +61,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
         var totalCount = await receipts.CountAsync(
             CancellationToken.None);
 
+        // Sortuję od najnowszych, Id jako rozstrzygnięcie remisu, potem stronicuję.
         var items = await receipts
             .OrderByDescending(x => x.CreatedAtUtc)
             .ThenByDescending(x => x.Id)
@@ -68,6 +72,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
         return (items, totalCount);
     }
 
+    // Pobieram przyjęcie razem z magazynem, tylko do odczytu.
     public Task<GoodsReceipt?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -80,6 +85,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy magazyn istnieje i jest aktywny.
     public Task<bool> WarehouseIsActiveAsync(
         int warehouseId,
         CancellationToken cancellationToken)
@@ -91,6 +97,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy numer przyjęcia jest już zajęty.
     public Task<bool> NumberExistsAsync(
         string number,
         CancellationToken cancellationToken)
@@ -102,6 +109,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy produkt istnieje i nie jest wyłączony.
     public Task<bool> ProductIsActiveAsync(
         int productId,
         CancellationToken cancellationToken)
@@ -113,6 +121,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
                 cancellationToken);
     }
 
+    // Upewniam się, że partia jest aktywna i należy do wskazanego produktu.
     public Task<bool> BatchIsActiveForProductAsync(
         int batchId,
         int productId,
@@ -127,6 +136,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy w przyjęciu jest już pozycja z tym produktem i partią.
     public Task<bool> ItemExistsAsync(
         int receiptId,
         int productId,
@@ -142,6 +152,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
                 cancellationToken);
     }
 
+    // Zwracam pozycje przyjęcia z produktem i partią, posortowane po kodzie produktu.
     public async Task<IReadOnlyList<GoodsReceiptItem>> GetItemsAsync(
         int receiptId,
         CancellationToken cancellationToken)
@@ -156,6 +167,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
             .ToListAsync(cancellationToken);
     }
 
+    // Pobieram jedną pozycję, pilnując, żeby należała do tego przyjęcia.
     public Task<GoodsReceiptItem?> GetItemByIdAsync(
         int receiptId,
         int itemId,
@@ -171,6 +183,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
                 cancellationToken);
     }
 
+    // Dodaję nowe przyjęcie do kontekstu (zapis dopiero w SaveChangesAsync).
     public async Task AddAsync(
         GoodsReceipt receipt,
         CancellationToken cancellationToken)
@@ -179,6 +192,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
             receipt, cancellationToken);
     }
 
+    // Dodaję pozycję przyjęcia do kontekstu.
     public async Task AddItemAsync(
         GoodsReceiptItem item,
         CancellationToken cancellationToken)
@@ -187,6 +201,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
             item, cancellationToken);
     }
 
+    // Zapisuję zmiany i tłumaczę błędy bazy na wyjątki domenowe.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {
@@ -198,6 +213,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
         {
             throw new ConcurrentGoodsReceiptModificationException(ex);
         }
+        // 2601/2627 to naruszenie unikalnego indeksu w SQL Server, czyli duplikat.
         catch (DbUpdateException ex)
             when (ex.InnerException is SqlException
             { Number: 2601 or 2627 })
@@ -208,6 +224,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
 
 
 
+    // Pobieram przyjęcie ze śledzeniem zmian, bo zaraz będę je modyfikował.
     public Task<GoodsReceipt?> GetTrackedByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -219,6 +236,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
                 cancellationToken);
     }
 
+    // Pobieram śledzone przyjęcie razem z pozycjami, np. do zatwierdzenia.
     public Task<GoodsReceipt?> GetTrackedWithItemsAsync(
         int id,
         CancellationToken cancellationToken)
@@ -231,6 +249,7 @@ public class GoodsReceiptRepository : IGoodsReceiptRepository
                 cancellationToken);
     }
 
+    // Dodaję jednostkę logistyczną tworzoną przy przyjęciu towaru.
     public async Task AddLogisticUnitAsync(
         LogisticUnit unit,
         CancellationToken cancellationToken)

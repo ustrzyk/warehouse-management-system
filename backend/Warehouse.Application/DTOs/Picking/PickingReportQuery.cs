@@ -2,6 +2,7 @@
 
 namespace Warehouse.Application.DTOs.Picking;
 
+// Filtry raportu kompletacji: magazyn, fraza, produkt i zakres dat.
 public sealed class PickingReportQuery : IValidatableObject
 {
     [Range(1, int.MaxValue)]
@@ -23,6 +24,7 @@ public sealed class PickingReportQuery : IValidatableObject
     [Range(1, 100)]
     public int PageSize { get; set; } = 20;
 
+    // Blokuję zakres, w którym data początkowa nie jest przed końcową.
     public IEnumerable<ValidationResult> Validate(
         ValidationContext validationContext)
     {

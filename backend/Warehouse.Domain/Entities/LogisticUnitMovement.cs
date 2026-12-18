@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Domain.Entities;
 
+// Zapis przesunięcia palety z jednej lokalizacji do drugiej.
 public class LogisticUnitMovement
 {
     public int Id { get; set; }

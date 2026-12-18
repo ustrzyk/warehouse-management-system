@@ -7,6 +7,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Udostępniam raport audytu użytkowników wyłącznie administratorowi.
 [ApiController]
 [Route("api/reports/user-audit-events")]
 [Authorize(Roles = WarehouseRoles.Administrator)]
@@ -22,6 +23,7 @@ public sealed class UserAuditReportsController
         _auditReportService = auditReportService;
     }
 
+    // Zwracam stronę zdarzeń audytu według filtrów.
     [HttpGet]
     public async Task<ActionResult<
         PagedResult<UserAuditEventDto>>>

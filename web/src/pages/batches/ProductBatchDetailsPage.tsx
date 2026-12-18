@@ -15,6 +15,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Pokazuję szczegóły jednej partii; edycję udostępniam tylko uprawnionym.
 export default function ProductBatchDetailsPage({
   token,
   canEditBatches,
@@ -24,12 +25,14 @@ export default function ProductBatchDetailsPage({
   const location = useLocation()
 
   const batchId = Number(id)
+  // Sprawdzam, czy id z adresu to dodatnia liczba całkowita.
   const validId =
     typeof id === 'string' &&
     /^\d+$/.test(id) &&
     Number.isSafeInteger(batchId) &&
     batchId > 0
 
+  // Odczytuję komunikat przekazany z formularza po zapisie partii.
   const notice = (
     location.state as { notice?: string } | null
   )?.notice
@@ -39,6 +42,7 @@ export default function ProductBatchDetailsPage({
   const [error, setError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
 
+  // Pobieram partię przy zmianie id lub ponowieniu; przerywam stare żądanie.
   useEffect(() => {
     if (!validId) return
 
@@ -62,6 +66,7 @@ export default function ProductBatchDetailsPage({
 
         if (controller.signal.aborted) return
 
+        // Przy wygasłej sesji od razu wylogowuję użytkownika.
         if (response.status === 401) {
           onUnauthorized()
           return
@@ -99,6 +104,7 @@ export default function ProductBatchDetailsPage({
     return () => controller.abort()
   }, [batchId, validId, token, reload, onUnauthorized])
 
+  // Przy błędnym id nie pytam API, tylko pokazuję komunikat.
   if (!validId) {
     return (
       <section className="panel">

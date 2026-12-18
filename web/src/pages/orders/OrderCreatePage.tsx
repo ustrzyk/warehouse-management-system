@@ -15,12 +15,14 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Minimalny kształt odpowiedzi API po utworzeniu zamówienia.
 type CreatedOrder = {
   id: number
   number: string
   status: string
 }
 
+// Formularz nowego zamówienia: numer, magazyn i opcjonalny klient (pozycje dodaję później).
 export default function OrderCreatePage({
   token,
   canManageOrders,
@@ -42,8 +44,10 @@ export default function OrderCreatePage({
   const [saveError, setSaveError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
 
+  // Blokuję podwójne wysłanie formularza, zanim stan saving zdąży się odświeżyć.
   const mutationInProgress = useRef(false)
 
+  // Pobieram aktywne magazyny i ustawiam pierwszy, jeśli obecny wybór zniknął.
   useEffect(() => {
     if (!canManageOrders) return
 
@@ -97,6 +101,7 @@ export default function OrderCreatePage({
     return () => controller.abort()
   }, [token, canManageOrders, reload, onUnauthorized])
 
+  // Waliduję dane, wysyłam POST i po sukcesie przechodzę do szczegółów zamówienia.
   async function createOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -110,6 +115,7 @@ export default function OrderCreatePage({
       return
     }
 
+    // Numer zapisuję wielkimi literami i pilnuję limitów długości jak w API.
     const normalizedNumber = number.trim().toUpperCase()
     const normalizedCustomer = customerName.trim()
 
@@ -158,6 +164,7 @@ export default function OrderCreatePage({
       }
 
       if (!response.ok) {
+        // Przy błędzie 5xx nie wiem, czy zapis przeszedł, więc blokuję ponowienie.
         if (response.status >= 500) {
           setUncertainSave(true)
         }
@@ -193,6 +200,7 @@ export default function OrderCreatePage({
         },
       })
     } catch (err) {
+      // Zerwane połączenie lub zła odpowiedź: zamówienie mogło powstać, więc ostrzegam.
       if (
         err instanceof TypeError ||
         err instanceof SyntaxError
@@ -216,6 +224,7 @@ export default function OrderCreatePage({
     }
   }
 
+  // Bez uprawnień do zarządzania pokazuję tylko komunikat i powrót do listy.
   if (!canManageOrders) {
     return (
       <section className="panel">

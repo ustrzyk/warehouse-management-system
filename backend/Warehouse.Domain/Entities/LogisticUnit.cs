@@ -3,6 +3,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Domain.Entities;
 
+// Jednostka logistyczna (paleta) z zawartością, lokalizacją i historią zdarzeń.
 public class LogisticUnit
 {
     public int Id { get; set; }
@@ -30,9 +31,11 @@ public class LogisticUnit
     public ICollection<LogisticUnitEvent> Events { get; set; }
         = new List<LogisticUnitEvent>();
 
+    // Podbijam przy każdej zmianie palety, żeby klient widział, że dane są nieaktualne.
     public int Revision { get; set; }
 
 
+    // Znacznik wersji wiersza, na którym opieram kontrolę współbieżności.
     public byte[] RowVersion { get; set; } = Array.Empty<byte>();
 
 }

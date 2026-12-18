@@ -42,6 +42,7 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Panel końcowego potwierdzenia przyjęcia: podsumowanie pozycji i zgoda magazyniera.
 export default function GoodsReceiptConfirmPanel({
   token,
   details,
@@ -57,6 +58,7 @@ export default function GoodsReceiptConfirmPanel({
   const [isSaving, setIsSaving] =
     useState(false)
 
+  // Ustawiam to, gdy nie wiem, jaki jest stan dokumentu na serwerze.
   const [requiresRefresh, setRequiresRefresh] =
     useState(false)
 
@@ -66,12 +68,14 @@ export default function GoodsReceiptConfirmPanel({
   const requestRef =
     useRef<AbortController | null>(null)
 
+  // W trakcie zapisu nie pozwalam wyjść z panelu przyciskiem wstecz.
   useBackInterceptor(true, () => {
     if (!isSaving) {
       onCancel()
     }
   })
 
+  // Anuluję trwające potwierdzenie, gdy panel znika z ekranu.
   useEffect(() => {
     return () => {
       requestRef.current?.abort()
@@ -79,6 +83,7 @@ export default function GoodsReceiptConfirmPanel({
     }
   }, [])
 
+  // Potwierdzam tylko roboczy dokument bez palety, z pozycjami i zaznaczoną zgodą.
   const canConfirm =
     receipt.status === 'Draft' &&
     receipt.logisticUnitId === null &&
@@ -87,6 +92,7 @@ export default function GoodsReceiptConfirmPanel({
     !isSaving &&
     !requiresRefresh
 
+  // Wysyłam potwierdzenie i każdy kod błędu zamieniam na konkretną wskazówkę.
   async function handleConfirm() {
     if (
       requestRef.current ||
@@ -118,9 +124,11 @@ export default function GoodsReceiptConfirmPanel({
         return
       }
 
+      // Po każdym błędzie magazynier musi jeszcze raz świadomie zaznaczyć zgodę.
       setAccepted(false)
 
       if (error instanceof ApiError) {
+        // Wygasła sesja albo wymuszona zmiana hasła: wracam do logowania.
         if (
           error.status === 401 ||
           (
@@ -182,6 +190,7 @@ export default function GoodsReceiptConfirmPanel({
         }
       }
 
+      // Nie znam wyniku, więc blokuję ponowienie do czasu odświeżenia dokumentu.
       setRequiresRefresh(true)
 
       setErrorMessage(

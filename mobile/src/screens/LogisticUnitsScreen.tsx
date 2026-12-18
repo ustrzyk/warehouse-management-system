@@ -64,14 +64,17 @@ type Props = {
   initialCode?: string
 }
 
+// Liczba palet, które pobieram na jedną stronę listy.
 const PAGE_SIZE = 20
 
+// Wyszukuję palety po kodzie lub skanie i pokazuję ich zawartość oraz lokalizację.
 export default function LogisticUnitsScreen({
   token,
   onSessionInvalid,
   initialId,
   initialCode = '',
 }: Props) {
+  // Wpisany tekst trzymam osobno od frazy, dla której faktycznie mam wyniki.
   const [search, setSearch] =
     useState(initialCode)
 
@@ -95,9 +98,11 @@ export default function LogisticUnitsScreen({
   const [errorMessage, setErrorMessage] =
     useState('')
 
+  // Trzymam aktualne żądanie, żeby nowsze mogło przerwać poprzednie.
   const requestRef =
     useRef<AbortController | null>(null)
 
+  // Callback wylogowania trzymam w refie, żeby jego zmiana nie przeładowywała danych.
   const invalidSessionRef =
     useRef(onSessionInvalid)
 
@@ -106,6 +111,7 @@ export default function LogisticUnitsScreen({
       onSessionInvalid
   }, [onSessionInvalid])
 
+  // Przerywam poprzednie żądanie, zakładam nowy kontroler i włączam ładowanie.
   const beginRequest = useCallback(() => {
     requestRef.current?.abort()
 
@@ -119,6 +125,7 @@ export default function LogisticUnitsScreen({
     return controller
   }, [])
 
+  // Wyłączam ładowanie tylko wtedy, gdy kończy się ostatnie wysłane żądanie.
   const finishRequest = useCallback(
     (controller: AbortController) => {
       if (requestRef.current === controller) {
@@ -129,6 +136,7 @@ export default function LogisticUnitsScreen({
     [],
   )
 
+  // Pomijam przerwane żądania, przy 401 wylogowuję, resztę pokazuję jako komunikat.
   const handleError = useCallback(
     (
       error: unknown,
@@ -172,6 +180,7 @@ export default function LogisticUnitsScreen({
     [],
   )
 
+  // Pobieram stronę palet; przy wyszukiwaniu kodem od razu otwieram jedyne trafienie.
   const loadPage = useCallback(
     async (
       query: string,
@@ -203,6 +212,7 @@ export default function LogisticUnitsScreen({
         setResult(response)
 
         if (openExactMatch) {
+          // Szukam palety o dokładnie takim kodzie, bez względu na wielkość liter.
           const matchingUnits =
             response.items.filter(
               unit =>
@@ -237,6 +247,7 @@ export default function LogisticUnitsScreen({
     ],
   )
 
+  // Pobieram szczegóły palety razem z jej zawartością.
   const loadDetails = useCallback(
     async (id: number) => {
       const controller = beginRequest()
@@ -268,6 +279,7 @@ export default function LogisticUnitsScreen({
     ],
   )
 
+  // Na starcie otwieram wskazaną paletę albo całą listę; przy wyjściu przerywam żądanie.
   useEffect(() => {
     setSearch(initialCode)
 
@@ -292,6 +304,7 @@ export default function LogisticUnitsScreen({
     loadDetails,
   ])
 
+  // Normalizuję i waliduję kod, a potem szukam palet z otwarciem dokładnego trafienia.
   function submitSearch(value: string) {
     const code = normalizeBarcode(value)
 
@@ -320,11 +333,13 @@ export default function LogisticUnitsScreen({
     void loadPage(code, 1, Boolean(code))
   }
 
+  // Zeskanowany kod traktuję tak samo jak wpisany ręcznie.
   function handleScan(scan: ScanResult) {
     setCameraOpen(false)
     submitSearch(scan.code)
   }
 
+  // Czyszczę frazę i wracam do listy wszystkich palet.
   function clearSearch() {
     Keyboard.dismiss()
 
@@ -334,6 +349,7 @@ export default function LogisticUnitsScreen({
     void loadPage('')
   }
 
+  // Zamykam szczegóły; jeśli listy nie ma w pamięci, pobieram ją ponownie.
   function returnToList() {
     setDetails(null)
     setErrorMessage('')
@@ -343,11 +359,13 @@ export default function LogisticUnitsScreen({
     }
   }
 
+  // Przycisk wstecz ze szczegółów palety wraca do listy zamiast zamykać moduł.
   useBackInterceptor(
     details !== null && result !== null,
     returnToList,
   )
 
+  // Liczę liczbę stron do paginacji (zawsze co najmniej jedna).
   const totalPages = result
     ? Math.max(
         1,

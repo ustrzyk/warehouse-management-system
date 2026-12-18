@@ -12,6 +12,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Obsługuję logowanie, dane bieżącego użytkownika i zmianę hasła.
 [ApiController]
 [Route("api/auth")]
 public class AuthController : ControllerBase
@@ -35,6 +36,7 @@ public class AuthController : ControllerBase
         _securityAudit = securityAudit;
     }
 
+    // Loguję użytkownika po e-mailu i haśle, a każdą próbę zapisuję w audycie.
     [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<LoginResponse>> Login(
@@ -76,6 +78,7 @@ public class AuthController : ControllerBase
             return Unauthorized();
         }
 
+        // Przy złym haśle zwiększam licznik błędów, co może zablokować konto.
         var validPassword =
             await _userManager.CheckPasswordAsync(
                 user,
@@ -103,6 +106,7 @@ public class AuthController : ControllerBase
             return Unauthorized();
         }
 
+        // Po udanym logowaniu zeruję licznik nieudanych prób.
         var resetResult =
             await _userManager
                 .ResetAccessFailedCountAsync(user);
@@ -128,6 +132,7 @@ public class AuthController : ControllerBase
         return Ok(response);
     }
 
+    // Zwracam profil i role zalogowanego użytkownika.
     [Authorize]
     [AllowPasswordChangeRequired]
     [HttpGet("me")]
@@ -158,6 +163,7 @@ public class AuthController : ControllerBase
         });
     }
 
+    // Zmieniam hasło zalogowanego użytkownika i zdejmuję flagę hasła tymczasowego.
     [Authorize]
     [AllowPasswordChangeRequired]
     [HttpPost("change-password")]
@@ -176,6 +182,7 @@ public class AuthController : ControllerBase
         if (user is null || !user.IsActive)
             return Unauthorized();
 
+        // Odrzucam nowe hasło identyczne z obecnym.
         if (request.CurrentPassword == request.NewPassword)
         {
             await RecordSecurityEventAsync(
@@ -194,6 +201,7 @@ public class AuthController : ControllerBase
             });
         }
 
+        // Zdejmuję flagę przed zmianą hasła, żeby zapisała się razem z nowym hasłem.
         var previousMustChangePassword =
             user.MustChangePassword;
 
@@ -207,6 +215,7 @@ public class AuthController : ControllerBase
 
         if (!result.Succeeded)
         {
+            // Przywracam poprzednią flagę, bo Identity odrzuciło zmianę.
             user.MustChangePassword =
                 previousMustChangePassword;
 
@@ -235,6 +244,7 @@ public class AuthController : ControllerBase
         return NoContent();
     }
 
+    // Zapisuję zdarzenie bezpieczeństwa; wykonawcę podaję tylko, gdy jest potwierdzony.
     private Task RecordSecurityEventAsync(
         UserAuditEventType eventType,
         ApplicationUser? user,

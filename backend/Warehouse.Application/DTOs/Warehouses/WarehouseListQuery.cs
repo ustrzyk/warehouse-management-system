@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.Warehouses;
 
+// Wyszukiwanie i stronicowanie listy magazynów.
 public class WarehouseListQuery
 {
     [StringLength(100)]

@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.GoodsReceipts;
 
+// Nagłówek nowego przyjęcia: numer dokumentu, magazyn i dostawca.
 public class CreateGoodsReceiptRequest
 {
     [Required]

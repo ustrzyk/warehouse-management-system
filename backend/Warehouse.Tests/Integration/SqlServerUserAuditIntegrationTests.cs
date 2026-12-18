@@ -8,12 +8,14 @@ using Warehouse.Infrastructure.Repositories;
 
 namespace Warehouse.Tests.Integration;
 
+// Testuję raport audytu użytkowników (filtry, szukanie, stronicowanie) na SQL Serverze.
 [Trait("Category", "SqlServer")]
 public sealed class SqlServerUserAuditIntegrationTests
 {
     private static readonly CancellationToken Cancellation =
         CancellationToken.None;
 
+    // Sprawdzam, że bez filtrów zdarzenia wracają od najnowszego.
     [Fact]
     public async Task GetReportPage_NoFilters_ReturnsNewestFirst()
     {
@@ -48,6 +50,7 @@ public sealed class SqlServerUserAuditIntegrationTests
         });
     }
 
+    // Sprawdzam, czy filtr po typie zdarzenia zwraca tylko nieudane logowania.
     [Fact]
     public async Task GetReportPage_FilterByEventType_ReturnsMatchingRows()
     {
@@ -82,6 +85,7 @@ public sealed class SqlServerUserAuditIntegrationTests
         });
     }
 
+    // Upewniam się, że filtr po wykonawcy działa i przycina spacje wokół identyfikatora.
     [Fact]
     public async Task GetReportPage_FilterByPerformedByUserId_ReturnsMatchingRows()
     {
@@ -115,6 +119,7 @@ public sealed class SqlServerUserAuditIntegrationTests
         });
     }
 
+    // Sprawdzam filtrowanie po użytkowniku, którego dotyczyło zdarzenie.
     [Fact]
     public async Task GetReportPage_FilterByTargetUserId_ReturnsMatchingRows()
     {
@@ -148,6 +153,7 @@ public sealed class SqlServerUserAuditIntegrationTests
         });
     }
 
+    // Weryfikuję, że wyszukiwarka łapie frazę w notatce bez względu na wielkość liter.
     [Fact]
     public async Task GetReportPage_Search_FindsRowsByEmailAndNote()
     {
@@ -182,6 +188,7 @@ public sealed class SqlServerUserAuditIntegrationTests
         });
     }
 
+    // Sprawdzam zakres dat: "od" włącznie, "do" już bez zdarzenia z dokładnie tą chwilą.
     [Fact]
     public async Task GetReportPage_DateRange_UsesInclusiveFromAndExclusiveTo()
     {
@@ -217,6 +224,7 @@ public sealed class SqlServerUserAuditIntegrationTests
         });
     }
 
+    // Sprawdzam, że druga strona po 2 rekordy zwraca właściwy wycinek i pełny licznik.
     [Fact]
     public async Task GetReportPage_Pagination_ReturnsRequestedSlice()
     {
@@ -253,6 +261,7 @@ public sealed class SqlServerUserAuditIntegrationTests
         });
     }
 
+    // Upewniam się, że data odczytana z bazy zawsze ma rodzaj UTC.
     [Fact]
     public async Task GetReportPage_NormalizesOccurredAtUtcKind()
     {
@@ -284,6 +293,7 @@ public sealed class SqlServerUserAuditIntegrationTests
         });
     }
 
+    // Buduję zdarzenie audytu z sensownymi domyślnymi wartościami.
     private static UserAuditEvent NewEvent(
         long sequence,
         UserAuditEventType eventType,
@@ -310,6 +320,7 @@ public sealed class SqlServerUserAuditIntegrationTests
         };
     }
 
+    // Tworzę osobną bazę na LocalDB dla każdego testu i usuwam ją po zakończeniu.
     private static async Task RunWithTemporaryDatabaseAsync(
         Func<DbContextOptions<WarehouseDbContext>, Task> test)
     {
@@ -343,6 +354,7 @@ public sealed class SqlServerUserAuditIntegrationTests
         }
         finally
         {
+            // Sprzątam tylko bazę, którą faktycznie udało się zmigrować.
             if (migrationCompleted)
             {
                 await using var cleanup =

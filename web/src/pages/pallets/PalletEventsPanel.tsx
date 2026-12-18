@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { formatDate, withUtcOffset } from '../shared/utcDate'
 import './PalletEventsPanel.css'
 
+// Wpis audytowy palety: kto, kiedy i co zrobił, z lokalizacjami i dokumentem przyjęcia.
 type LogisticUnitEvent = {
   id: number
   logisticUnitId: number
@@ -44,6 +45,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Na osi czasu pokazuję jedno zdarzenie na stronę.
 const PAGE_SIZE = 1
 
 const EMPTY_FILTERS: Filters = {
@@ -53,6 +55,7 @@ const EMPTY_FILTERS: Filters = {
   to: '',
 }
 
+// Słownik typów zdarzeń z API i ich polskich nazw do filtra i osi czasu.
 const EVENT_TYPES = [
   { value: 'Created', label: 'Utworzenie palety' },
   { value: 'Received', label: 'Przyjęcie towaru' },
@@ -67,6 +70,7 @@ function eventLabel(value: string): string {
     ?? value
 }
 
+// Zamieniam lokalną datę z pola na UTC; dla daty "do" biorę początek kolejnego dnia.
 function dateToUtc(
   value: string,
   nextDay = false
@@ -80,6 +84,7 @@ function dateToUtc(
   return date.toISOString()
 }
 
+// Historia audytowa palety z filtrami po typie zdarzenia, pracowniku i zakresie dat.
 export default function PalletEventsPanel({
   token,
   palletId,
@@ -87,6 +92,7 @@ export default function PalletEventsPanel({
   reloadVersion,
   onUnauthorized,
 }: Props) {
+  // W draft trzymam to, co wpisano w formularzu, a w filters to, co faktycznie wysyłam do API.
   const [draft, setDraft] = useState<Filters>({
     ...EMPTY_FILTERS,
   })
@@ -108,6 +114,7 @@ export default function PalletEventsPanel({
   const [filterError, setFilterError] =
     useState<string | null>(null)
 
+  // Pobieram stronę zdarzeń palety z aktualnymi filtrami.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -161,6 +168,7 @@ export default function PalletEventsPanel({
           return
         }
 
+        // Dla 403 i 404 pokazuję własne, czytelniejsze komunikaty.
         if (response.status === 403) {
           throw new Error(
             'Nie masz uprawnień do historii audytowej palety.'
@@ -174,6 +182,7 @@ export default function PalletEventsPanel({
         }
 
         if (!response.ok) {
+          // Próbuję wyciągnąć opis błędu z ProblemDetails, a jak się nie da, podaję kod HTTP.
           const problem = await response
             .json()
             .catch(() => null) as {
@@ -195,6 +204,7 @@ export default function PalletEventsPanel({
 
         setData(result)
 
+        // Jeśli po zmianie filtrów strona wypadła poza zakres, przechodzę na ostatnią.
         const lastPage = Math.max(
           1,
           Math.ceil(result.totalCount / PAGE_SIZE)
@@ -232,6 +242,7 @@ export default function PalletEventsPanel({
     onUnauthorized,
   ])
 
+  // Sprawdzam zakres dat i dopiero wtedy przenoszę szkic filtrów do zapytania.
   function applyFilters(
     event: FormEvent<HTMLFormElement>
   ) {
@@ -257,6 +268,7 @@ export default function PalletEventsPanel({
     })
   }
 
+  // Resetuję szkic i aktywne filtry oraz wracam na pierwszą stronę.
   function clearFilters() {
     setDraft({ ...EMPTY_FILTERS })
     setFilters({ ...EMPTY_FILTERS })

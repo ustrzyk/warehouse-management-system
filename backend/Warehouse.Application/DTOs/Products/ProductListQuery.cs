@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.Products;
 
+// Filtry, sortowanie i stronicowanie listy produktów.
 public class ProductListQuery
 {
     [StringLength(100)]

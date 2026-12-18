@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Domain.Entities;
 
+// Kategoria, do której przypisuję produkty.
 public class ProductCategory
 {
     public int Id { get; set; }

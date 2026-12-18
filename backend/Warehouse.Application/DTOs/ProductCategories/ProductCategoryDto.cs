@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.DTOs.ProductCategories;
 
+// Kategoria produktów zwracana do klienta.
 public record ProductCategoryDto(
     int Id,
     string Code,

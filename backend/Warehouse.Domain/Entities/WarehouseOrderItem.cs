@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Domain.Entities;
 
+// Pozycja zamówienia: produkt, opcjonalna partia i zamówiona ilość.
 public class WarehouseOrderItem
 {
     public int Id { get; set; }

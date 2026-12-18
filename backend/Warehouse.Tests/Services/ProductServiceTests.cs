@@ -9,6 +9,7 @@ using Warehouse.Domain.Entities;
 
 namespace Warehouse.Tests.Services;
 
+// Testy tworzenia i dezaktywacji produktów w katalogu.
 public class ProductServiceTests
 {
     private readonly Mock<IProductRepository> _repository = new();
@@ -19,6 +20,7 @@ public class ProductServiceTests
         _service = new ProductService(_repository.Object);
     }
 
+    // Sprawdzam, że nie da się dodać produktu z kodem, który już istnieje.
     [Fact]
     public async Task Create_DuplicateCode_ThrowsException()
     {
@@ -40,6 +42,7 @@ public class ProductServiceTests
             Times.Never);
     }
 
+    // Upewniam się, że produkt w nieaktywnej kategorii zostaje odrzucony.
     [Fact]
     public async Task Create_InactiveCategory_ThrowsException()
     {
@@ -66,6 +69,7 @@ public class ProductServiceTests
             Times.Never);
     }
 
+    // Sprawdzam, że nieaktywna jednostka miary blokuje utworzenie produktu.
     [Fact]
     public async Task Create_InactiveUnit_ThrowsException()
     {
@@ -97,6 +101,7 @@ public class ProductServiceTests
             Times.Never);
     }
 
+    // Weryfikuję, że przycinam spacje w polach i zapisuję kod wielkimi literami.
     [Fact]
     public async Task Create_ValidProduct_NormalizesFields()
     {
@@ -117,6 +122,7 @@ public class ProductServiceTests
                 20, It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
+        // Symuluję zapis w bazie: nadaję Id i podpinam kategorię oraz jednostkę miary.
         _repository
             .Setup(x => x.AddAsync(
                 It.IsAny<Product>(),
@@ -154,6 +160,7 @@ public class ProductServiceTests
                 55, It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => addedProduct);
 
+        // Celowo podaję wartości z nadmiarowymi spacjami i kod małymi literami.
         var request = new CreateProductRequest
         {
             Code = "  sku-001  ",
@@ -180,6 +187,7 @@ public class ProductServiceTests
             Times.Once);
     }
 
+    // Sprawdzam, że dezaktywacja aktywnego produktu zmienia flagę i zapisuje zmiany.
     [Fact]
     public async Task Deactivate_ExistingProduct_SetsInactive()
     {
@@ -211,6 +219,7 @@ public class ProductServiceTests
             Times.Once);
     }
 
+    // Upewniam się, że ponowna dezaktywacja nie wywołuje zbędnego zapisu do bazy.
     [Fact]
     public async Task Deactivate_AlreadyInactive_DoesNotSaveAgain()
     {
@@ -237,6 +246,7 @@ public class ProductServiceTests
             Times.Never);
     }
 
+    // Sprawdzam, że dla nieistniejącego produktu dostaję false i nic nie zapisuję.
     [Fact]
     public async Task Deactivate_MissingProduct_ReturnsFalse()
     {
@@ -256,6 +266,7 @@ public class ProductServiceTests
             Times.Never);
     }
 
+    // Tworzę poprawne żądanie produktu, które w testach psuję tylko w jednym miejscu.
     private static CreateProductRequest ValidRequest()
     {
         return new CreateProductRequest

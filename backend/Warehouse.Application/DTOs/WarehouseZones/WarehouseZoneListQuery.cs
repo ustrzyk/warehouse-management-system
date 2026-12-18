@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.WarehouseZones;
 
+// Filtry i stronicowanie listy stref.
 public class WarehouseZoneListQuery
 {
     [Range(1, int.MaxValue)]

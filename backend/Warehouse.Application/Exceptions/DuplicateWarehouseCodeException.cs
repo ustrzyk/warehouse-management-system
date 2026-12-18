@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.Exceptions;
 
+// Zgłaszam zajęty kod magazynu.
 public sealed class DuplicateWarehouseCodeException : Exception
 {
     public DuplicateWarehouseCodeException(

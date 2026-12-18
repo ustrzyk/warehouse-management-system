@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace Warehouse.Api.Authentication;
 
+// Pilnuję, żeby użytkownik z hasłem tymczasowym najpierw je zmienił.
 public sealed class PasswordChangeRequiredMiddleware
 {
     private readonly RequestDelegate _next;
@@ -12,6 +13,7 @@ public sealed class PasswordChangeRequiredMiddleware
         _next = next;
     }
 
+    // Sprawdzam flagę z tokenu i metadane endpointu przed przepuszczeniem żądania.
     public async Task InvokeAsync(HttpContext context)
     {
         var endpoint = context.GetEndpoint();
@@ -31,6 +33,7 @@ public sealed class PasswordChangeRequiredMiddleware
             endpoint?.Metadata.GetMetadata<IAllowAnonymous>()
             is not null;
 
+        // Zwracam 403, gdy hasło trzeba zmienić, a endpoint tego nie dopuszcza.
         if (context.User.Identity?.IsAuthenticated == true
             && mustChangePassword
             && !allowsPasswordChangeRequired

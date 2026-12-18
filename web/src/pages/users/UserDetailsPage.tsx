@@ -27,6 +27,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Szczegóły konta (tryb view) i zarządzanie rolą, statusem i hasłem (tryb edit).
 export default function UserDetailsPage({
   mode,
   token,
@@ -36,8 +37,10 @@ export default function UserDetailsPage({
   const { id } = useParams()
   const navigate = useNavigate()
   const route = useLocation()
+  // Zakładkę w trybie edycji trzymam w URL, domyślnie zmiana roli.
   const [view] = useScreenView('role')
 
+  // Sprawdzam, czy w adresie jest niepusty identyfikator, zanim cokolwiek pobiorę.
   const validId =
     typeof id === 'string' && id.trim().length > 0
 
@@ -45,6 +48,7 @@ export default function UserDetailsPage({
     ? `/users/${encodeURIComponent(id)}`
     : '/users'
 
+  // Komunikat o sukcesie przekazuję przez state nawigacji po zapisie.
   const notice = (
     route.state as { notice?: string } | null
   )?.notice
@@ -54,6 +58,7 @@ export default function UserDetailsPage({
     useState<UserRole | ''>('')
 
   const [loading, setLoading] = useState(true)
+  // Osobno śledzę zapis roli/statusu i operacje w panelu bezpieczeństwa.
   const [working, setWorking] = useState(false)
   const [securityWorking, setSecurityWorking] =
     useState(false)
@@ -65,6 +70,7 @@ export default function UserDetailsPage({
 
   const mutationInProgress = useRef(false)
 
+  // Pobieram konto przy wejściu, zmianie trybu i po kliknięciu „Odśwież”.
   useEffect(() => {
     if (!validId) return
 
@@ -109,6 +115,7 @@ export default function UserDetailsPage({
 
         setAccount(result)
 
+        // W selekcie ustawiam pierwszą rozpoznaną rolę konta.
         setSelectedRole(
           result.roles.find(isUserRole) ?? '',
         )
@@ -139,15 +146,18 @@ export default function UserDetailsPage({
     onUnauthorized,
   ])
 
+  // Własnego konta nie pozwalam edytować, żeby admin sam się nie zablokował.
   const isOwnAccount =
     account !== null && account.id === currentUserId
 
+  // Wspólny zapis zmiany roli lub statusu: potwierdzenie, PUT i powrót do szczegółów.
   async function updateAccount(
     action: 'role' | 'active',
     body: object,
     confirmation: string,
     successMessage: string,
   ) {
+    // Tu pilnuję, żeby nie ruszać własnego konta ani nie nakładać dwóch operacji.
     if (
       !account ||
       isOwnAccount ||
@@ -186,6 +196,7 @@ export default function UserDetailsPage({
       }
 
       if (!response.ok) {
+        // Po błędzie serwera nie wiem, czy zmiana weszła - blokuję kolejne akcje.
         if (response.status >= 500) {
           setUncertainAction(true)
         }
@@ -201,6 +212,7 @@ export default function UserDetailsPage({
       const updated =
         await response.json() as UserAccount
 
+      // Upewniam się, że serwer odesłał dane tego samego konta.
       if (updated.id !== account.id) {
         setUncertainAction(true)
 
@@ -215,6 +227,7 @@ export default function UserDetailsPage({
         state: { notice: successMessage },
       })
     } catch (err) {
+      // Zerwane połączenie albo zły JSON - zmiana mogła zostać zapisana.
       if (
         err instanceof TypeError ||
         err instanceof SyntaxError
@@ -237,6 +250,7 @@ export default function UserDetailsPage({
     }
   }
 
+  // Zapisuję nową rolę, chyba że użytkownik ma już dokładnie tę jedną rolę.
   function saveRole() {
     if (!account || !selectedRole) return
 
@@ -255,6 +269,7 @@ export default function UserDetailsPage({
     )
   }
 
+  // Przełączam konto między aktywnym a nieaktywnym z odpowiednim potwierdzeniem.
   function changeStatus() {
     if (!account) return
 
@@ -273,6 +288,7 @@ export default function UserDetailsPage({
     )
   }
 
+  // Przy błędnym identyfikatorze pokazuję tylko komunikat i powrót do listy.
   if (!validId) {
     return (
       <section className="panel">

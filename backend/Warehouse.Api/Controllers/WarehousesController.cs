@@ -8,6 +8,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Zarządzam magazynami: lista, szczegóły, tworzenie, edycja i dezaktywacja.
 [ApiController]
 [Route("api/warehouses")]
 public class WarehousesController : ControllerBase
@@ -20,6 +21,7 @@ public class WarehousesController : ControllerBase
         _service = service;
     }
 
+    // Zwracam stronę magazynów według filtrów.
     [HttpGet]
     public async Task<ActionResult<PagedResult<WarehouseDto>>> GetPage(
         [FromQuery] WarehouseListQuery query,
@@ -34,6 +36,7 @@ public class WarehousesController : ControllerBase
         }
         catch (OperationCanceledException)
         {
+            // Odróżniam zerwane połączenie klienta (499) od innego anulowania (503).
             if (HttpContext.RequestAborted.IsCancellationRequested
                 || cancellationToken.IsCancellationRequested)
             {
@@ -44,6 +47,7 @@ public class WarehousesController : ControllerBase
         }
     }
 
+    // Pobieram magazyn po ID.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<WarehouseDto>> GetById(
         int id,
@@ -60,6 +64,7 @@ public class WarehousesController : ControllerBase
             : Ok(result);
     }
 
+    // Tworzę nowy magazyn.
     [Authorize(Roles = WarehouseRoles.StructureEditors)]
     [HttpPost]
     public async Task<ActionResult<WarehouseDto>> Create(
@@ -75,6 +80,7 @@ public class WarehousesController : ControllerBase
             result);
     }
 
+    // Aktualizuję dane magazynu.
     [Authorize(Roles = WarehouseRoles.StructureEditors)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<WarehouseDto>> Update(
@@ -93,6 +99,7 @@ public class WarehousesController : ControllerBase
             : Ok(result);
     }
 
+    // Dezaktywuję magazyn zamiast go usuwać.
     [Authorize(Roles = WarehouseRoles.StructureEditors)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(

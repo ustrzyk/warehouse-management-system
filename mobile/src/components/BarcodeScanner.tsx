@@ -41,6 +41,7 @@ type Props = {
   onCancel: () => void
 }
 
+// Formaty kodów, które ma rozpoznawać aparat: kody kreskowe, QR i DataMatrix.
 const barcodeSettings: BarcodeSettings = {
   barcodeTypes: [
     'ean13',
@@ -56,6 +57,7 @@ const barcodeSettings: BarcodeSettings = {
   ],
 }
 
+// Skaner kodów z aparatu: obsługuję uprawnienia, latarkę i jednorazowy odczyt kodu.
 export default function BarcodeScanner({
   onScan,
   onCancel,
@@ -66,6 +68,7 @@ export default function BarcodeScanner({
     getPermission,
   ] = useCameraPermissions()
 
+  // Po powrocie z ustawień systemu odświeżam stan uprawnień do aparatu.
   useEffect(() => {
     const subscription =
       AppState.addEventListener(
@@ -99,10 +102,13 @@ export default function BarcodeScanner({
   const [isRequesting, setIsRequesting] =
     useState(false)
 
+  // Ref blokuje kolejne odczyty od razu, zanim React zdąży przerysować widok.
   const scanLockRef = useRef(false)
 
+  // Systemowy przycisk wstecz zamyka aparat zamiast cofać ekran.
   useBackInterceptor(true, onCancel)
 
+  // Proszę o dostęp do aparatu i pilnuję, żeby nie wysłać prośby dwa razy.
   async function handlePermission() {
     if (isRequesting) {
       return
@@ -122,6 +128,7 @@ export default function BarcodeScanner({
     }
   }
 
+  // Gdy nie mogę już zapytać o zgodę, odsyłam do ustawień urządzenia.
   async function openSettings() {
     try {
       await Linking.openSettings()
@@ -132,6 +139,7 @@ export default function BarcodeScanner({
     }
   }
 
+  // Przyjmuję tylko pierwszy odczyt, czyszczę kod i sprawdzam go przed przekazaniem dalej.
   function handleBarcodeScanned(
     result: BarcodeScanningResult,
   ) {
@@ -148,6 +156,7 @@ export default function BarcodeScanner({
     const validationError =
       validateBarcode(code)
 
+    // Przy błędnym kodzie zostawiam skaner zatrzymany i pokazuję powód.
     if (validationError) {
       setErrorMessage(validationError)
       return
@@ -163,6 +172,7 @@ export default function BarcodeScanner({
     })
   }
 
+  // Odblokowuję skaner i czyszczę błędy, żeby można było skanować od nowa.
   function resetScanner() {
     scanLockRef.current = false
 

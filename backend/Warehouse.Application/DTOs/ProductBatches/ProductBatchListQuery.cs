@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.ProductBatches;
 
+// Filtry, sortowanie i stronicowanie listy partii.
 public class ProductBatchListQuery
 {
     [StringLength(100)]

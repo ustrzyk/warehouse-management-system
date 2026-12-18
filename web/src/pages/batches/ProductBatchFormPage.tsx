@@ -19,6 +19,7 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Obsługuję jednym formularzem dodawanie i edycję partii produktu.
 export default function ProductBatchFormPage({
   mode,
   token,
@@ -29,12 +30,14 @@ export default function ProductBatchFormPage({
   const { id } = useParams()
   const batchId = Number(id)
 
+  // Akceptuję tylko dodatnie całkowite id z adresu URL.
   const validId =
     typeof id === 'string' &&
     /^\d+$/.test(id) &&
     Number.isSafeInteger(batchId) &&
     batchId > 0
 
+  // Trzymam w stanie wczytaną partię i wartości pól formularza.
   const [batch, setBatch] = useState<ProductBatch | null>(null)
   const [products, setProducts] = useState<BatchProduct[]>([])
   const [productId, setProductId] = useState(0)
@@ -45,6 +48,7 @@ export default function ProductBatchFormPage({
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  // Ustawiam, gdy nie wiem, czy zapis się udał; wtedy blokuję ponowne wysłanie.
   const [uncertainSave, setUncertainSave] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -52,6 +56,7 @@ export default function ProductBatchFormPage({
 
   const mutationPending = useRef(false)
 
+  // Przy dodawaniu pobieram aktywne produkty, a przy edycji dane partii do formularza.
   useEffect(() => {
     if (!canEditBatches) return
     if (mode === 'edit' && !validId) return
@@ -140,6 +145,7 @@ export default function ProductBatchFormPage({
     token, reload, onUnauthorized,
   ])
 
+  // Waliduję formularz i wysyłam POST (nowa partia) albo PUT (edycja).
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -154,6 +160,7 @@ export default function ProductBatchFormPage({
       return
     }
 
+    // Numer partii zapisuję zawsze wielkimi literami, bez spacji na brzegach.
     const number = batchNumber.trim().toUpperCase()
 
     if (mode === 'create' && productId <= 0) {
@@ -166,6 +173,7 @@ export default function ProductBatchFormPage({
       return
     }
 
+    // Daty mają format RRRR-MM-DD, więc mogę porównać je jak tekst.
     if (
       productionDate &&
       expirationDate &&
@@ -209,6 +217,7 @@ export default function ProductBatchFormPage({
       }
 
       if (!response.ok) {
+        // Błąd 5xx nie wyklucza, że partia jednak się zapisała.
         if (response.status >= 500) {
           setUncertainSave(true)
         }
@@ -235,6 +244,7 @@ export default function ProductBatchFormPage({
         )
       }
 
+      // Po zapisie przechodzę do szczegółów partii z komunikatem o sukcesie.
       navigate(`/batches/${saved.id}`, {
         replace: true,
         state: {
@@ -244,6 +254,7 @@ export default function ProductBatchFormPage({
         },
       })
     } catch (err) {
+      // Zerwane połączenie lub nieczytelna odpowiedź oznaczają niepewny wynik zapisu.
       if (
         err instanceof TypeError ||
         err instanceof SyntaxError
@@ -265,6 +276,7 @@ export default function ProductBatchFormPage({
     }
   }
 
+  // Bez uprawnień do edycji nie pokazuję formularza.
   if (!canEditBatches) {
     return (
       <section className="panel">

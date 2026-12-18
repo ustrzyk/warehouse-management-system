@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.ProductCategories;
 
+// Wyszukiwanie, sortowanie i stronicowanie kategorii.
 public class ProductCategoryListQuery
 {
     [StringLength(100)]

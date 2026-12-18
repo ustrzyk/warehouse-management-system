@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.Exceptions;
 
+// Rzucam, gdy zamówienie zostało zmienione równolegle przez inną operację.
 public sealed class ConcurrentWarehouseOrderModificationException
     : Exception
 {

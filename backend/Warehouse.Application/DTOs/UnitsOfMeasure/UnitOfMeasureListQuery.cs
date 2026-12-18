@@ -2,6 +2,7 @@
 
 namespace Warehouse.Application.DTOs.UnitsOfMeasure;
 
+// Wyszukiwanie, sortowanie i stronicowanie jednostek miary.
 public class UnitOfMeasureListQuery
 {
     [StringLength(100)]

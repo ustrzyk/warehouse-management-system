@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.Stock;
 
+// Filtry stanów magazynowych: magazyn, fraza, partia i lokalizacja.
 public class StockPositionQuery
 {
     [Range(1, int.MaxValue)]

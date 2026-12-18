@@ -6,6 +6,7 @@ using System.Text;
 
 namespace Warehouse.Application.DTOs.WarehouseOrders;
 
+// Zamówienie zwracane do klienta, z rewizją i datami kolejnych etapów.
 public record WarehouseOrderDto(
     int Id,
     string Number,

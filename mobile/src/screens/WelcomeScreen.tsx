@@ -9,6 +9,7 @@ import ApiConnectionPanel
 
 import { styles } from '../styles/WelcomeScreen.styles'
 
+// Ekran startowy – diagnostykę połączenia z API pokazuję tylko w trybie deweloperskim.
 export default function WelcomeScreen() {
   return (
     <ScrollView

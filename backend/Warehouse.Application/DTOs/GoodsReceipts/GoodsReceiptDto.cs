@@ -6,6 +6,7 @@ using System.Text;
 
 namespace Warehouse.Application.DTOs.GoodsReceipts;
 
+// Widok przyjęcia, który zwracam do klienta.
 public record GoodsReceiptDto(
     int Id,
     string Number,

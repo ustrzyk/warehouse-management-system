@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Domain.Entities;
 
+// Kartoteka produktu z kategorią, jednostką miary i listą partii.
 public class Product
 {
     public int Id { get; set; }

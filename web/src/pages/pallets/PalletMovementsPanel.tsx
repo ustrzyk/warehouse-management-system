@@ -22,6 +22,7 @@ type StorageLocation = {
   isActive: boolean
 }
 
+// Zapis pojedynczego przesunięcia palety między lokalizacjami.
 type PalletMovement = {
   id: number
   logisticUnitId: number
@@ -54,8 +55,10 @@ type Props = {
 }
 
 const PAGE_SIZE = 5
+// Tyle lokalizacji pobieram naraz do listy wyboru; resztę znajdzie wyszukiwarka.
 const LOOKUP_SIZE = 100
 
+// Zamieniam odpowiedź z błędem na czytelny komunikat (403/404 albo detail z API).
 async function apiError(
   response: Response,
   fallback: string
@@ -72,6 +75,7 @@ async function apiError(
   return problem?.detail || `${fallback} (HTTP ${response.status}).`
 }
 
+// Panel przesunięć palety: formularz zmiany lokalizacji oraz historia ruchów.
 export default function PalletMovementsPanel({
   view,
   token,
@@ -95,12 +99,14 @@ export default function PalletMovementsPanel({
   const [moveError, setMoveError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
+  // Stan historii ruchów z własną paginacją.
   const [history, setHistory] = useState<PagedResult<PalletMovement> | null>(null)
   const [historyPage, setHistoryPage] = useState(1)
   const [historyReload, setHistoryReload] = useState(0)
   const [historyLoading, setHistoryLoading] = useState(true)
   const [historyError, setHistoryError] = useState<string | null>(null)
 
+  // Przesuwać mogę tylko odłożoną paletę, która ma lokalizację, i tylko z uprawnieniem.
   const canMoveNow =
     canMove &&
     pallet.status === 'Stored' &&
@@ -211,6 +217,7 @@ export default function PalletMovementsPanel({
 
         const result = (await response.json()) as PagedResult<StorageLocation>
         if (controller.signal.aborted) return
+        // Usuwam z listy bieżącą lokalizację palety, bo przeniesienie w to samo miejsce nie ma sensu.
         setLocations(result.items.filter(location =>
           location.id !== pallet.storageLocationId
         ))
@@ -287,6 +294,7 @@ export default function PalletMovementsPanel({
     return () => controller.abort()
   }, [token, pallet.id, historyPage, historyReload, onUnauthorized])
 
+  // Sprawdzam wybór i notatkę, pytam o potwierdzenie i wysyłam przesunięcie palety.
   async function movePallet(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!canMoveNow || moving) return
@@ -334,6 +342,7 @@ export default function PalletMovementsPanel({
         )
       }
 
+      // Po udanym przesunięciu czyszczę formularz i odświeżam historię od pierwszej strony.
       setSuccess(`Paleta ${pallet.code} została przeniesiona do ${destination.code}.`)
       setNote('')
       setTargetId(0)

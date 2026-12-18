@@ -4,6 +4,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Application.DTOs.WarehouseOrders;
 
+// Filtry i stronicowanie listy zamówień.
 public class WarehouseOrderListQuery
 {
     [Range(1, int.MaxValue)]

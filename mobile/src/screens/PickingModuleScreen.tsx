@@ -39,6 +39,7 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Stany modułu: sprawdzanie, gotowość, odzyskiwanie przerwanej operacji albo błąd.
 type ModuleState =
   | { status: 'loading' }
   | {
@@ -54,6 +55,7 @@ type ModuleState =
       message: string
     }
 
+// Przed kompletacją sprawdzam, czy nie wisi jakaś niedokończona operacja do odzyskania.
 export default function PickingModuleScreen({
   session,
   onSessionInvalid,
@@ -63,9 +65,11 @@ export default function PickingModuleScreen({
       status: 'loading',
     })
 
+  // Zwiększam ten licznik, gdy chcę ponownie sprawdzić oczekujące operacje.
   const [attempt, setAttempt] =
     useState(0)
 
+  // Pobieram oczekującą kompletację z pamięci; po odmontowaniu ignoruję wynik.
   useEffect(() => {
     let cancelled = false
 
@@ -111,6 +115,7 @@ export default function PickingModuleScreen({
     }
   }, [session.user.id, attempt])
 
+  // Wracam do ładowania i wymuszam ponowne sprawdzenie zaległych operacji.
   function reloadPending() {
     setState({
       status: 'loading',
@@ -119,6 +124,7 @@ export default function PickingModuleScreen({
     setAttempt(previous => previous + 1)
   }
 
+  // Gdy nic nie wisi, od razu pokazuję właściwy ekran kompletacji.
   if (state.status === 'ready') {
     return (
       <PickingScreen

@@ -8,6 +8,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Dostęp do bazy dla pozycji (zawartości) jednostek logistycznych.
 public class LogisticUnitItemRepository
     : ILogisticUnitItemRepository
 {
@@ -19,6 +20,7 @@ public class LogisticUnitItemRepository
         _context = context;
     }
 
+    // Pobieram nagłówek jednostki logistycznej bez śledzenia zmian.
     public Task<LogisticUnit?> GetLogisticUnitAsync(
         int logisticUnitId,
         CancellationToken cancellationToken)
@@ -30,6 +32,7 @@ public class LogisticUnitItemRepository
                 cancellationToken);
     }
 
+    // Zwracam zawartość jednostki z produktem i partią, sortując po kodzie produktu.
     public async Task<IReadOnlyList<LogisticUnitItem>> GetItemsAsync(
         int logisticUnitId,
         CancellationToken cancellationToken)
@@ -44,6 +47,7 @@ public class LogisticUnitItemRepository
             .ToListAsync(cancellationToken);
     }
 
+    // Pobieram pozycję tylko wtedy, gdy faktycznie leży w tej jednostce.
     public Task<LogisticUnitItem?> GetByIdAsync(
         int logisticUnitId,
         int itemId,
@@ -59,6 +63,7 @@ public class LogisticUnitItemRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy produkt istnieje i jest aktywny.
     public Task<bool> ProductIsActiveAsync(
         int productId,
         CancellationToken cancellationToken)
@@ -70,6 +75,7 @@ public class LogisticUnitItemRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy partia jest aktywna i przypisana do tego produktu.
     public Task<bool> BatchIsActiveForProductAsync(
         int productBatchId,
         int productId,
@@ -84,6 +90,7 @@ public class LogisticUnitItemRepository
                 cancellationToken);
     }
 
+    // Pilnuję, żeby ta sama para produkt + partia nie trafiła do jednostki dwa razy.
     public Task<bool> ItemExistsAsync(
         int logisticUnitId,
         int productId,
@@ -99,6 +106,7 @@ public class LogisticUnitItemRepository
                 cancellationToken);
     }
 
+    // Dodaję nową pozycję do kontekstu.
     public async Task AddAsync(
         LogisticUnitItem item,
         CancellationToken cancellationToken)
@@ -107,6 +115,7 @@ public class LogisticUnitItemRepository
             item, cancellationToken);
     }
 
+    // Zapisuję zmiany; naruszenie unikalnego indeksu (2601/2627) zamieniam na duplikat.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {
@@ -122,6 +131,7 @@ public class LogisticUnitItemRepository
         }
     }
 
+    // Sprawdzam, czy jednostka powstała z przyjęcia towaru (wtedy blokuję ręczne zmiany).
     public Task<bool> IsGeneratedByGoodsReceiptAsync(
         int logisticUnitId,
         CancellationToken cancellationToken)

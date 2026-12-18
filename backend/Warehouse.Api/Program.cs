@@ -41,6 +41,7 @@ var jwtIssuer = builder.Configuration["Jwt:Issuer"]
 var jwtAudience = builder.Configuration["Jwt:Audience"]
     ?? throw new InvalidOperationException("Missing Jwt:Audience.");
 
+// Odrzucam za krótki klucz, bo HMAC-SHA256 wymaga min. 32 bajtów.
 if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
 {
     throw new InvalidOperationException(
@@ -52,8 +53,10 @@ builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        // Wyłączam mapowanie claimów, żeby nazwy z tokenu zostały bez zmian.
         options.MapInboundClaims = false;
 
+        // Sprawdzam wystawcę, odbiorcę, podpis i ważność tokenu.
         options.TokenValidationParameters =
             new TokenValidationParameters
             {
@@ -75,6 +78,7 @@ builder.Services
                 RoleClaimType = ClaimTypes.Role
             };
 
+        // Po walidacji tokenu dodatkowo sprawdzam konto w bazie.
         options.Events = new JwtBearerEvents
         {
             OnTokenValidated = async context =>
@@ -90,6 +94,7 @@ builder.Services
                     ? null
                     : await userManager.FindByIdAsync(userId);
 
+                // Odrzucam token, gdy konto zostało usunięte lub wyłączone.
                 if (user is null || !user.IsActive)
                 {
                     context.Fail(
@@ -97,6 +102,7 @@ builder.Services
                     return;
                 }
 
+                // Porównuję security stamp z tokenu z bazą, żeby unieważnić stare tokeny.
                 var tokenStamp = context.Principal?
                     .FindFirstValue("security_stamp");
 
@@ -115,6 +121,7 @@ builder.Services
                     return;
                 }
 
+                // Przekazuję flagę wymuszonej zmiany hasła do middleware.
                 context.HttpContext.Items[
                     typeof(PasswordChangeRequiredMiddleware)] =
                         user.MustChangePassword;
@@ -205,6 +212,7 @@ var app = builder.Build();
 // bazy SQL Server przez ASP.NET Core Identity.
 // Nie uruchamiamy automatycznego tworzenia kont.
 
+// Wpinam na początku obsługę przerwanych żądań, przed handlerem wyjątków.
 app.UseMiddleware<RequestAbortedCancellationMiddleware>();
 
 app.UseExceptionHandler();
@@ -220,6 +228,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 
+// Blokuję dostęp do API, dopóki użytkownik nie zmieni hasła tymczasowego.
 app.UseMiddleware<PasswordChangeRequiredMiddleware>();
 
 app.UseAuthorization();

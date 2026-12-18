@@ -10,9 +10,11 @@ using WarehouseEntity = Warehouse.Domain.Entities.Warehouse;
 
 namespace Warehouse.Tests.Integration;
 
+// Testuję listę pozycji magazynowych (filtry, stronicowanie, ilości) na SQL Serverze.
 [Trait("Category", "SqlServer")]
 public class SqlServerStockPositionsIntegrationTests
 {
+    // Sprawdzam filtry po magazynie, partii i lokalizacji oraz stronicowanie.
     [Fact]
     public async Task GetPage_FiltersByWarehouseBatchAndLocation()
     {
@@ -63,6 +65,7 @@ public class SqlServerStockPositionsIntegrationTests
                 secondPage[0].LogisticUnitCode);
             Assert.Equal(65m, secondPage[0].Quantity);
 
+            // Zawężam wynik dodatkowo do jednej lokalizacji.
             query.Page = 1;
             query.PageSize = 20;
             query.LocationCode = "AD-01";
@@ -75,6 +78,7 @@ public class SqlServerStockPositionsIntegrationTests
             Assert.Single(locationRows);
             Assert.Equal("AD-01", locationRows[0].LocationCode);
 
+            // Upewniam się, że drugi magazyn widzi tylko swój towar.
             var (homeRows, homeCount) =
                 await repository.GetPageAsync(
                     new StockPositionQuery
@@ -89,6 +93,8 @@ public class SqlServerStockPositionsIntegrationTests
         });
     }
 
+    // Sprawdzam, że pomijam palety nieskładowane, w nieaktywnych lokacjach i z zerem,
+    // a po zmianie ilości odczytuję aktualny stan.
     [Fact]
     public async Task GetPage_ExcludesUnavailableStockAndReadsCurrentQuantity()
     {
@@ -157,6 +163,7 @@ public class SqlServerStockPositionsIntegrationTests
         });
     }
 
+    // Przygotowuję dwa magazyny z lokacjami, partiami i paletami, w tym kilka niedostępnych.
     private static async Task<(int AgroId, int HomeId)> SeedAsync(
         WarehouseDbContext db)
     {
@@ -290,6 +297,7 @@ public class SqlServerStockPositionsIntegrationTests
                 Items = items.ToList()
             };
 
+        // Ostatnie trzy palety nie powinny trafić do listy pozycji.
         db.LogisticUnits.AddRange(
             Pallet(
                 "LE-AG-0001",
@@ -335,6 +343,7 @@ public class SqlServerStockPositionsIntegrationTests
         return (agro.Id, home.Id);
     }
 
+    // Tworzę tymczasową bazę z migracjami na czas testu i usuwam ją na końcu.
     private static async Task WithDatabaseAsync(
         Func<DbContextOptions<WarehouseDbContext>, Task> test)
     {
@@ -368,6 +377,7 @@ public class SqlServerStockPositionsIntegrationTests
         }
         finally
         {
+            // Sprzątam bazę, jeśli w ogóle powstała.
             if (created)
             {
                 await using var cleanup =

@@ -37,6 +37,7 @@ type Props = {
   onClose: () => void
 }
 
+// Szczegóły zamówienia: dane, pozycje, dodawanie produktów i zwolnienie do kompletacji.
 export default function OrdersDetails({
   orderId, token, canManageOrders, canPick,
   onUnauthorized, onClose,
@@ -52,6 +53,7 @@ export default function OrdersDetails({
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
+  // Stan formularza dodawania pozycji: słowniki produktów i partii oraz wybór.
   const [products, setProducts] = useState<Product[]>([])
   const [batches, setBatches] = useState<ProductBatch[]>([])
   const [productId, setProductId] = useState(0)
@@ -60,8 +62,10 @@ export default function OrdersDetails({
   const [productsLoading, setProductsLoading] = useState(false)
   const [batchesLoading, setBatchesLoading] = useState(false)
 
+  // Pozycje dodaję tylko do szkicu i tylko z uprawnieniem do zarządzania zamówieniami.
   const canAdd = order?.status === 'Draft' && canManageOrders
 
+  // Pobieram zamówienie razem z pozycjami po wejściu na szczegóły i po każdej zmianie.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -123,6 +127,7 @@ export default function OrdersDetails({
     return () => controller.abort()
   }, [orderId, token, reload, onUnauthorized])
 
+  // Ładuję aktywne produkty tylko wtedy, gdy formularz dodawania jest dostępny.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -164,6 +169,7 @@ export default function OrdersDetails({
     return () => controller.abort()
   }, [canAdd, token, onUnauthorized])
 
+  // Po zmianie produktu czyszczę wybór partii i pobieram jego aktywne partie.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -199,6 +205,7 @@ export default function OrdersDetails({
     return () => controller.abort()
   }, [canAdd, productId, token, onUnauthorized])
 
+  // Waliduję ilość i duplikaty, a potem dodaję pozycję do zamówienia.
   async function addItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (
@@ -226,6 +233,7 @@ export default function OrdersDetails({
       return
     }
 
+    // Tu pilnuję, żeby ta sama para produkt + partia nie trafiła do zamówienia dwa razy.
     if (items.some(item =>
       item.productId === productId &&
       (item.productBatchId ?? 0) === batchId
@@ -266,6 +274,7 @@ export default function OrdersDetails({
         ))
       }
 
+      // Po zapisaniu pozycji przechodzę do sekcji pozycji z komunikatem.
       setSuccess('Produkt został dodany do zamówienia.')
       setView('items')
       setQuantity('1')
@@ -277,6 +286,7 @@ export default function OrdersDetails({
     }
   }
 
+  // Zwalniam szkic do kompletacji po potwierdzeniu; serwer sprawdza wtedy zapas.
   async function releaseOrder() {
     if (
       !order ||

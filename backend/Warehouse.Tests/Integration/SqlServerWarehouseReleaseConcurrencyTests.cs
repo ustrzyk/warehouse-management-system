@@ -10,9 +10,11 @@ using WarehouseEntity = Warehouse.Domain.Entities.Warehouse;
 
 namespace Warehouse.Tests.Integration;
 
+// Testuję współbieżne zwalnianie zleceń magazynowych na prawdziwym SQL Serverze.
 [Trait("Category", "SqlServer")]
 public class SqlServerWarehouseReleaseConcurrencyTests
 {
+    // Sprawdzam, że przy stanie 100 z dwóch zleceń po 80 zwolni się tylko jedno.
     [Fact]
     public async Task TwoOrdersOf80_WithStock100_OnlyOneIsReleased()
     {
@@ -21,6 +23,7 @@ public class SqlServerWarehouseReleaseConcurrencyTests
             int firstId;
             int secondId;
 
+            // Przygotowuję magazyn, paletę ze 100 sztukami i dwa zlecenia po 80.
             await using (var setup = new WarehouseDbContext(options))
             {
                 var warehouse = new WarehouseEntity
@@ -105,6 +108,7 @@ public class SqlServerWarehouseReleaseConcurrencyTests
                 secondId = second.Id;
             }
 
+            // Każde zwolnienie idzie na osobnym kontekście, jak dwa niezależne żądania.
             async Task<bool> TryReleaseAsync(int id)
             {
                 await using var context =
@@ -126,12 +130,14 @@ public class SqlServerWarehouseReleaseConcurrencyTests
                 }
             }
 
+            // Odpalam oba zwolnienia równolegle.
             var results = await Task.WhenAll(
                 TryReleaseAsync(firstId),
                 TryReleaseAsync(secondId));
 
             Assert.Single(results, x => x);
 
+            // Weryfikuję w bazie: jedno Released, drugie zostaje w Draft.
             await using var verification =
                 new WarehouseDbContext(options);
 
@@ -149,6 +155,7 @@ public class SqlServerWarehouseReleaseConcurrencyTests
         });
     }
 
+    // Upewniam się, że po przejściowym błędzie operacja pod blokadą ponawia się od zera.
     [Fact]
     public async Task ReleaseLock_TransientFailure_RetriesFromCommittedState()
     {
@@ -182,6 +189,7 @@ public class SqlServerWarehouseReleaseConcurrencyTests
                     current.Status = WarehouseOrderStatus.Released;
                     await context.SaveChangesAsync(ct);
 
+                    // Symuluję timeout przy pierwszej próbie, żeby wymusić retry.
                     if (++attempts == 1)
                         throw new TimeoutException();
 
@@ -196,6 +204,7 @@ public class SqlServerWarehouseReleaseConcurrencyTests
         });
     }
 
+    // Sprawdzam, że druga operacja na tym samym magazynie czeka, aż pierwsza zwolni blokadę.
     [Fact]
     public async Task Lock_SecondOperationWaitsForFirst()
     {
@@ -210,6 +219,7 @@ public class SqlServerWarehouseReleaseConcurrencyTests
             var repositoryA = new WarehouseOrderRepository(contextA);
             var repositoryB = new WarehouseOrderRepository(contextB);
 
+            // Sygnały do sterowania kolejnością wejścia w sekcję pod blokadą.
             var firstEntered = new TaskCompletionSource<bool>(
                 TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -263,6 +273,7 @@ public class SqlServerWarehouseReleaseConcurrencyTests
         });
     }
 
+    // Tworzę tymczasową bazę na LocalDB, migruję ją, odpalam test i na koniec usuwam.
     private static async Task WithDatabaseAsync(
         Func<DbContextOptions<WarehouseDbContext>, Task> test)
     {
@@ -297,6 +308,7 @@ public class SqlServerWarehouseReleaseConcurrencyTests
         }
         finally
         {
+            // Sprzątam bazę tylko wtedy, gdy udało się ją utworzyć.
             if (migrated)
             {
                 await using var cleanup =

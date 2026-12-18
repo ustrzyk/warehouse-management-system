@@ -68,11 +68,13 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Pamiętam, czy aparat skanuje teraz paletę, lokalizację, czy jest wyłączony.
 type CameraMode =
   | 'pallet'
   | 'location'
   | null
 
+// Ekran przemieszczeń: skanuję paletę, wybieram nową lokalizację i zapisuję ruch.
 export default function MovementsScreen({
   token,
   onSessionInvalid,
@@ -83,6 +85,7 @@ export default function MovementsScreen({
   const [locationCode, setLocationCode] =
     useState('')
 
+  // Dane palety i lokalizacji: skąd ją zabieram i dokąd chcę ją przenieść.
   const [details, setDetails] =
     useState<LogisticUnitDetails | null>(
       null,
@@ -109,6 +112,7 @@ export default function MovementsScreen({
   const [busy, setBusy] =
     useState(false)
 
+  // Po niepewnym zapisie blokuję dalsze kroki, dopóki nie odświeżę danych palety.
   const [requiresRefresh, setRequiresRefresh] =
     useState(false)
 
@@ -120,9 +124,11 @@ export default function MovementsScreen({
       null,
     )
 
+  // Trzymam tu kontroler bieżącego żądania, żeby nie puścić dwóch naraz.
   const requestRef =
     useRef<AbortController | null>(null)
 
+  // Przy wyjściu z ekranu przerywam trwające żądanie.
   useEffect(() => {
     return () => {
       requestRef.current?.abort()
@@ -130,6 +136,7 @@ export default function MovementsScreen({
     }
   }, [])
 
+  // Wspólny wrapper na żądania: jedno naraz, obsługa przerwania, sesji i błędów API.
   async function runRequest(
     operation: (
       signal: AbortSignal,
@@ -150,11 +157,13 @@ export default function MovementsScreen({
     try {
       await operation(controller.signal)
     } catch (error) {
+      // Przerwane żądanie to nie błąd, więc niczego nie pokazuję.
       if (controller.signal.aborted) {
         return
       }
 
       if (error instanceof ApiError) {
+        // Wygasła sesja albo wymuszona zmiana hasła — wylogowuję użytkownika.
         if (
           error.status === 401 ||
           (
@@ -179,6 +188,7 @@ export default function MovementsScreen({
           return
         }
 
+        // Serwer jawnie odrzucił zapis, więc każę odświeżyć dane przed kolejną próbą.
         if (
           saving &&
           (
@@ -200,6 +210,7 @@ export default function MovementsScreen({
         }
       }
 
+      // Nie wiem, czy zapis przeszedł, więc blokuję ekran do czasu odczytu palety.
       if (saving) {
         setRequiresRefresh(true)
         setAccepted(false)
@@ -219,6 +230,7 @@ export default function MovementsScreen({
           : 'Nie udało się pobrać danych.',
       )
     } finally {
+      // Zwalniam blokadę tylko, jeśli to wciąż moje żądanie.
       if (
         requestRef.current === controller
       ) {
@@ -228,6 +240,7 @@ export default function MovementsScreen({
     }
   }
 
+  // Czyszczę wybór lokalizacji docelowej i potwierdzenie.
   function resetDestination() {
     setLocationCode('')
     setLocations([])
@@ -235,6 +248,7 @@ export default function MovementsScreen({
     setAccepted(false)
   }
 
+  // Zaczynam nowe przemieszczenie od zera, ale nie w trakcie żądania.
   function resetOperation() {
     if (requestRef.current) {
       return
@@ -252,6 +266,7 @@ export default function MovementsScreen({
     resetDestination()
   }
 
+  // Szukam palety po kodzie, a potem pobieram jej szczegóły i aktualną lokalizację.
   function searchPallet(value: string) {
     if (requestRef.current) {
       return
@@ -292,6 +307,7 @@ export default function MovementsScreen({
         return
       }
 
+      // Kod musi wskazywać dokładnie jedną paletę.
       if (matches.length !== 1) {
         setErrorMessage(
           matches.length === 0
@@ -314,6 +330,7 @@ export default function MovementsScreen({
 
       setDetails(result)
 
+      // Przenoszę tylko palety odłożone na konkretną lokalizację.
       if (
         result.unit.status !== 'Stored' ||
         result.unit.storageLocationId === null
@@ -348,6 +365,7 @@ export default function MovementsScreen({
     })
   }
 
+  // Szukam lokalizacji docelowej; działa tylko, gdy paleta jest poprawnie odczytana.
   function searchLocation(value: string) {
     if (
       requestRef.current ||
@@ -392,6 +410,7 @@ export default function MovementsScreen({
         return
       }
 
+      // Odrzucam bieżącą lokalizację, inne magazyny i nieaktywne miejsca.
       const allowed = matches.filter(
         location =>
           location.id !== source.id &&
@@ -416,6 +435,7 @@ export default function MovementsScreen({
         return
       }
 
+      // Wybieram automatycznie tylko przy jednoznacznym trafieniu.
       if (
         matches.length === 1 &&
         allowed.length === 1
@@ -425,6 +445,7 @@ export default function MovementsScreen({
     })
   }
 
+  // Wynik z aparatu kieruję do wyszukiwania palety albo lokalizacji.
   function handleScan(scan: ScanResult) {
     const mode = cameraMode
 
@@ -437,6 +458,7 @@ export default function MovementsScreen({
     }
   }
 
+  // Paleta jest gotowa, gdy leży odłożona dokładnie tam, gdzie pokazuję źródło.
   const palletReady =
     details !== null &&
     source !== null &&
@@ -447,6 +469,7 @@ export default function MovementsScreen({
   const locked =
     busy || requiresRefresh
 
+  // Pozwalam zatwierdzić dopiero, gdy wszystkie warunki przemieszczenia są spełnione.
   const canMove =
     palletReady &&
     destination !== null &&
@@ -460,6 +483,7 @@ export default function MovementsScreen({
     !locked &&
     movement === null
 
+  // Przed zapisem jeszcze raz sprawdzam paletę i cel, potem przenoszę paletę.
   function confirmMovement() {
     if (
       !canMove ||
@@ -515,6 +539,7 @@ export default function MovementsScreen({
         return
       }
 
+      // Ktoś mógł w międzyczasie zmienić lokalizację docelową — wtedy przerywam.
       if (
         !currentDestination.isActive ||
         currentDestination.warehouseId !==
@@ -535,6 +560,7 @@ export default function MovementsScreen({
         return
       }
 
+      // Wszystko się zgadza, więc zapisuję przemieszczenie palety.
       const result = await moveLogisticUnit(
         token,
         unit.id,

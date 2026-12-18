@@ -9,6 +9,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Dostęp do bazy dla partii produktów.
 public class ProductBatchRepository : IProductBatchRepository
 {
     private readonly WarehouseDbContext _context;
@@ -18,6 +19,7 @@ public class ProductBatchRepository : IProductBatchRepository
         _context = context;
     }
 
+    // Pobieram stronę partii z filtrowaniem, sortowaniem i stronicowaniem.
     public async Task<(
         IReadOnlyList<ProductBatch> Items,
         int TotalCount)> GetPageAsync(
@@ -33,6 +35,7 @@ public class ProductBatchRepository : IProductBatchRepository
         {
             var search = query.Search.Trim();
 
+            // Szukam po numerze partii oraz po kodzie i nazwie produktu.
             batches = batches.Where(x =>
                 x.BatchNumber.Contains(search) ||
                 x.Product.Code.Contains(search) ||
@@ -58,6 +61,7 @@ public class ProductBatchRepository : IProductBatchRepository
         var totalCount = await batches
             .CountAsync(cancellationToken);
 
+        // Wybieram sortowanie z zapytania; domyślnie po numerze partii rosnąco.
         batches = (query.SortBy.ToLowerInvariant(),
                    query.Descending) switch
         {
@@ -94,6 +98,7 @@ public class ProductBatchRepository : IProductBatchRepository
         return (items, totalCount);
     }
 
+    // Pobieram partię z produktem, tylko do odczytu.
     public Task<ProductBatch?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -106,6 +111,7 @@ public class ProductBatchRepository : IProductBatchRepository
                 cancellationToken);
     }
 
+    // Pobieram partię ze śledzeniem zmian do edycji.
     public Task<ProductBatch?> GetTrackedByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -116,6 +122,7 @@ public class ProductBatchRepository : IProductBatchRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy produkt istnieje i jest aktywny.
     public Task<bool> ProductIsActiveAsync(
         int productId,
         CancellationToken cancellationToken)
@@ -127,6 +134,7 @@ public class ProductBatchRepository : IProductBatchRepository
                 cancellationToken);
     }
 
+    // Sprawdzam unikalność numeru partii w obrębie produktu, pomijając edytowaną partię.
     public Task<bool> BatchNumberExistsAsync(
         int productId,
         string batchNumber,
@@ -143,6 +151,7 @@ public class ProductBatchRepository : IProductBatchRepository
                 cancellationToken);
     }
 
+    // Dodaję nową partię do kontekstu.
     public async Task AddAsync(
         ProductBatch batch,
         CancellationToken cancellationToken)
@@ -151,6 +160,7 @@ public class ProductBatchRepository : IProductBatchRepository
             batch, cancellationToken);
     }
 
+    // Zapisuję zmiany; duplikat numeru partii zamieniam na wyjątek domenowy.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {

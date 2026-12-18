@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Domain.Entities;
 
+// Lokalizacja magazynowa (miejsce składowania) w obrębie strefy.
 public class StorageLocation
 {
     public int Id { get; set; }

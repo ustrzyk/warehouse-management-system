@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.Users;
 
+// Nowe hasło ustawiane użytkownikowi przez administratora.
 public sealed class ResetUserPasswordRequest
 {
     [Required]

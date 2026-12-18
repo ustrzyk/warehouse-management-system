@@ -2,6 +2,7 @@
 
 namespace Warehouse.Application.DTOs.UnitsOfMeasure;
 
+// Dane do edycji jednostki miary.
 public class UpdateUnitOfMeasureRequest
 {
     [Required]

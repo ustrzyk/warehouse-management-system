@@ -6,6 +6,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Tests;
 
+// Testuję serwis raportu audytu użytkowników na zamockowanym repozytorium.
 public sealed class UserAuditReportServiceTests
 {
     private readonly Mock<IUserAuditEventRepository>
@@ -19,6 +20,7 @@ public sealed class UserAuditReportServiceTests
             _repository.Object);
     }
 
+    // Sprawdzam, czy przy braku zdarzeń dostaję pustą stronę z poprawnym stronicowaniem.
     [Fact]
     public async Task GetReportPage_ReturnsEmptyResult()
     {
@@ -48,6 +50,7 @@ public sealed class UserAuditReportServiceTests
         Assert.Equal(20, result.PageSize);
     }
 
+    // Sprawdzam, czy serwis przepisuje pozycje i łączną liczbę z repozytorium bez zmian.
     [Fact]
     public async Task GetReportPage_PreservesItemsAndTotalCount()
     {
@@ -95,6 +98,7 @@ public sealed class UserAuditReportServiceTests
             result.Items[0].EventType);
     }
 
+    // Sprawdzam, czy wszystkie filtry i token anulowania trafiają do repozytorium 1:1.
     [Fact]
     public async Task GetReportPage_ForwardsFiltersAndToken()
     {

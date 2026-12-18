@@ -13,6 +13,7 @@ using Xunit;
 
 namespace Warehouse.Tests.Integration;
 
+// Testuję kompletację (pobrania z palet do zleceń) na prawdziwym SQL Serverze.
 [Trait("Category", "SqlServer")]
 public class SqlServerPickingIntegrationTests
 {
@@ -21,6 +22,7 @@ public class SqlServerPickingIntegrationTests
     private static readonly CancellationToken Cancellation =
         CancellationToken.None;
 
+    // Sprawdzam raport pracowników: grupowanie po userze, zakres dat, filtr i stronicowanie.
     [Fact]
     public async Task WorkerReport_GroupsOperationsByUser()
     {
@@ -48,6 +50,7 @@ public class SqlServerPickingIntegrationTests
             third.PickedByUserId = "worker-b";
             third.PickedAtUtc = now;
 
+            // Operacja bez usera i operacja sprzed dwóch dni nie powinny trafić do raportu.
             var historical = NewOperation(seed, 1m);
             historical.PickedByUserId = null;
             historical.PickedAtUtc = now;
@@ -103,6 +106,7 @@ public class SqlServerPickingIntegrationTests
             Assert.Equal("worker-b", workerB.UserId);
             Assert.Equal(1, workerB.OperationCount);
 
+            // Zawężam raport do jednego pracownika.
             query.UserId = "worker-b";
 
             var filtered =
@@ -116,6 +120,7 @@ public class SqlServerPickingIntegrationTests
 
             Assert.Equal("worker-b", single.UserId);
 
+            // Wracam do wszystkich i sprawdzam drugą stronę po jednym wierszu.
             query.UserId = null;
             query.Page = 2;
             query.PageSize = 1;
@@ -134,6 +139,7 @@ public class SqlServerPickingIntegrationTests
 
     // ---------- 1. Partial picking ----------
 
+    // Sprawdzam, że częściowe pobranie zmniejsza stan palety i zapisuje historię operacji.
     [Fact]
     public async Task Create_PartialPick_ReducesStockAndSavesHistory()
     {
@@ -199,6 +205,7 @@ public class SqlServerPickingIntegrationTests
 
     // ---------- 2. Completing an order ----------
 
+    // Sprawdzam, że pobranie całej zamówionej ilości od razu kończy zlecenie.
     [Fact]
     public async Task Create_FinalPick_CompletesOrder()
     {
@@ -250,6 +257,7 @@ public class SqlServerPickingIntegrationTests
 
     // ---------- 3. Idempotency ----------
 
+    // Upewniam się, że ponowienie żądania z tym samym RequestId nie pobiera towaru drugi raz.
     [Fact]
     public async Task Create_SameRequestTwice_DoesNotPickTwice()
     {
@@ -318,6 +326,7 @@ public class SqlServerPickingIntegrationTests
 
     // ---------- 4. Reusing RequestId incorrectly ----------
 
+    // Sprawdzam, że ten sam RequestId z inną ilością to konflikt, a nie nowe pobranie.
     [Fact]
     public async Task Create_SameRequestIdDifferentQuantity_ThrowsConflict()
     {
@@ -373,6 +382,7 @@ public class SqlServerPickingIntegrationTests
 
     // ---------- 5. Cannot exceed ordered quantity ----------
 
+    // Sprawdzam, że nie da się pobrać więcej, niż zamówiono, i nic się nie zmienia.
     [Fact]
     public async Task Create_TooMuchForOrder_RejectsWithoutChanges()
     {
@@ -401,6 +411,7 @@ public class SqlServerPickingIntegrationTests
 
     // ---------- 6. Cannot exceed available pallet stock ----------
 
+    // Sprawdzam, że nie da się pobrać więcej, niż leży na palecie.
     [Fact]
     public async Task Create_TooMuchForPallet_RejectsWithoutChanges()
     {
@@ -432,6 +443,7 @@ public class SqlServerPickingIntegrationTests
 
     // ---------- 7. Batch mismatch ----------
 
+    // Weryfikuję, że pobranie z innej partii niż w zleceniu jest odrzucane.
     [Fact]
     public async Task Create_WrongBatch_RejectsWithoutChanges()
     {
@@ -462,6 +474,7 @@ public class SqlServerPickingIntegrationTests
 
     // ---------- 8. Inactive location ----------
 
+    // Sprawdzam, że z palety w nieaktywnej lokacji nie da się nic pobrać.
     [Fact]
     public async Task Create_InactiveLocation_RejectsWithoutChanges()
     {
@@ -497,6 +510,7 @@ public class SqlServerPickingIntegrationTests
 
     // ---------- 9. SQL Server concurrency and rollback ----------
 
+    // Symuluję dwóch magazynierów na tej samej palecie: drugi zapis odpada i nic nie zostaje.
     [Fact]
     public async Task Save_StaleRowVersion_RejectsAndRollsBackOperation()
     {
@@ -596,6 +610,7 @@ public class SqlServerPickingIntegrationTests
 
     // ---------- 10. History and picking progress ----------
 
+    // Sprawdzam historię pobrań ze stronicowaniem i postęp zlecenia po trzech operacjach.
     [Fact]
     public async Task GetPage_AndProgress_ReturnPersistedOperations()
     {
@@ -608,6 +623,7 @@ public class SqlServerPickingIntegrationTests
                 seed = await SeedAsync(setup);
             }
 
+            // Każde pobranie robię w nowym kontekście, jak osobne żądania z terminala.
             foreach (var quantity in new[] { 1m, 2m, 3m })
             {
                 await using var context =
@@ -682,6 +698,7 @@ public class SqlServerPickingIntegrationTests
 
     // ---------- Helpers ----------
 
+    // Identyfikatory danych z seeda używane w testach.
     private sealed record SeedData(
         int OrderId,
         int OrderItemId,
@@ -689,6 +706,7 @@ public class SqlServerPickingIntegrationTests
         int PalletItemId,
         int LocationId);
 
+    // Składam serwis kompletacji na repozytoriach z jednym kontekstem.
     private static PickingService CreateService(
         WarehouseDbContext context)
     {
@@ -697,6 +715,7 @@ public class SqlServerPickingIntegrationTests
             new WarehouseOrderRepository(context));
     }
 
+    // Buduję żądanie pobrania; bez RequestId losuję nowy.
     private static CreatePickingRequest Request(
         SeedData seed,
         decimal quantity,
@@ -711,6 +730,7 @@ public class SqlServerPickingIntegrationTests
         };
     }
 
+    // Tworzę gotową operację pobrania do wstawienia bezpośrednio przez repozytorium.
     private static PickingOperation NewOperation(
         SeedData seed,
         decimal quantity)
@@ -731,6 +751,7 @@ public class SqlServerPickingIntegrationTests
         };
     }
 
+    // Przygotowuję magazyn, paletę i zwolnione zlecenie; parametry pozwalają ustawić przypadki brzegowe.
     private static async Task<SeedData> SeedAsync(
         WarehouseDbContext context,
         decimal orderedQuantity = 10m,
@@ -851,6 +872,7 @@ public class SqlServerPickingIntegrationTests
             location.Id);
     }
 
+    // Sprawdzam, że po odrzuconym pobraniu w bazie nic się nie ruszyło.
     private static async Task AssertUnchangedAsync(
         DbContextOptions<WarehouseDbContext> options,
         SeedData seed,
@@ -882,6 +904,7 @@ public class SqlServerPickingIntegrationTests
         Assert.Equal(expectedStock, item.Quantity);
     }
 
+    // Tworzę osobną bazę LocalDB z migracjami dla testu i usuwam ją na końcu.
     private static async Task RunWithTemporaryDatabaseAsync(
         Func<DbContextOptions<WarehouseDbContext>, Task> test)
     {

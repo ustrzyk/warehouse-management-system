@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.StorageLocations;
 
+// Dane nowej lokalizacji w wybranej strefie.
 public class CreateStorageLocationRequest
 {
     [Range(1, int.MaxValue)]

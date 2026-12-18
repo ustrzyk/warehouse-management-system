@@ -20,6 +20,7 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Dwa widoki modułu stanów: fizyczne pozycje i dostępność produktów.
 type StockView =
   | 'positions'
   | 'availability'
@@ -38,6 +39,7 @@ const tabs: readonly {
   },
 ]
 
+// Przełączam zakładki i renderuję wybrany widok stanów magazynowych.
 export default function StockModuleScreen({
   token,
   onSessionInvalid,

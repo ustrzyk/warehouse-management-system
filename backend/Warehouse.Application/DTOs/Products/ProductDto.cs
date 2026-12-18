@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.DTOs.Products;
 
+// Produkt spłaszczony razem z danymi kategorii i jednostki miary.
 public record ProductDto(
     int Id,
     string Code,

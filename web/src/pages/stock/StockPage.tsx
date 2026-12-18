@@ -10,10 +10,12 @@ type Props = {
   onUnauthorized: () => void
 }
 
+// Ekran stanów z dwiema zakładkami: stany fizyczne i dostępność towaru.
 export default function StockPage({
   token,
   onUnauthorized,
 }: Props) {
+  // Aktywną zakładkę odczytuję z widoku ekranu, domyślnie stany fizyczne.
   const [tab] = useScreenView('positions')
 
   return (

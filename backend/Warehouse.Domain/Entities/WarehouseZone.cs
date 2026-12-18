@@ -6,6 +6,7 @@ using System.Text;
 
 namespace Warehouse.Domain.Entities;
 
+// Strefa magazynu grupująca lokalizacje składowania.
 public class WarehouseZone
 {
     public int Id { get; set; }

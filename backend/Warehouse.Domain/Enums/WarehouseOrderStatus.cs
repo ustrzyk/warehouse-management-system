@@ -6,6 +6,7 @@ using System.Text;
 
 namespace Warehouse.Domain.Enums;
 
+// Kolejne etapy zamówienia: szkic, zwolnione do kompletacji, skompletowane, wysłane.
 public enum WarehouseOrderStatus
 {
     Draft = 0,

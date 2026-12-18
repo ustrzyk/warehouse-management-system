@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.DTOs.LogisticUnitMovements;
 
+// Pojedyncze przesunięcie palety między lokalizacjami.
 public record LogisticUnitMovementDto(
     int Id,
     int LogisticUnitId,

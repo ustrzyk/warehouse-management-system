@@ -9,6 +9,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Obsługuję operacje kompletacji (pickingu) w ramach zlecenia magazynowego.
 [ApiController]
 [Route("api/warehouse-orders/{orderId:int}/picks")]
 public class PickingOperationsController : ControllerBase
@@ -21,6 +22,7 @@ public class PickingOperationsController : ControllerBase
         _service = service;
     }
 
+    // Rejestruję pobranie towaru do zlecenia przez zalogowanego operatora.
     [Authorize(Roles = WarehouseRoles.LogisticsOperators)]
     [HttpPost]
     public async Task<ActionResult<PickingOperationDto>> Create(
@@ -51,6 +53,7 @@ public class PickingOperationsController : ControllerBase
             : Ok(operation);
     }
 
+    // Zwracam stronę operacji kompletacji dla zlecenia.
     [HttpGet]
     public async Task<ActionResult<
         PagedResult<PickingOperationDto>>> GetPage(
@@ -69,6 +72,7 @@ public class PickingOperationsController : ControllerBase
             : Ok(result);
     }
 
+    // Pobieram jedną operację kompletacji w obrębie zlecenia.
     [HttpGet("{pickingId:int}")]
     public async Task<ActionResult<PickingOperationDto>> GetById(
         int orderId,

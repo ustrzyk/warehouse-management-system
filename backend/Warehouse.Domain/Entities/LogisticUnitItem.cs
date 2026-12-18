@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Domain.Entities;
 
+// Pozycja zawartości palety: ile danego produktu (i partii) na niej leży.
 public class LogisticUnitItem
 {
     public int Id { get; set; }
@@ -27,6 +28,7 @@ public class LogisticUnitItem
     // Ilosc w podstawowej jednostce produktu
     public decimal Quantity { get; set; }
 
+    // Chroni ilość przed nadpisaniem przy równoległych pobraniach.
     public byte[] RowVersion { get; set; } = Array.Empty<byte>();
 
 }

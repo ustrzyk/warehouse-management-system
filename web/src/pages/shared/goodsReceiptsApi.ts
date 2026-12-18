@@ -1,3 +1,4 @@
+// Odpowiadam kształtem stronicowanej odpowiedzi z API.
 export type PagedResult<T> = {
   items: T[]
   totalCount: number
@@ -50,24 +51,28 @@ export type GoodsReceiptItem = {
   quantity: number
 }
 
+// Opisuję format ProblemDetails zwracany przez backend przy błędach.
 type ApiProblem = {
   detail?: string
   title?: string
   errors?: Record<string, string[]>
 }
 
+// Rzucam ten błąd po 401, żeby ekran mógł wylogować użytkownika.
 export class SessionExpiredError extends Error {
   constructor() {
     super('Sesja wygasła.')
   }
 }
 
+// Zamieniam wyjątek na komunikat dla użytkownika, a błąd sieci na czytelny tekst.
 export function getUserFacingErrorMessage(
   error: unknown,
   fallback: string,
 ): string {
   if (!(error instanceof Error)) return fallback
 
+  // Rozpoznaję błędy fetch z różnych przeglądarek, gdy serwer jest nieosiągalny.
   if (
     error instanceof TypeError &&
     /^(failed to fetch|load failed|networkerror when attempting to fetch resource\.)$/i
@@ -80,6 +85,7 @@ export function getUserFacingErrorMessage(
   return error.message || fallback
 }
 
+// Wyciągam z odpowiedzi API najlepszy możliwy komunikat błędu dla użytkownika.
 export async function readApiError(
   response: Response,
   fallback: string,
@@ -92,6 +98,7 @@ export async function readApiError(
     return 'Brak uprawnień do wykonania tej operacji.'
   }
 
+  // Ciało odpowiedzi może nie być JSON-em, wtedy po prostu dostaję null.
   const problem = await response.json().catch(() => null) as
     ApiProblem | null
 
@@ -102,6 +109,7 @@ export async function readApiError(
     return problem.detail
   }
 
+  // Zbieram błędy walidacji ze wszystkich pól i pokazuję najwyżej trzy.
   const validationMessages = Object.values(
     problem?.errors ?? {},
   )
@@ -121,6 +129,7 @@ export async function readApiError(
   return `${fallback} (HTTP ${response.status}).`
 }
 
+// Pobieram wszystkie strony listy po 100 rekordów, aż zbiorę całość.
 export async function fetchAllPages<T>(
   url: string,
   token: string,
@@ -143,6 +152,7 @@ export async function fetchAllPages<T>(
     const result = (await response.json()) as PagedResult<T>
     items.push(...result.items)
     totalCount = result.totalCount
+    // Przerywam przy pustej stronie, żeby nie zapętlić się, gdy dane się zmienią.
     if (result.items.length === 0) break
     page += 1
   } while (items.length < totalCount)
@@ -151,6 +161,7 @@ export async function fetchAllPages<T>(
 
 export { formatDate } from './utcDate'
 
+// Tłumaczę status przyjęcia z API na polską etykietę.
 export function receiptStatus(status: string) {
   return status === 'Draft' ? 'Szkic' : status === 'Received' ? 'Przyjęte' : status
 }

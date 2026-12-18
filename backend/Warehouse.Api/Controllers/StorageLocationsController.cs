@@ -8,6 +8,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Zarządzam lokalizacjami składowania w strukturze magazynu.
 [ApiController]
 [Route("api/storage-locations")]
 public class StorageLocationsController : ControllerBase
@@ -20,6 +21,7 @@ public class StorageLocationsController : ControllerBase
         _service = service;
     }
 
+    // Zwracam stronę lokalizacji według filtrów.
     [HttpGet]
     public async Task<ActionResult<PagedResult<StorageLocationDto>>>
         GetPage(
@@ -32,6 +34,7 @@ public class StorageLocationsController : ControllerBase
         return Ok(result);
     }
 
+    // Pobieram lokalizację po ID.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<StorageLocationDto>> GetById(
         int id,
@@ -48,6 +51,7 @@ public class StorageLocationsController : ControllerBase
             : Ok(location);
     }
 
+    // Dodaję lokalizację; dostęp tylko dla edytorów struktury.
     [Authorize(Roles = WarehouseRoles.StructureEditors)]
     [HttpPost]
     public async Task<ActionResult<StorageLocationDto>> Create(
@@ -63,6 +67,7 @@ public class StorageLocationsController : ControllerBase
             location);
     }
 
+    // Aktualizuję dane lokalizacji.
     [Authorize(Roles = WarehouseRoles.StructureEditors)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<StorageLocationDto>> Update(
@@ -81,6 +86,7 @@ public class StorageLocationsController : ControllerBase
             : Ok(location);
     }
 
+    // Dezaktywuję lokalizację zamiast usuwać ją z bazy.
     [Authorize(Roles = WarehouseRoles.StructureEditors)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(

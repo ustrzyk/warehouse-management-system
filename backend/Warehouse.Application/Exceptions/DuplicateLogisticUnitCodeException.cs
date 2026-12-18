@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.Exceptions;
 
+// Rzucam, gdy numer LE palety jest już zajęty.
 public sealed class DuplicateLogisticUnitCodeException : Exception
 {
     public DuplicateLogisticUnitCodeException(

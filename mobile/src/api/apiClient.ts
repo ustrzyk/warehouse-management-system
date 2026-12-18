@@ -5,6 +5,7 @@ import {
 
 import { ApiError } from './apiError'
 
+// Opcje pojedynczego żądania: metoda, token Bearer, body i sygnał anulowania.
 export type ApiRequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   token?: string
@@ -12,6 +13,7 @@ export type ApiRequestOptions = {
   signal?: AbortSignal
 }
 
+// Kształt odpowiedzi ProblemDetails, z której wyciągam komunikat błędu.
 type ApiProblem = {
   title?: string
   detail?: string
@@ -19,6 +21,7 @@ type ApiProblem = {
   code?: string
 }
 
+// Wspólny wrapper na fetch: dokładam token, pilnuję timeoutu i mapuję błędy na ApiError.
 export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {},
@@ -34,6 +37,7 @@ export async function apiRequest<T>(
     )
   }
 
+  // Odrzucam ścieżki, które mogłyby wyprowadzić żądanie poza bazowy adres API.
   if (
     !path.startsWith('/') ||
     path.startsWith('//') ||
@@ -53,6 +57,7 @@ export async function apiRequest<T>(
     )
   }
 
+  // Własny kontroler łączy anulowanie z zewnątrz i mój timeout w jednym sygnale.
   const controller = new AbortController()
 
   let timedOut = false
@@ -91,6 +96,7 @@ export async function apiRequest<T>(
       },
     )
 
+    // Dla błędów HTTP szukam czytelnego komunikatu w detail, message lub title.
     if (!response.ok) {
       let problem: ApiProblem = {}
 
@@ -137,6 +143,7 @@ export async function apiRequest<T>(
       )
     }
   } catch (error) {
+    // Mapuję przerwania i błędy sieci na konkretne rodzaje ApiError.
     if (timedOut) {
       throw new ApiError(
         'timeout',
@@ -161,6 +168,7 @@ export async function apiRequest<T>(
         'Sprawdź sieć i certyfikat HTTPS.',
     )
   } finally {
+    // Zawsze sprzątam timer i nasłuch na zewnętrzny sygnał.
     clearTimeout(timeout)
 
     options.signal?.removeEventListener(

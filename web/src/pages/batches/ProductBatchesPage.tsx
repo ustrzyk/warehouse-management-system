@@ -24,6 +24,7 @@ type Props = {
 
 const PAGE_SIZE = 8
 
+// Pokazuję listę partii z filtrami, sortowaniem, stronicowaniem i zmianą statusu.
 export default function ProductBatchesPage({
   token,
   canEditBatches,
@@ -39,6 +40,7 @@ export default function ProductBatchesPage({
   const [products, setProducts] = useState<BatchProduct[]>([])
   const [page, setPage] = useState(1)
 
+  // Trzymam osobno wpisywany tekst i zatwierdzoną frazę, żeby nie pytać API przy każdym znaku.
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [productId, setProductId] = useState(0)
@@ -55,12 +57,14 @@ export default function ProductBatchesPage({
   const [actionError, setActionError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
+  // Blokuję podwójne kliknięcie, zanim stan busyId zdąży się odświeżyć.
   const mutationPending = useRef(false)
 
   function refresh() {
     setReload(current => current + 1)
   }
 
+  // Pobieram wszystkie produkty do listy filtra, posortowane po kodzie.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -98,6 +102,7 @@ export default function ProductBatchesPage({
     return () => controller.abort()
   }, [token, onUnauthorized])
 
+  // Pobieram listę partii przy każdej zmianie filtrów, sortowania lub strony.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -106,6 +111,7 @@ export default function ProductBatchesPage({
       setListError(null)
       setData(null)
 
+      // Buduję query string; opcjonalne filtry dodaję tylko, gdy są ustawione.
       const params = new URLSearchParams({
         Page: String(page),
         PageSize: String(PAGE_SIZE),
@@ -155,6 +161,7 @@ export default function ProductBatchesPage({
 
         if (controller.signal.aborted) return
 
+        // Sprawdzam, czy odpowiedź ma sensowny format, zanim ją pokażę.
         if (
           !Array.isArray(result.items) ||
           !Number.isSafeInteger(result.totalCount) ||
@@ -168,6 +175,7 @@ export default function ProductBatchesPage({
           Math.ceil(result.totalCount / PAGE_SIZE),
         )
 
+        // Gdy strona wypadła poza zakres (np. po dezaktywacji), cofam się na ostatnią.
         if (page > lastPage) {
           setPage(lastPage)
           return
@@ -194,12 +202,14 @@ export default function ProductBatchesPage({
     status, sortBy, descending, reload,
   ])
 
+  // Zatwierdzam frazę wyszukiwania i wracam na pierwszą stronę.
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSearch(searchInput.trim())
     setPage(1)
   }
 
+  // Przywracam domyślne filtry i sortowanie.
   function clearFilters() {
     setSearchInput('')
     setSearch('')
@@ -210,6 +220,7 @@ export default function ProductBatchesPage({
     setPage(1)
   }
 
+  // Aktywuję lub dezaktywuję partię po potwierdzeniu i odświeżam listę.
   async function toggleActive(batch: ProductBatch) {
     if (
       !canEditBatches ||
@@ -238,6 +249,7 @@ export default function ProductBatchesPage({
     try {
       let response: Response
 
+      // Dezaktywacja to DELETE; aktywacja to PUT z aktualnymi danymi partii.
       if (batch.isActive) {
         response = await fetch(
           `/api/product-batches/${batch.id}`,
@@ -249,6 +261,7 @@ export default function ProductBatchesPage({
           },
         )
       } else {
+        // Najpierw pobieram świeży stan partii, żeby nie nadpisać cudzych zmian.
         const currentResponse = await fetch(
           `/api/product-batches/${batch.id}`,
           {
@@ -314,6 +327,7 @@ export default function ProductBatchesPage({
           : 'aktywowana.'),
       )
     } catch (err) {
+      // Przy zerwanym połączeniu nie wiem, czy zmiana przeszła, więc o tym ostrzegam.
       setActionError(
         err instanceof TypeError
           ? 'Połączenie zostało przerwane. ' +

@@ -14,6 +14,7 @@ type Props = {
   onLogout?: () => void
 }
 
+// Pokazuję spinner podczas sprawdzania sesji albo błąd z opcją ponowienia i wylogowania.
 export default function SessionLoadingScreen({
   message,
   onRetry,

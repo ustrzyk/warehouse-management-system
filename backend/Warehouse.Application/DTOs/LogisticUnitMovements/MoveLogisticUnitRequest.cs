@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.LogisticUnitMovements;
 
+// Docelowa lokalizacja i notatka przy przesuwaniu palety.
 public class MoveLogisticUnitRequest
 {
     [Range(1, int.MaxValue)]

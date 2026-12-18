@@ -9,6 +9,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Dostęp do bazy dla kategorii produktów.
 public class ProductCategoryRepository
     : IProductCategoryRepository
 {
@@ -20,6 +21,7 @@ public class ProductCategoryRepository
         _context = context;
     }
 
+    // Pobieram stronę kategorii z wyszukiwaniem, filtrem aktywności i sortowaniem.
     public async Task<(
         IReadOnlyList<ProductCategory> Items,
         int TotalCount)> GetPageAsync(
@@ -49,6 +51,7 @@ public class ProductCategoryRepository
         var totalCount = await categories
             .CountAsync(cancellationToken);
 
+        // Sortuję po kodzie lub nazwie; domyślnie po nazwie rosnąco.
         categories = (
             query.SortBy.ToLowerInvariant(),
             query.Descending
@@ -79,6 +82,7 @@ public class ProductCategoryRepository
         return (items, totalCount);
     }
 
+    // Pobieram kategorię tylko do odczytu.
     public async Task<ProductCategory?> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -90,6 +94,7 @@ public class ProductCategoryRepository
                 cancellationToken);
     }
 
+    // Pobieram kategorię ze śledzeniem, żeby ją zaktualizować.
     public async Task<ProductCategory?> GetTrackedByIdAsync(
         int id,
         CancellationToken cancellationToken)
@@ -100,6 +105,7 @@ public class ProductCategoryRepository
                 cancellationToken);
     }
 
+    // Sprawdzam, czy kod jest zajęty przez inną kategorię niż edytowana.
     public async Task<bool> CodeExistsAsync(
         string code,
         int? excludeId,
@@ -118,6 +124,7 @@ public class ProductCategoryRepository
         return await query.AnyAsync(cancellationToken);
     }
 
+    // Dodaję nową kategorię do kontekstu.
     public async Task AddAsync(
         ProductCategory category,
         CancellationToken cancellationToken)
@@ -127,6 +134,7 @@ public class ProductCategoryRepository
             cancellationToken);
     }
 
+    // Zapisuję zmiany; naruszenie unikalności kodu zamieniam na wyjątek domenowy.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {

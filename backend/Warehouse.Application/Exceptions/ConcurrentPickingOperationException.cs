@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.Exceptions;
 
+// Rzucam, gdy zamówienie albo paleta zmieniły się w trakcie pobrania.
 public sealed class ConcurrentPickingOperationException : Exception
 {
     public ConcurrentPickingOperationException(

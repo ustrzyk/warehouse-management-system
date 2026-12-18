@@ -71,14 +71,17 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Określam, do którego pola trafi wynik skanowania (null = kamera zamknięta).
 type CameraMode =
   | 'search'
   | 'batch'
   | 'location'
   | null
 
+// Liczba pozycji magazynowych na jednej stronie.
 const PAGE_SIZE = 20
 
+// Przeglądam fizyczne stany: filtruję po produkcie, partii, lokalizacji i magazynie.
 export default function StockScreen({
   token,
   onSessionInvalid,
@@ -93,6 +96,7 @@ export default function StockScreen({
   const [warehouses, setWarehouses] =
     useState<Warehouse[]>([])
 
+  // Zapamiętuję, dla jakiego tokenu i próby zakończyło się pobieranie magazynów.
   const [settledWarehouseRequest, setSettledWarehouseRequest] =
     useState<{
       token: string
@@ -114,6 +118,7 @@ export default function StockScreen({
   const [cameraMode, setCameraMode] =
     useState<CameraMode>(null)
 
+  // Zmiana query automatycznie uruchamia pobieranie stanów w efekcie niżej.
   const [query, setQuery] =
     useState<StockPositionQuery>({
       page: 1,
@@ -137,12 +142,14 @@ export default function StockScreen({
   const [resolvingScan, setResolvingScan] =
     useState(false)
 
+  // Osobny kontroler na rozpoznawanie zeskanowanego kodu produktu.
   const scanControllerRef =
     useRef<AbortController | null>(null)
 
   const invalidSessionRef =
     useRef(onSessionInvalid)
 
+  // Ładowanie wyliczam z porównania: trwa, dopóki ostatnie zakończone żądanie nie pasuje.
   const warehouseLoading =
     settledWarehouseRequest?.token !== token ||
     settledWarehouseRequest?.attempt !==
@@ -152,11 +159,13 @@ export default function StockScreen({
     settledStockRequest?.token !== token ||
     settledStockRequest?.query !== query
 
+  // Trzymam w refie najnowszy callback utraty sesji.
   useEffect(() => {
     invalidSessionRef.current =
       onSessionInvalid
   }, [onSessionInvalid])
 
+  // Pobieram listę aktywnych magazynów do filtra; ponawiam po zmianie warehouseAttempt.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -177,6 +186,7 @@ export default function StockScreen({
           return
         }
 
+        // Przy 401 lub wymuszonej zmianie hasła oddaję sterowanie do obsługi sesji.
         if (
           error instanceof ApiError &&
           (
@@ -212,6 +222,7 @@ export default function StockScreen({
     }
   }, [token, warehouseAttempt])
 
+  // Pobieram stany magazynowe przy każdej zmianie query, a poprzednie żądanie anuluję.
   useEffect(() => {
     const controller = new AbortController()
 
@@ -271,6 +282,7 @@ export default function StockScreen({
     }
   }, [token, query])
 
+  // Przy odmontowaniu przerywam rozpoznawanie skanu, jeśli jeszcze trwa.
   useEffect(() => {
     return () => {
       scanControllerRef.current?.abort()
@@ -278,6 +290,7 @@ export default function StockScreen({
     }
   }, [])
 
+  // Przycinam i sprawdzam długość filtrów, potem ustawiam nowe query od strony 1.
   function applyFilters(
     nextSearch = search,
     nextBatch = batchNumber,
@@ -319,6 +332,7 @@ export default function StockScreen({
     })
   }
 
+  // Anuluję trwające rozpoznawanie zeskanowanego kodu.
   function cancelScanResolution() {
     scanControllerRef.current?.abort()
     scanControllerRef.current = null
@@ -326,6 +340,7 @@ export default function StockScreen({
     setResolvingScan(false)
   }
 
+  // Zeruję wszystkie filtry i wracam do pełnej listy stanów.
   function resetFilters() {
     cancelScanResolution()
 
@@ -349,11 +364,13 @@ export default function StockScreen({
     })
   }
 
+  // Zwiększam licznik prób, co ponownie odpala pobieranie magazynów.
   function retryWarehouses() {
     setWarehouseError('')
     setWarehouseAttempt(previous => previous + 1)
   }
 
+  // Kopiuję query do nowego obiektu, żeby wymusić ponowne pobranie tych samych danych.
   function refreshStock() {
     setResult(null)
     setErrorMessage('')
@@ -362,6 +379,7 @@ export default function StockScreen({
     }))
   }
 
+  // Zamieniam zeskanowany kod lub EAN na kod produktu i filtruję po nim stany.
   async function resolveScannedProduct(
     code: string,
   ) {
@@ -376,6 +394,7 @@ export default function StockScreen({
     setErrorMessage('')
 
     try {
+      // Przechodzę przez wszystkie strony wyników i zostawiam tylko dokładne trafienia.
       const products =
         await collectPagedResults(
           (page, pageSize) =>
@@ -402,6 +421,7 @@ export default function StockScreen({
         return
       }
 
+      // Niejednoznaczny kod odrzucam, a brak trafienia szukam dalej po surowym kodzie.
       if (products.length > 1) {
         setErrorMessage(
           'Kod odpowiada kilku produktom. ' +
@@ -459,6 +479,7 @@ export default function StockScreen({
     }
   }
 
+  // Waliduję skan i wstawiam go do pola zależnie od trybu kamery.
   function handleScan(scan: ScanResult) {
     const mode = cameraMode
     const code = normalizeBarcode(scan.code)
@@ -503,6 +524,7 @@ export default function StockScreen({
     }
   }
 
+  // Otwieram kamerę dla wybranego pola i czyszczę stare komunikaty.
   function openScanner(mode: CameraMode) {
     Keyboard.dismiss()
 
@@ -511,6 +533,7 @@ export default function StockScreen({
     setCameraMode(mode)
   }
 
+  // Zmieniam stronę, ale nie w trakcie ładowania ani rozpoznawania skanu.
   function changePage(page: number) {
     if (page < 1 || loading || resolvingScan) {
       return
@@ -542,6 +565,7 @@ export default function StockScreen({
       )
     : 1
 
+  // Na czas rozpoznawania skanu blokuję edycję formularza.
   const locked = resolvingScan
 
   return (

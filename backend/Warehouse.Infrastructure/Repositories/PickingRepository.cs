@@ -9,6 +9,7 @@ using Warehouse.Infrastructure.Persistence;
 
 namespace Warehouse.Infrastructure.Repositories;
 
+// Dostęp do bazy dla operacji kompletacji i raportów pobrań.
 public class PickingRepository : IPickingRepository
 {
     private readonly WarehouseDbContext _context;
@@ -18,6 +19,7 @@ public class PickingRepository : IPickingRepository
         _context = context;
     }
 
+    // Sprawdzam, czy zamówienie w ogóle istnieje.
     public Task<bool> OrderExistsAsync(
         int orderId,
         CancellationToken cancellationToken)
@@ -27,6 +29,7 @@ public class PickingRepository : IPickingRepository
             .AnyAsync(x => x.Id == orderId, cancellationToken);
     }
 
+    // Szukam operacji po RequestId, żeby powtórzone żądanie nie pobrało towaru drugi raz.
     public Task<PickingOperation?> GetByRequestIdAsync(
         Guid requestId,
         CancellationToken cancellationToken)
@@ -38,6 +41,7 @@ public class PickingRepository : IPickingRepository
                 cancellationToken);
     }
 
+    // Pobieram śledzoną pozycję zamówienia razem z zamówieniem i magazynem.
     public Task<WarehouseOrderItem?> GetTrackedOrderItemAsync(
         int orderId,
         int orderItemId,
@@ -52,6 +56,7 @@ public class PickingRepository : IPickingRepository
                 cancellationToken);
     }
 
+    // Pobieram śledzoną pozycję palety razem z lokalizacją, strefą i magazynem.
     public Task<LogisticUnitItem?> GetTrackedPalletItemAsync(
         int logisticUnitItemId,
         CancellationToken cancellationToken)
@@ -68,6 +73,7 @@ public class PickingRepository : IPickingRepository
                 cancellationToken);
     }
 
+    // Sumuję już pobraną ilość dla pozycji zamówienia; brak operacji to zero.
     public async Task<decimal> GetPickedQuantityAsync(
         int orderItemId,
         CancellationToken cancellationToken)
@@ -82,6 +88,7 @@ public class PickingRepository : IPickingRepository
         return total ?? 0m;
     }
 
+    // Dodaję nową operację kompletacji do kontekstu.
     public async Task AddAsync(
         PickingOperation operation,
         CancellationToken cancellationToken)
@@ -90,6 +97,7 @@ public class PickingRepository : IPickingRepository
             operation, cancellationToken);
     }
 
+    // Zapisuję zmiany; konflikt współbieżny i duplikat zamieniam na wyjątki kompletacji.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {
@@ -111,6 +119,7 @@ public class PickingRepository : IPickingRepository
         }
     }
 
+    // Pobieram stronę operacji kompletacji dla zamówienia, od najnowszych.
     public async Task<(
         IReadOnlyList<PickingOperation> Items,
         int TotalCount)> GetPageAsync(
@@ -135,6 +144,7 @@ public class PickingRepository : IPickingRepository
         return (items, totalCount);
     }
 
+    // Pobieram jedną operację, pilnując, żeby należała do tego zamówienia.
     public Task<PickingOperation?> GetByIdAsync(
         int orderId,
         int pickingId,
@@ -148,6 +158,7 @@ public class PickingRepository : IPickingRepository
                 cancellationToken);
     }
 
+    // Buduję raport pobrań z filtrami po magazynie, produkcie, frazie i zakresie dat.
     public async Task<(
         IReadOnlyList<PickingReportItemDto> Items,
         int TotalCount)>
@@ -178,6 +189,7 @@ public class PickingRepository : IPickingRepository
         {
             var search = filter.Search.Trim();
 
+            // Szukam po numerze zamówienia, produkcie, palecie, lokalizacji i partii.
             query = query.Where(x =>
                 x.WarehouseOrder.Number.Contains(search) ||
                 x.ProductCode.Contains(search) ||
@@ -206,6 +218,7 @@ public class PickingRepository : IPickingRepository
         var totalCount = await query.CountAsync(
             cancellationToken);
 
+        // Sortuję od najnowszych pobrań, stronicuję i rzutuję na DTO raportu.
         var items = await query
             .OrderByDescending(x => x.PickedAtUtc)
             .ThenByDescending(x => x.Id)
@@ -228,6 +241,7 @@ public class PickingRepository : IPickingRepository
         return (items, totalCount);
     }
 
+    // Buduję raport wydajności magazynierów: operacje zgrupowane per użytkownik.
     public async Task<(
         IReadOnlyList<PickingWorkerReportItemDto> Items,
         int TotalCount)>
@@ -235,6 +249,7 @@ public class PickingRepository : IPickingRepository
             PickingWorkerReportQuery filter,
             CancellationToken cancellationToken)
     {
+        // Pomijam operacje bez przypisanego użytkownika.
         IQueryable<PickingOperation> query =
             _context.PickingOperations
                 .AsNoTracking()
@@ -272,6 +287,7 @@ public class PickingRepository : IPickingRepository
                 x.PickedAtUtc < toUtc);
         }
 
+        // Grupuję po użytkowniku: liczba operacji, zamówień, produktów i zakres czasu.
         var grouped = query
             .GroupBy(x => x.PickedByUserId!)
             .Select(g => new
@@ -291,6 +307,7 @@ public class PickingRepository : IPickingRepository
         var totalCount = await grouped.CountAsync(
             cancellationToken);
 
+        // Sortuję grupy po ostatnim pobraniu i stronicuję już po zgrupowaniu.
         var rows = await grouped
             .OrderBy(x => x.LastPickedAtUtc)
             .ThenBy(x => x.UserId)
@@ -298,6 +315,7 @@ public class PickingRepository : IPickingRepository
             .Take(filter.PageSize)
             .ToListAsync(cancellationToken);
 
+        // Dociągam login i nazwisko tylko dla użytkowników z bieżącej strony.
         var userIds = rows
             .Select(x => x.UserId)
             .Distinct()

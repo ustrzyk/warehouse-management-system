@@ -9,6 +9,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Zbieram w jednym miejscu raporty kompletacji i ruchów jednostek logistycznych.
 [ApiController]
 [Authorize]
 [Route("api/reports")]
@@ -28,6 +29,7 @@ public sealed class ReportsController : ControllerBase
         _logisticUnitService = logisticUnitService;
     }
 
+    // Zwracam raport operacji kompletacji dla każdego zalogowanego.
     [HttpGet("picking-operations")]
     public async Task<
         ActionResult<PagedResult<PickingReportItemDto>>>
@@ -43,6 +45,7 @@ public sealed class ReportsController : ControllerBase
         return Ok(result);
     }
 
+    // Pokazuję wydajność pracowników kompletacji tylko osobom zarządzającym zleceniami.
     [Authorize(Roles = WarehouseRoles.OrderManagers)]
     [HttpGet("picking-workers")]
     public async Task<
@@ -59,6 +62,7 @@ public sealed class ReportsController : ControllerBase
         return Ok(result);
     }
 
+    // Zwracam raport przesunięć jednostek logistycznych.
     [Authorize(Roles = WarehouseRoles.LogisticsOperators)]
     [HttpGet("logistic-unit-movements")]
     public async Task<ActionResult<
@@ -76,6 +80,7 @@ public sealed class ReportsController : ControllerBase
         return Ok(result);
     }
 
+    // Zwracam raport zdarzeń jednostek; przerwane zapytanie mapuję na 499 albo 503.
     [Authorize(Roles = WarehouseRoles.OrderManagers)]
     [HttpGet("logistic-unit-events")]
     public async Task<ActionResult<

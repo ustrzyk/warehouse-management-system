@@ -1,6 +1,7 @@
 ﻿
 namespace Warehouse.Application.DTOs.Stock;
 
+// Pozycja stanu: ile towaru leży na konkretnej palecie i lokalizacji.
 public record StockPositionDto(
     int WarehouseId,
     string WarehouseCode,

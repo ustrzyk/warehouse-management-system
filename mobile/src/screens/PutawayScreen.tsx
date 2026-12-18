@@ -62,11 +62,13 @@ type Props = {
   onSessionInvalid: () => void
 }
 
+// Pamiętam, czy aparat czyta teraz kod palety, lokalizacji, czy jest zamknięty.
 type CameraMode =
   | 'pallet'
   | 'location'
   | null
 
+// Ekran odkładania: skanuję nową paletę i odkładam ją na wybraną lokalizację.
 export default function PutawayScreen({
   token,
   onSessionInvalid,
@@ -77,6 +79,7 @@ export default function PutawayScreen({
   const [locationCode, setLocationCode] =
     useState('')
 
+  // Paleta z pozycjami oraz kandydaci na lokalizację docelową.
   const [details, setDetails] =
     useState<LogisticUnitDetails | null>(
       null,
@@ -97,17 +100,21 @@ export default function PutawayScreen({
   const [busy, setBusy] =
     useState(false)
 
+  // Gdy wynik zapisu jest niepewny, wymagam ponownego odczytu palety.
   const [requiresRefresh, setRequiresRefresh] =
     useState(false)
 
   const [errorMessage, setErrorMessage] =
     useState('')
 
+  // Kontroler aktywnego żądania — pilnuję, żeby leciało tylko jedno naraz.
   const requestRef =
     useRef<AbortController | null>(null)
 
+  // Blokuję otwarcie drugiego okna potwierdzenia, gdy pierwsze jeszcze wisi.
   const confirmationRef = useRef(false)
 
+  // Przy opuszczeniu ekranu przerywam żądanie i zdejmuję blokadę potwierdzenia.
   useEffect(() => {
     return () => {
       requestRef.current?.abort()
@@ -116,6 +123,7 @@ export default function PutawayScreen({
     }
   }, [])
 
+  // Odpalam żądanie z AbortController i jednym miejscem obsługi błędów sesji i API.
   async function runRequest(
     operation: (
       signal: AbortSignal,
@@ -136,11 +144,13 @@ export default function PutawayScreen({
     try {
       await operation(controller.signal)
     } catch (error) {
+      // Po przerwaniu żądania nie pokazuję żadnego błędu.
       if (controller.signal.aborted) {
         return
       }
 
       if (error instanceof ApiError) {
+        // Sesja wygasła lub trzeba zmienić hasło, więc odsyłam do logowania.
         if (
           error.status === 401 ||
           (
@@ -165,6 +175,7 @@ export default function PutawayScreen({
           return
         }
 
+        // Serwer odrzucił odłożenie, więc przed kolejną próbą wymagam odświeżenia.
         if (saving && error.status === 400) {
           setRequiresRefresh(true)
 
@@ -178,6 +189,7 @@ export default function PutawayScreen({
         }
       }
 
+      // Nie wiem, czy paleta się zapisała, więc blokuję ekran do ponownego odczytu.
       if (saving) {
         setRequiresRefresh(true)
 
@@ -203,12 +215,14 @@ export default function PutawayScreen({
     }
   }
 
+  // Czyszczę wybraną lokalizację i listę wyników.
   function resetLocation() {
     setLocationCode('')
     setLocations([])
     setDestination(null)
   }
 
+  // Zaczynam odkładanie od nowa, o ile nic się teraz nie wysyła.
   function resetOperation() {
     if (requestRef.current) {
       return
@@ -224,6 +238,7 @@ export default function PutawayScreen({
     resetLocation()
   }
 
+  // Po zeskanowaniu palety pobieram jej szczegóły i sprawdzam, czy da się ją odłożyć.
   function searchPallet(value: string) {
     if (requestRef.current) {
       return
@@ -284,6 +299,7 @@ export default function PutawayScreen({
       setDetails(result)
       setRequiresRefresh(false)
 
+      // Odkładam tylko nowe palety bez lokalizacji i z jakąkolwiek zawartością.
       if (result.unit.status !== 'Created') {
         setErrorMessage(
           'Ta paleta nie oczekuje na pierwsze odłożenie. ' +
@@ -310,6 +326,7 @@ export default function PutawayScreen({
     })
   }
 
+  // Szukam lokalizacji w magazynie palety; wcześniej upewniam się, że paleta jest gotowa.
   function searchLocation(value: string) {
     if (
       requestRef.current ||
@@ -365,12 +382,14 @@ export default function PutawayScreen({
         return
       }
 
+      // Przy jednym trafieniu od razu ustawiam je jako cel.
       if (matches.length === 1) {
         setDestination(matches[0])
       }
     })
   }
 
+  // Zeskanowany kod przekazuję do wyszukiwania palety lub lokalizacji.
   function handleScan(scan: ScanResult) {
     const mode = cameraMode
 
@@ -383,6 +402,7 @@ export default function PutawayScreen({
     }
   }
 
+  // Paleta nadaje się do odłożenia: nowa, bez lokalizacji i nie pusta.
   const palletReady =
     details !== null &&
     details.unit.status === 'Created' &&
@@ -399,6 +419,7 @@ export default function PutawayScreen({
     cameraMode === null &&
     completedUnit === null
 
+  // Pytam o potwierdzenie fizycznego odłożenia i dopiero wtedy zapisuję lokalizację.
   function confirmStore() {
     if (
       !canStore ||
@@ -456,6 +477,7 @@ export default function PutawayScreen({
               setCompletedUnit(stored)
               setRequiresRefresh(false)
 
+              // Podmieniam dane palety na te zwrócone po odłożeniu.
               setDetails(previous =>
                 previous
                   ? {

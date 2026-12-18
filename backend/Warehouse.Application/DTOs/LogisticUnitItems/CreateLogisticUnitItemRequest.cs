@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.LogisticUnitItems;
 
+// Dane pozycji, którą dokładam na paletę.
 public class CreateLogisticUnitItemRequest
 {
     [Range(1, int.MaxValue)]

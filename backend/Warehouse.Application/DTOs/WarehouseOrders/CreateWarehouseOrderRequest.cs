@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Warehouse.Application.DTOs.WarehouseOrders;
 
+// Nagłówek nowego zamówienia: numer, magazyn i klient.
 public class CreateWarehouseOrderRequest
 {
     [Required]

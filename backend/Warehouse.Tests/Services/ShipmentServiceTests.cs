@@ -10,6 +10,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Tests.Services;
 
+// Testy odczytu, tworzenia i wysyłki przesyłek dla zamówień.
 public class ShipmentServiceTests
 {
     private const int OrderId = 5;
@@ -26,6 +27,7 @@ public class ShipmentServiceTests
 
     // ---------- Reading shipments ----------
 
+    // Sprawdzam, że dla nieistniejącej przesyłki dostaję null.
     [Fact]
     public async Task GetById_MissingShipment_ReturnsNull()
     {
@@ -41,6 +43,7 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    // Weryfikuję mapowanie przesyłki na DTO razem z numerem zamówienia i statusem.
     [Fact]
     public async Task GetById_ExistingShipment_ReturnsDto()
     {
@@ -63,6 +66,7 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    // Upewniam się, że zamówienie bez przesyłki zwraca null.
     [Fact]
     public async Task GetByOrderId_MissingShipment_ReturnsNull()
     {
@@ -78,6 +82,7 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że po Id zamówienia znajduję jego przesyłkę z przewoźnikiem.
     [Fact]
     public async Task GetByOrderId_ExistingShipment_ReturnsDto()
     {
@@ -99,6 +104,7 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    // Weryfikuję stronicowanie listy przesyłek i przepisanie liczby wszystkich wyników.
     [Fact]
     public async Task GetPage_ExistingShipments_ReturnsPagedResult()
     {
@@ -136,6 +142,7 @@ public class ShipmentServiceTests
 
     // ---------- Creating shipments ----------
 
+    // Sprawdzam, że pusty przewoźnik odpada, zanim w ogóle sięgnę po zamówienie.
     [Fact]
     public async Task Create_EmptyCarrier_ThrowsException()
     {
@@ -157,6 +164,7 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    // Upewniam się, że nie utworzę przesyłki dla nieistniejącego zamówienia.
     [Fact]
     public async Task Create_MissingOrder_ThrowsException()
     {
@@ -174,6 +182,7 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że przesyłkę mogę utworzyć tylko dla zamówienia w statusie Completed.
     [Theory]
     [InlineData(WarehouseOrderStatus.Draft)]
     [InlineData(WarehouseOrderStatus.Released)]
@@ -203,6 +212,7 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    // Weryfikuję, że jedno zamówienie może mieć tylko jedną przesyłkę.
     [Fact]
     public async Task Create_ExistingShipment_ThrowsConflict()
     {
@@ -233,6 +243,7 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że nowa przesyłka ma przycięte pola, status Prepared i autora.
     [Fact]
     public async Task Create_Valid_NormalizesFieldsAndSaves()
     {
@@ -276,6 +287,7 @@ public class ShipmentServiceTests
         VerifySavedOnce();
     }
 
+    // Upewniam się, że numer śledzenia z samych spacji zapisuję jako null.
     [Fact]
     public async Task Create_EmptyTrackingNumber_BecomesNull()
     {
@@ -297,6 +309,7 @@ public class ShipmentServiceTests
 
     // ---------- Dispatching shipments ----------
 
+    // Sprawdzam, że wysyłka nieistniejącej przesyłki zwraca null bez zapisu.
     [Fact]
     public async Task Dispatch_MissingShipment_ReturnsNull()
     {
@@ -314,6 +327,7 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    // Weryfikuję, że nie da się wysłać tej samej przesyłki drugi raz.
     [Fact]
     public async Task Dispatch_AlreadyShipped_ThrowsConflict()
     {
@@ -335,6 +349,7 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że nie wyślę przesyłki, jeśli zamówienie nie jest skompletowane.
     [Fact]
     public async Task Dispatch_OrderNotCompleted_ThrowsConflict()
     {
@@ -359,6 +374,7 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że wysyłka zmienia status przesyłki i zamówienia na Shipped z tą samą datą.
     [Fact]
     public async Task Dispatch_Valid_UpdatesShipmentAndOrder()
     {
@@ -375,6 +391,7 @@ public class ShipmentServiceTests
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
+        // Zapamiętuję przedział czasu, w którym musi się zmieścić data wysyłki.
         var before = DateTime.UtcNow;
 
         var result = await _service.DispatchAsync(
@@ -405,6 +422,7 @@ public class ShipmentServiceTests
             before,
             after);
 
+        // Rewizja przesyłki i zamówienia rośnie o jeden.
         Assert.Equal(3, shipment.Revision);
         Assert.Equal(4, order.Revision);
         Assert.Equal(3, result.Revision);
@@ -414,6 +432,7 @@ public class ShipmentServiceTests
         VerifySavedOnce();
     }
 
+    // Upewniam się, że przesyłki nie utworzy nikt bez identyfikatora użytkownika.
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
@@ -429,6 +448,7 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że wysyłka bez identyfikatora użytkownika jest odrzucana.
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
@@ -444,6 +464,7 @@ public class ShipmentServiceTests
         VerifyNoSave();
     }
 
+    // Weryfikuję, że wysyłka przez innego użytkownika nie nadpisuje autora przesyłki.
     [Fact]
     public async Task Dispatch_DifferentUser_PreservesCreator()
     {
@@ -482,6 +503,7 @@ public class ShipmentServiceTests
 
     // ---------- Test helpers ----------
 
+    // Przygotowuję ukończone zamówienie bez przesyłki i symuluję zapis nowej przesyłki.
     private void ConfigureValidCreation()
     {
         var order = TestOrder();
@@ -521,6 +543,7 @@ public class ShipmentServiceTests
             .ReturnsAsync(() => createdShipment);
     }
 
+    // Upewniam się, że nie było żadnego zapisu do bazy.
     private void VerifyNoSave()
     {
         _repository.Verify(
@@ -529,6 +552,7 @@ public class ShipmentServiceTests
             Times.Never);
     }
 
+    // Sprawdzam, że zmiany zapisałem dokładnie raz.
     private void VerifySavedOnce()
     {
         _repository.Verify(
@@ -537,6 +561,7 @@ public class ShipmentServiceTests
             Times.Once);
     }
 
+    // Tworzę poprawne żądanie przesyłki z przewoźnikiem DHL.
     private static CreateShipmentRequest ValidRequest()
     {
         return new CreateShipmentRequest
@@ -547,6 +572,7 @@ public class ShipmentServiceTests
         };
     }
 
+    // Tworzę zamówienie testowe, domyślnie już skompletowane.
     private static WarehouseOrder TestOrder(
         WarehouseOrderStatus status = WarehouseOrderStatus.Completed)
     {
@@ -559,6 +585,7 @@ public class ShipmentServiceTests
         };
     }
 
+    // Tworzę przesyłkę testową z podpiętym zamówieniem i wybranymi statusami.
     private static Shipment TestShipment(
         WarehouseOrderStatus orderStatus =
             WarehouseOrderStatus.Completed,

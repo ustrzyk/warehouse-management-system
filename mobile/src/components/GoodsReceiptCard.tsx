@@ -22,10 +22,12 @@ type Props = {
   onPress: () => void
 }
 
+// Karta przyjęcia na liście: numer, status, magazyn, dostawca i data utworzenia.
 export default function GoodsReceiptCard({
   receipt,
   onPress,
 }: Props) {
+  // Tłumaczę kod statusu na etykietę i kolory plakietki.
   const status =
     getGoodsReceiptStatus(receipt.status)
 

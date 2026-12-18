@@ -3,6 +3,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Application.DTOs.UserAuditEvents;
 
+// Filtry raportu audytu: typ zdarzenia, wykonawca, użytkownik docelowy i daty.
 public sealed class UserAuditEventReportQuery
     : IValidatableObject
 {
@@ -28,6 +29,7 @@ public sealed class UserAuditEventReportQuery
 
     public DateTimeOffset? ToUtc { get; set; }
 
+    // Odrzucam odwrócony albo pusty zakres dat.
     public IEnumerable<ValidationResult> Validate(
         ValidationContext validationContext)
     {

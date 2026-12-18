@@ -11,6 +11,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Tests.Services;
 
+// Testy logiki kompletacji (pickingu) pozycji zamówień z palet.
 public class PickingServiceTests
 {
     private const int OrderId = 5;
@@ -28,6 +29,7 @@ public class PickingServiceTests
             _pickingRepository.Object,
             _orderRepository.Object);
 
+        // Domyślnie żaden RequestId nie był jeszcze użyty, więc nie ma duplikatu.
         _pickingRepository
             .Setup(x => x.GetByRequestIdAsync(
                 It.IsAny<Guid>(),
@@ -35,6 +37,7 @@ public class PickingServiceTests
             .ReturnsAsync((PickingOperation?)null);
     }
 
+    // Sprawdzam, że pusty RequestId jest odrzucany, bo bez niego nie wykryję powtórki.
     [Fact]
     public async Task Create_EmptyRequestId_ThrowsException()
     {
@@ -48,6 +51,7 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    // Upewniam się, że nie da się pobrać zerowej ani ujemnej ilości.
     [Theory]
     [InlineData(0)]
     [InlineData(-5)]
@@ -63,6 +67,7 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że ilość z więcej niż trzema miejscami po przecinku jest odrzucana.
     [Fact]
     public async Task Create_TooManyDecimalPlaces_ThrowsException()
     {
@@ -75,6 +80,7 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    // Weryfikuję idempotencję: ponowne wysłanie tego samego żądania zwraca istniejący pick.
     [Fact]
     public async Task Create_SameRequestId_ReturnsExistingPick()
     {
@@ -108,6 +114,7 @@ public class PickingServiceTests
         Assert.Equal(77, result!.Id);
         Assert.Equal(2m, result.Quantity);
 
+        // Przy powtórce nie powinienem nawet sięgać po pozycję zamówienia.
         _pickingRepository.Verify(
             x => x.GetTrackedOrderItemAsync(
                 It.IsAny<int>(),
@@ -118,6 +125,7 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam konflikt, gdy ten sam RequestId przychodzi z inną ilością.
     [Fact]
     public async Task Create_ReusedRequestIdWithDifferentQuantity_Throws()
     {
@@ -147,6 +155,7 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    // Upewniam się, że nie kompletuję zamówienia, które nie zostało jeszcze zwolnione.
     [Fact]
     public async Task Create_OrderNotReleased_ThrowsException()
     {
@@ -160,6 +169,7 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że nie można pobrać z palety innego produktu niż na pozycji zamówienia.
     [Fact]
     public async Task Create_WrongProduct_ThrowsException()
     {
@@ -180,6 +190,7 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że nie da się pobrać więcej, niż zostało do skompletowania w zamówieniu.
     [Fact]
     public async Task Create_QuantityExceedsOrder_ThrowsConflict()
     {
@@ -197,6 +208,7 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że nie da się pobrać więcej towaru, niż jest na palecie.
     [Fact]
     public async Task Create_QuantityExceedsPallet_ThrowsConflict()
     {
@@ -214,6 +226,7 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    // Weryfikuję, że częściowy pick zmniejsza stan palety, a zamówienie zostaje otwarte.
     [Fact]
     public async Task Create_PartialPick_DecreasesPalletQuantity()
     {
@@ -237,12 +250,14 @@ public class PickingServiceTests
         Assert.Equal(WarehouseOrderStatus.Released, order.Status);
         Assert.Null(order.CompletedAtUtc);
 
+        // Rewizje zamówienia i palety rosną o jeden po każdym picku.
         Assert.Equal(2, order.Revision);
         Assert.Equal(4, pallet.Revision);
 
         VerifySavedOnce();
     }
 
+    // Sprawdzam, że ostatni brakujący pick automatycznie kończy zamówienie.
     [Fact]
     public async Task Create_LastPick_CompletesOrder()
     {
@@ -271,6 +286,7 @@ public class PickingServiceTests
         Assert.Equal(2, order.Revision);
         Assert.Equal(4, pallet.Revision);
 
+        // Pick musi mieć zapisany snapshot kodów palety, produktu i lokalizacji.
         Assert.Equal("LE-030", result.LogisticUnitCode);
         Assert.Equal("SKU-001", result.ProductCode);
         Assert.Equal("A-01", result.SourceLocationCode);
@@ -278,6 +294,7 @@ public class PickingServiceTests
         VerifySavedOnce();
     }
 
+    // Upewniam się, że pick bez identyfikatora użytkownika jest odrzucany.
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
@@ -295,6 +312,7 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam limit długości identyfikatora użytkownika (450 znaków).
     [Fact]
     public async Task Create_UserIdTooLong_ThrowsException()
     {
@@ -308,6 +326,7 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    // Weryfikuję, że przy zapisie picku zapamiętuję, kto go wykonał.
     [Fact]
     public async Task Create_ValidPick_SavesUserId()
     {
@@ -337,6 +356,7 @@ public class PickingServiceTests
         VerifySavedOnce();
     }
 
+    // Sprawdzam konflikt, gdy inny pracownik użyje cudzego RequestId.
     [Fact]
     public async Task Create_SameRequestByAnotherUser_ThrowsConflict()
     {
@@ -372,11 +392,13 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    // Upewniam się, że powtórka starej operacji bez użytkownika nie dopisuje mu autora.
     [Fact]
     public async Task Create_LegacyOperationRetry_DoesNotAssignUserId()
     {
         var request = ValidRequest(2m);
 
+        // Symuluję operację zapisaną przed wprowadzeniem śledzenia użytkowników.
         var existing = new PickingOperation
         {
             Id = 77,
@@ -409,6 +431,7 @@ public class PickingServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że każdy pick dopisuje zdarzenie Picked do historii palety.
     [Fact]
     public async Task Create_ValidPick_AddsLogisticUnitAuditEvent()
     {
@@ -452,6 +475,8 @@ public class PickingServiceTests
         VerifySavedOnce();
     }
 
+    // Przygotowuję zwolnione zamówienie z jedną pozycją i paletę z tym samym produktem.
+    // Ilości zamówione, już pobrane i dostępne na palecie ustawiam parametrami.
     private (
         WarehouseOrder Order,
         LogisticUnit Pallet,
@@ -549,6 +574,7 @@ public class PickingServiceTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(palletItem);
 
+        // Postęp kompletacji liczę z dotychczas pobranej ilości dla pozycji.
         IReadOnlyList<WarehouseOrderItemProgress> progress =
         [
             new WarehouseOrderItemProgress(
@@ -566,6 +592,7 @@ public class PickingServiceTests
         return (order, pallet, palletItem);
     }
 
+    // Symuluję zapis operacji: nadaję jej Id 77 i zwracam ją przy ponownym odczycie.
     private void ConfigureSaving()
     {
         PickingOperation? savedOperation = null;
@@ -595,6 +622,7 @@ public class PickingServiceTests
             .ReturnsAsync(() => savedOperation);
     }
 
+    // Upewniam się, że nic nie zostało dodane ani zapisane w repozytorium.
     private void VerifyNoSave()
     {
         _pickingRepository.Verify(
@@ -609,6 +637,7 @@ public class PickingServiceTests
             Times.Never);
     }
 
+    // Weryfikuję, że operacja została dodana i zapisana dokładnie raz.
     private void VerifySavedOnce()
     {
         _pickingRepository.Verify(
@@ -623,6 +652,7 @@ public class PickingServiceTests
             Times.Once);
     }
 
+    // Tworzę poprawne żądanie picku z nowym RequestId i wybraną ilością.
     private static CreatePickingRequest ValidRequest(
         decimal quantity = 2m)
     {

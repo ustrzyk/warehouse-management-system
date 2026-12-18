@@ -17,6 +17,7 @@ export type ProductBatch = {
   isActive: boolean
 }
 
+// Zamieniam datę z API (RRRR-MM-DD) na polski zapis DD.MM.RRRR.
 export function formatBatchDate(date: string | null): string {
   if (!date) return '—'
 

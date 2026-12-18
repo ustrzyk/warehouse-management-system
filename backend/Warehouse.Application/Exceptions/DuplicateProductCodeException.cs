@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Application.Exceptions;
 
+// Rzucam, gdy kod produktu jest już używany.
 public sealed class DuplicateProductCodeException : Exception
 {
     public DuplicateProductCodeException(

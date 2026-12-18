@@ -29,12 +29,14 @@ type Props = {
   onNavigate: (route: WarehouseRoute) => void
 }
 
+// Tłumaczę techniczne nazwy ról na polskie etykiety.
 const roleNames: Record<string, string> = {
   Administrator: 'Administrator',
   Manager: 'Kierownik magazynu',
   WarehouseWorker: 'Magazynier',
 }
 
+// Pokazuję panel główny z danymi sesji i kafelkami modułów magazynowych.
 export default function DashboardScreen({
   session,
   onNavigate,
@@ -42,6 +44,7 @@ export default function DashboardScreen({
   const hasWarehouseAccess =
     canAccessWarehouse(session.user.roles)
 
+  // Bez uprawnień magazynowych zostawiam użytkownikowi tylko moduł konta.
   const modules = warehouseModules.filter(
     module =>
       module.route === 'account' ||

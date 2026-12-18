@@ -4,6 +4,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Application.DTOs.GoodsReceipts;
 
+// Filtry i stronicowanie listy przyjęć.
 public class GoodsReceiptListQuery
 {
     [Range(1, int.MaxValue)]

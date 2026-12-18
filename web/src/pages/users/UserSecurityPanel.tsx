@@ -15,6 +15,7 @@ import {
 
 import './UserSecurityPanel.css'
 
+// Akcje bezpieczeństwa odpowiadają końcówkom /api/users/{id}/...
 type SecurityAction =
   | 'reset-password'
   | 'unlock'
@@ -31,6 +32,7 @@ type Props = {
   onSuccess: (message: string) => void
 }
 
+// Panel resetu hasła, odblokowania konta i unieważniania sesji wybranego użytkownika.
 export default function UserSecurityPanel({
   view,
   account,
@@ -52,6 +54,7 @@ export default function UserSecurityPanel({
 
   const mutationInProgress = useRef(false)
 
+  // Na bieżąco sprawdzam wymagania hasła, żeby pokazać listę z odhaczonymi punktami.
   const requirements = [
     {
       label: 'Od 12 do 128 znaków',
@@ -85,8 +88,10 @@ export default function UserSecurityPanel({
     item => item.met,
   )
 
+  // Panel blokuję, gdy rodzic coś zapisuje albo sam wykonuję operację.
   const busy = disabled || working
 
+  // Czyszczę wpisane hasła, żeby nie zostały w stanie po operacji.
   function clearPasswords() {
     setPassword('')
     setConfirmation('')
@@ -94,6 +99,7 @@ export default function UserSecurityPanel({
     setPasswordNotice(null)
   }
 
+  // Generuję 20-znakowe hasło tymczasowe i od razu wpisuję je w oba pola.
   function generatePassword() {
     if (busy) return
 
@@ -118,6 +124,7 @@ export default function UserSecurityPanel({
     }
   }
 
+  // Kopiuję poprawne hasło do schowka, a przy braku dostępu proszę o ręczne skopiowanie.
   async function copyPassword() {
     if (!passwordValid || busy) return
 
@@ -141,6 +148,7 @@ export default function UserSecurityPanel({
     }
   }
 
+  // Wspólna ścieżka dla akcji bezpieczeństwa: potwierdzenie, POST i obsługa wyniku.
   async function executeAction(
     action: SecurityAction,
     body: object | undefined,
@@ -161,6 +169,7 @@ export default function UserSecurityPanel({
 
     mutationInProgress.current = true
     setWorking(true)
+    // Informuję rodzica, że panel pracuje, żeby zablokował resztę akcji.
     onBusyChange(true)
     setError(null)
 
@@ -171,6 +180,7 @@ export default function UserSecurityPanel({
           method: 'POST',
           headers: {
             Authorization: `Bearer ${token}`,
+            // Content-Type dodaję tylko wtedy, gdy faktycznie wysyłam treść.
             ...(body
               ? { 'Content-Type': 'application/json' }
               : {}),
@@ -187,6 +197,7 @@ export default function UserSecurityPanel({
         return
       }
 
+      // Przy błędzie serwera wynik jest niepewny, więc każę odświeżyć dane konta.
       if (response.status >= 500) {
         clearPasswords()
         onUncertain()
@@ -208,6 +219,7 @@ export default function UserSecurityPanel({
         )
       }
 
+      // Sukces uznaję tylko przy 204 - każda inna odpowiedź jest podejrzana.
       if (response.status !== 204) {
         clearPasswords()
         onUncertain()
@@ -223,6 +235,7 @@ export default function UserSecurityPanel({
       clearPasswords()
       onSuccess(successMessage)
     } catch (err) {
+      // TypeError z fetch to zerwane połączenie - operacja mogła już przejść.
       if (err instanceof TypeError) {
         clearPasswords()
         onUncertain()
@@ -246,6 +259,7 @@ export default function UserSecurityPanel({
     }
   }
 
+  // Reset hasła wysyłam dopiero, gdy hasło spełnia wszystkie wymagania.
   function resetPassword(
     event: FormEvent<HTMLFormElement>,
   ) {
@@ -266,6 +280,7 @@ export default function UserSecurityPanel({
     )
   }
 
+  // Zdejmuję blokadę po nieudanych próbach logowania.
   function unlockAccount() {
     void executeAction(
       'unlock',
@@ -275,6 +290,7 @@ export default function UserSecurityPanel({
     )
   }
 
+  // Wylogowuję użytkownika ze wszystkich urządzeń.
   function revokeSessions() {
     void executeAction(
       'revoke-sessions',

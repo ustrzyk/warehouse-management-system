@@ -8,6 +8,7 @@ using Warehouse.Infrastructure.Identity;
 
 namespace Warehouse.Api.Controllers;
 
+// Udostępniam CRUD kategorii produktów.
 [ApiController]
 [Route("api/product-categories")]
 public class ProductCategoriesController : ControllerBase
@@ -20,6 +21,7 @@ public class ProductCategoriesController : ControllerBase
         _service = service;
     }
 
+    // Zwracam stronę kategorii według filtrów.
     [HttpGet]
     public async Task<ActionResult<PagedResult<ProductCategoryDto>>>
         GetPage(
@@ -32,6 +34,7 @@ public class ProductCategoriesController : ControllerBase
         return Ok(result);
     }
 
+    // Pobieram kategorię po ID.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ProductCategoryDto>> GetById(
         int id,
@@ -48,6 +51,7 @@ public class ProductCategoriesController : ControllerBase
             : Ok(category);
     }
 
+    // Tworzę nową kategorię.
     [Authorize(Roles = WarehouseRoles.CatalogEditors)]
     [HttpPost]
     public async Task<ActionResult<ProductCategoryDto>> Create(
@@ -63,6 +67,7 @@ public class ProductCategoriesController : ControllerBase
             category);
     }
 
+    // Zmieniam dane kategorii.
     [Authorize(Roles = WarehouseRoles.CatalogEditors)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<ProductCategoryDto>> Update(
@@ -81,6 +86,7 @@ public class ProductCategoriesController : ControllerBase
             : Ok(category);
     }
 
+    // Dezaktywuję kategorię zamiast ją kasować.
     [Authorize(Roles = WarehouseRoles.CatalogEditors)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(

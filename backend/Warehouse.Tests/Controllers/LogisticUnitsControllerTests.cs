@@ -7,8 +7,10 @@ using Warehouse.Application.Interfaces.Services;
 
 namespace Warehouse.Tests.Controllers;
 
+// Testuję, jak kontroler jednostek logistycznych reaguje na anulowanie żądania historii.
 public class LogisticUnitsControllerTests
 {
+    // Sprawdzam, czy przy już anulowanym żądaniu w ogóle nie wołam serwisu i zwracam 499.
     [Fact]
     public async Task GetEvents_RequestAlreadyCanceled_SkipsReadAndReturns499()
     {
@@ -23,12 +25,14 @@ public class LogisticUnitsControllerTests
         service.VerifyNoOtherCalls();
     }
 
+    // Sprawdzam, czy rozłączenie klienta w trakcie odczytu kończy się kodem 499.
     [Fact]
     public async Task GetEvents_ClientDisconnectsDuringRead_Returns499()
     {
         using var request = new CancellationTokenSource();
         var query = new LogisticUnitEventListQuery();
         var service = new Mock<ILogisticUnitService>();
+        // Symuluję, że klient anuluje żądanie dokładnie w chwili, gdy serwis czyta dane.
         service.Setup(x => x.GetEventsPageAsync(26, query, request.Token))
             .Callback(() => request.Cancel())
             .ThrowsAsync(new OperationCanceledException(request.Token));
@@ -40,6 +44,7 @@ public class LogisticUnitsControllerTests
         Assert.Equal(StatusCodes.Status499ClientClosedRequest, result.StatusCode);
     }
 
+    // Sprawdzam, czy wewnętrzne anulowanie (nie od klienta) leci dalej do obsługi wyjątków.
     [Fact]
     public async Task GetEvents_InternalCancellation_PropagatesToExceptionHandler()
     {

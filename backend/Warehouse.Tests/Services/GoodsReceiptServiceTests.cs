@@ -11,6 +11,7 @@ using Warehouse.Domain.Enums;
 
 namespace Warehouse.Tests.Services;
 
+// Testy przyjęć towaru: tworzenie dokumentu, dodawanie pozycji i zatwierdzanie.
 public class GoodsReceiptServiceTests
 {
     private const int ReceiptId = 5;
@@ -29,6 +30,7 @@ public class GoodsReceiptServiceTests
 
     // ---------- Creating goods receipts ----------
 
+    // Sprawdzam, że numer przyjęcia z samych spacji jest odrzucany.
     [Fact]
     public async Task Create_EmptyNumber_ThrowsException()
     {
@@ -42,6 +44,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Upewniam się, że nie założę przyjęcia w nieaktywnym magazynie.
     [Fact]
     public async Task Create_InactiveWarehouse_ThrowsException()
     {
@@ -58,6 +61,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam wykrycie duplikatu numeru także po przycięciu i zmianie na wielkie litery.
     [Fact]
     public async Task Create_DuplicateNumber_ThrowsException()
     {
@@ -87,6 +91,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Weryfikuję, że nowe przyjęcie ma znormalizowane pola i startuje jako Draft.
     [Fact]
     public async Task Create_ValidReceipt_NormalizesAndSaves()
     {
@@ -102,6 +107,7 @@ public class GoodsReceiptServiceTests
                 "GR-001", It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
+        // Symuluję zapis: nadaję Id i podpinam magazyn, żeby DTO miało jego kod.
         _repository
             .Setup(x => x.AddAsync(
                 It.IsAny<GoodsReceipt>(),
@@ -148,6 +154,7 @@ public class GoodsReceiptServiceTests
 
     // ---------- Adding receipt items ----------
 
+    // Sprawdzam, że dodanie pozycji do nieistniejącego przyjęcia zwraca null.
     [Fact]
     public async Task AddItem_MissingReceipt_ReturnsNull()
     {
@@ -165,6 +172,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Upewniam się, że pozycje mogę dodawać tylko do przyjęcia w wersji roboczej.
     [Fact]
     public async Task AddItem_ReceiptNotDraft_ThrowsException()
     {
@@ -181,6 +189,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam odrzucenie ilości zerowej, ujemnej i z za dużą liczbą miejsc po przecinku.
     [Theory]
     [InlineData("0")]
     [InlineData("-1")]
@@ -192,6 +201,7 @@ public class GoodsReceiptServiceTests
 
         ConfigureTrackedReceipt(receipt);
 
+        // Ilość przekazuję jako tekst, bo atrybut nie przyjmie wartości decimal.
         var request = ValidItemRequest();
         request.Quantity = decimal.Parse(
             quantityText, CultureInfo.InvariantCulture);
@@ -205,6 +215,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Weryfikuję, że nie przyjmę na dokument nieaktywnego produktu.
     [Fact]
     public async Task AddItem_InactiveProduct_ThrowsException()
     {
@@ -226,6 +237,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że partia musi być aktywna i należeć do wybranego produktu.
     [Fact]
     public async Task AddItem_InvalidBatch_ThrowsException()
     {
@@ -257,6 +269,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Upewniam się, że ten sam produkt bez partii nie trafi na przyjęcie dwa razy.
     [Fact]
     public async Task AddItem_DuplicateItem_ThrowsException()
     {
@@ -292,6 +305,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że dodanie pozycji podbija rewizję przyjęcia i zapisuje zmiany.
     [Fact]
     public async Task AddItem_Valid_IncrementsRevisionAndSaves()
     {
@@ -304,6 +318,7 @@ public class GoodsReceiptServiceTests
                 ProductId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
+        // Symuluję zapis pozycji z nadanym Id i podpiętym produktem.
         GoodsReceiptItem? addedItem = null;
 
         _repository
@@ -349,6 +364,7 @@ public class GoodsReceiptServiceTests
 
     // ---------- Confirming goods receipts ----------
 
+    // Sprawdzam, że zatwierdzenie nieistniejącego przyjęcia zwraca null i nie tworzy palety.
     [Fact]
     public async Task Confirm_MissingReceipt_ReturnsNull()
     {
@@ -365,6 +381,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Upewniam się, że przyjęcia nie da się zatwierdzić drugi raz.
     [Fact]
     public async Task Confirm_AlreadyReceived_ThrowsException()
     {
@@ -380,6 +397,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że przyjęcie z już przypisaną paletą traktuję jako zatwierdzone.
     [Fact]
     public async Task Confirm_ExistingPallet_ThrowsException()
     {
@@ -396,6 +414,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Weryfikuję, że nie zatwierdzę przyjęcia w magazynie, który został wyłączony.
     [Fact]
     public async Task Confirm_InactiveWarehouse_ThrowsException()
     {
@@ -414,6 +433,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że przyjęcia bez żadnej pozycji nie da się zatwierdzić.
     [Fact]
     public async Task Confirm_EmptyReceipt_ThrowsException()
     {
@@ -431,6 +451,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Upewniam się, że błędna ilość na pozycji blokuje zatwierdzenie i status zostaje Draft.
     [Fact]
     public async Task Confirm_InvalidQuantity_ThrowsException()
     {
@@ -449,6 +470,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że produkt wyłączony po dodaniu pozycji blokuje zatwierdzenie.
     [Fact]
     public async Task Confirm_InactiveProduct_ThrowsException()
     {
@@ -464,6 +486,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Weryfikuję, że nieaktywna partia na pozycji uniemożliwia zatwierdzenie.
     [Fact]
     public async Task Confirm_InvalidBatch_ThrowsException()
     {
@@ -479,6 +502,7 @@ public class GoodsReceiptServiceTests
         VerifyNoSave();
     }
 
+    // Sprawdzam, że zatwierdzenie tworzy paletę z towarem i oznacza przyjęcie jako Received.
     [Fact]
     public async Task Confirm_Valid_CreatesPalletAndMarksReceived()
     {
@@ -486,6 +510,7 @@ public class GoodsReceiptServiceTests
 
         ConfigureConfirmation(receipt);
 
+        // Przechwytuję nową paletę, żeby potem sprawdzić jej zawartość i historię.
         LogisticUnit? addedPallet = null;
 
         _repository
@@ -521,6 +546,7 @@ public class GoodsReceiptServiceTests
         Assert.Equal(88, result.LogisticUnitId);
         Assert.NotNull(result.ReceivedAtUtc);
 
+        // Paleta powinna mieć w historii dwa zdarzenia: Created i Received.
         Assert.Equal(2, addedPallet!.Events.Count);
 
         Assert.Contains(
@@ -548,6 +574,7 @@ public class GoodsReceiptServiceTests
         Assert.NotNull(addedPallet);
         Assert.Same(addedPallet, receipt.LogisticUnit);
 
+        // Kod palety buduję z numeru przyjęcia, a sama paleta nie ma jeszcze lokalizacji.
         Assert.Equal("LE-GR-00000005-AUTO", addedPallet!.Code);
         Assert.Equal(LogisticUnitStatus.Created, addedPallet.Status);
         Assert.Null(addedPallet.StorageLocationId);
@@ -569,6 +596,7 @@ public class GoodsReceiptServiceTests
 
     // ---------- Test helpers ----------
 
+    // Podpinam przyjęcie zwracane przy odczycie do edycji pozycji.
     private void ConfigureTrackedReceipt(GoodsReceipt receipt)
     {
         _repository
@@ -577,6 +605,7 @@ public class GoodsReceiptServiceTests
             .ReturnsAsync(receipt);
     }
 
+    // Przygotowuję zatwierdzanie: przyjęcie z pozycjami oraz aktywność produktu i partii.
     private void ConfigureConfirmation(
         GoodsReceipt receipt,
         bool productActive = true,
@@ -600,6 +629,7 @@ public class GoodsReceiptServiceTests
             .ReturnsAsync(batchActive);
     }
 
+    // Upewniam się, że żadna paleta nie została utworzona.
     private void VerifyNoPalletCreated()
     {
         _repository.Verify(
@@ -609,6 +639,7 @@ public class GoodsReceiptServiceTests
             Times.Never);
     }
 
+    // Sprawdzam, że nic nie zostało zapisane w bazie.
     private void VerifyNoSave()
     {
         _repository.Verify(
@@ -617,6 +648,7 @@ public class GoodsReceiptServiceTests
             Times.Never);
     }
 
+    // Weryfikuję pojedynczy zapis zmian.
     private void VerifySavedOnce()
     {
         _repository.Verify(
@@ -625,6 +657,7 @@ public class GoodsReceiptServiceTests
             Times.Once);
     }
 
+    // Tworzę poprawne żądanie założenia przyjęcia.
     private static CreateGoodsReceiptRequest ValidCreateRequest()
     {
         return new CreateGoodsReceiptRequest
@@ -635,6 +668,7 @@ public class GoodsReceiptServiceTests
         };
     }
 
+    // Tworzę poprawne żądanie pozycji: 10 sztuk produktu testowego bez partii.
     private static AddGoodsReceiptItemRequest ValidItemRequest()
     {
         return new AddGoodsReceiptItemRequest
@@ -644,6 +678,7 @@ public class GoodsReceiptServiceTests
         };
     }
 
+    // Tworzę aktywny magazyn testowy WH-01.
     private static global::Warehouse.Domain.Entities.Warehouse
         TestWarehouse()
     {
@@ -656,6 +691,7 @@ public class GoodsReceiptServiceTests
         };
     }
 
+    // Tworzę aktywny produkt testowy SKU-001.
     private static Product TestProduct()
     {
         return new Product
@@ -667,6 +703,7 @@ public class GoodsReceiptServiceTests
         };
     }
 
+    // Tworzę przyjęcie testowe, opcjonalnie z jedną pozycją i wskazaną partią.
     private static GoodsReceipt TestReceipt(
         GoodsReceiptStatus status = GoodsReceiptStatus.Draft,
         bool withItem = true,

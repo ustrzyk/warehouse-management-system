@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Warehouse.Domain.Entities;
 
+// Partia produktu z datą produkcji i terminem ważności.
 public class ProductBatch
 {
     public int Id { get; set; }
